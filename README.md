@@ -1,0 +1,1 @@
+# cubo-vazio-card-collector
