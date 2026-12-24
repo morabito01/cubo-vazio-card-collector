@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cubo Vazio Card Collector</title>
+<link rel="icon" href="icone.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;600;700&family=Grenze:wght@400;500;600&family=Creepster&family=Nosifer&display=swap">
+<link rel="stylesheet" href="css/estilo.css?v=69c32737">
+</head>
+<body data-cena="inicio">
+<div id="mundo">
+  <canvas id="fundo" aria-hidden="true"></canvas>
+
+  <main id="inicio" aria-label="Menu principal">
+    <div class="principal">
+      <h1><img id="logo-grande" src="img/logo.webp" alt="Cubo Vazio Card Collector" width="1254" height="1254"></h1>
+      <p id="ola"></p>
+      <nav class="menu" aria-label="Menu principal">
+        <a href="#loja"><b>Loja de Pacotes</b><span id="m-loja"></span></a>
+        <a href="#colecao"><b>Minha Coleção</b><span id="m-colecao"></span></a>
+        <a href="#fusao"><b>Altar de Fusão</b><span id="m-fusao"></span></a>
+        <button type="button" data-abre="chances"><b>Chances</b><span>o que pode sair em cada pacote</span></button>
+        <button type="button" class="so-adm" data-abre="testes"><b>Testar animações</b><span>veja as míticas na hora, sem gastar cristais</span></button>
+        <a href="#adm" class="so-adm"><b>Painel ADM</b><span>jogadores, cristais e pacotes</span></a>
+        <a href="#opcoes"><b>Opções</b><span>som, imagem e créditos</span></a>
+        <button id="instalar" type="button" hidden>Instalar no computador</button>
+      </nav>
+    </div>
+    <a class="vitrine" href="#loja" aria-label="Ir para a loja"><svg class="circulo" viewBox="-100 -100 200 200" aria-hidden="true"></svg></a>
+  </main>
+
+  <main id="loja" aria-labelledby="t-loja">
+    <h1 id="t-loja">Loja de Pacotes</h1>
+    <div id="ofertas"></div>
+    <button class="elo" type="button" data-abre="chances">Ver as chances de cada raridade</button>
+  </main>
+
+  <main id="colecao" aria-labelledby="t-colecao">
+    <div class="miolo">
+      <div class="topo"><h1 id="t-colecao">Minha Coleção</h1><p id="resumo"></p></div>
+      <div id="filtros" role="group" aria-label="Filtrar por raridade"></div>
+      <div id="grupos"></div>
+    </div>
+  </main>
+
+  <main id="fusao" aria-labelledby="t-fusao">
+    <div class="miolo">
+      <div class="topo"><h1 id="t-fusao">Altar de Fusão</h1><p>Só entram cartas repetidas. Uma cópia de cada sempre fica no seu álbum.</p></div>
+      <div id="altares"></div>
+    </div>
+  </main>
+
+  <main id="adm" class="so-adm" aria-labelledby="t-adm">
+    <div class="miolo medio">
+      <div class="topo"><h1 id="t-adm">Painel ADM</h1><p id="adm-total"></p></div>
+      <p class="acoes"><button data-abre="testes" class="elo" type="button">Testar animações</button></p>
+      <input id="adm-busca" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar jogador por nome ou e-mail">
+      <div id="jogadores"></div>
+    </div>
+  </main>
+
+  <main id="opcoes" aria-labelledby="t-opcoes">
+    <div class="miolo estreito">
+      <h1 id="t-opcoes">Opções</h1>
+      <section aria-labelledby="t-conta"><h2 id="t-conta">Conta</h2><p class="linha ficha-conta"><span><b id="c-nome"></b><small id="c-email"></small></span><em id="c-tipo" hidden>ADM</em></p></section>
+      <section aria-labelledby="t-som"><h2 id="t-som">Som</h2>
+        <label class="linha"><span>Volume geral</span><input type="range" min="0" max="100" data-vol="geral"><output></output></label>
+        <label class="linha"><span>Música</span><input type="range" min="0" max="100" data-vol="musica"><output></output></label>
+        <label class="linha"><span>Efeitos sonoros</span><input type="range" min="0" max="100" data-vol="efeitos"><output></output></label>
+        <label class="linha chave"><span>Silenciar tudo</span><input type="checkbox" data-mudo></label>
+      </section>
+      <section aria-labelledby="t-imagem"><h2 id="t-imagem">Imagem</h2>
+        <label class="linha chave"><span>Tremor da tela<small>a tela balança nos impactos</small></span><input type="checkbox" data-pref="tremor"></label>
+        <label class="linha chave"><span>Clarões fortes<small>desligue se a luz piscando incomodar</small></span><input type="checkbox" data-pref="clarao"></label>
+        <label class="linha chave"><span>Modo leve<small>menos partículas e nitidez, para aparelhos mais lentos</small></span><input type="checkbox" data-pref="leve"></label>
+        <label class="linha chave"><span>Abertura ao entrar<small>a cobra e o cubo antes do menu</small></span><input type="checkbox" data-pref="entrada"></label>
+        <p class="acoes"><button id="rever" class="elo" type="button">Rever a abertura</button><button id="cheia" class="elo" type="button" hidden>Tela cheia</button></p>
+      </section>
+      <details id="creditos" hidden><summary>Créditos dos sons</summary><ul></ul></details>
+    </div>
+  </main>
+
+  <div id="cartas3d"></div>
+  <canvas id="pacote" aria-hidden="true"></canvas>
+  <canvas id="abismo" aria-hidden="true"></canvas>
+  <canvas id="dragao" aria-hidden="true"></canvas>
+  <canvas id="nero" aria-hidden="true"></canvas>
+  <canvas id="vidro" aria-hidden="true"></canvas>
+  <canvas id="sangue" aria-hidden="true"></canvas>
+  <canvas id="intro" aria-hidden="true"></canvas>
+  <canvas id="particulas" aria-hidden="true"></canvas>
+  <div id="frases" aria-hidden="true"></div>
+</div>
+
+<header>
+  <a class="marca" href="#inicio"><img src="img/logo.webp" alt="Cubo Vazio Card Collector, menu principal" width="1254" height="1254"></a>
+  <nav class="abas" aria-label="Áreas"><a href="#inicio" aria-current>Início</a><a href="#loja">Loja</a><a href="#colecao">Coleção</a><a href="#fusao">Fusão</a><a href="#opcoes">Opções</a><a href="#adm" class="so-adm">ADM</a></nav>
+  <p id="saldo" aria-live="off"><svg class="cristal" aria-hidden="true"><use href="#i-cristal"/></svg><b></b><span class="oculto"> cristais</span></p>
+  <div id="som">
+    <button id="mudo" type="button" aria-label="Volumes" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5z" fill="currentColor"/><path class="onda" d="M15.6 9a4.2 4.2 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <div class="painel">
+      <label class="linha"><span>Geral</span><input type="range" min="0" max="100" data-vol="geral"><output></output></label>
+      <label class="linha"><span>Música</span><input type="range" min="0" max="100" data-vol="musica"><output></output></label>
+      <label class="linha"><span>Efeitos</span><input type="range" min="0" max="100" data-vol="efeitos"><output></output></label>
+      <label class="linha chave"><span>Silenciar tudo</span><input type="checkbox" data-mudo></label>
+    </div>
+  </div>
+</header>
+
+<section id="palco" aria-live="polite">
+  <p id="conta"></p>
+  <button id="toque" type="button" hidden></button>
+  <p id="legenda"><b></b><span></span></p>
+  <p id="dica"></p>
+  <button id="pular" class="elo" type="button" hidden>Revelar todas</button>
+  <div id="fim"><button id="continuar" class="placa" type="button" disabled><span>Continuar</span></button><button id="denovo" class="placa azul" type="button" disabled><span></span></button></div>
+</section>
+
+<section id="detalhe" role="dialog" aria-label="Detalhes da carta" hidden>
+  <div class="ficha">
+    <h2 id="d-nome"></h2><p id="d-raridade"></p><p id="d-titulo" hidden></p><p id="d-desc" hidden></p>
+    <dl><div><dt>Coleção</dt><dd id="d-colecao"></dd></div><div><dt>Cópias</dt><dd id="d-copias"></dd></div><div><dt>Obtida em</dt><dd id="d-data"></dd></div><div><dt>Identificador</dt><dd id="d-id"></dd></div></dl>
+    <button id="virar" type="button">Ver o verso</button>
+    <button id="fechar" class="placa menor" type="button"><span>Voltar ao álbum</span></button>
+  </div>
+</section>
+<dialog id="chances" aria-labelledby="t-chances"><h2 id="t-chances">Chances</h2><div></div><form method="dialog"><button class="placa menor"><span>Fechar</span></button></form></dialog>
+<dialog id="testes" aria-labelledby="t-testes"><h2 id="t-testes">Testar animações</h2><p>Não gasta cristais e não entra na coleção.</p><div></div><form method="dialog"><button class="elo">Fechar</button></form></dialog>
+<section id="login" aria-labelledby="t-login" hidden><div class="caixa">
+  <img src="img/logo.webp" alt="" width="1254" height="1254">
+  <h2 id="t-login">Conectando</h2><p id="login-texto"></p>
+  <form hidden novalidate><label>E-mail<input id="l-email" type="email" autocomplete="email" maxlength="120"></label><label>Nome de usuário<input id="l-nome" type="text" autocomplete="nickname" maxlength="16" spellcheck="false"></label><p id="login-erro" role="alert"></p><button class="placa menor" type="submit"><span>Entrar</span></button><small>Só o ADM vê seu e-mail.</small></form>
+  <p id="login-espera"><button id="visitante" class="elo" type="button">Jogar como visitante</button></p>
+</div></section>
+<p id="aviso" role="status"></p>
+<button id="comecar" type="button" hidden><span></span></button>
+<div id="clarao" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cristal" viewBox="0 0 24 24"><path d="M12 .6 20.4 8.4 12 23.4 3.6 8.4z" fill="#1a6cf5"/><path d="M12 .6 15.5 8.4h-7z" fill="#d8f0ff"/><path d="M12 .6 8.5 8.4H3.6z" fill="#7cc4ff"/><path d="M12 .6l3.5 7.8h4.9z" fill="#3b93ff"/><path d="M3.6 8.4h4.9L12 23.4z" fill="#2f86ff"/><path d="M8.5 8.4h7L12 23.4z" fill="#69bbff"/><path d="M20.4 8.4h-4.9L12 23.4z" fill="#0a45b8"/></symbol></svg>
+
+<script src="dados/raridades.js?v=47695870"></script>
+<script src="dados/cartas.js?v=89c506f6"></script>
+<script src="dados/pacotes.js?v=2c7ac6a4"></script>
+<script src="dados/creditos.js?v=640c27b8"></script>
+<script src="online/config.js?v=d628396c"></script>
+<script src="online/login.js?v=fad6a7d2"></script>
+<script src="js/base.js?v=e80d1182"></script>
+<script src="js/prefs.js?v=745f672d"></script>
+<script src="js/armazem.js?v=d0326173"></script>
+<script src="js/fundo.js?v=0946357e"></script>
+<script src="js/pacote3d.js?v=17bd845c"></script>
+<script src="js/particulas.js?v=905d790b"></script>
+<script src="js/vidro.js?v=bb6d28a1"></script>
+<script src="js/abismo.js?v=291dc3ea"></script>
+<script src="js/sangue.js?v=a60f2b65"></script>
+<script src="js/dragao-malha.js?v=80444588"></script>
+<script src="js/dragao.js?v=072646da"></script>
+<script async src="js/nero-malha.js?v=66d06c75"></script>
+<script src="js/nero3d.js?v=9aee31c2"></script>
+<script src="js/som.js?v=021cd198"></script>
+<script src="js/efeitos-sonoros.js?v=940d53fe"></script>
+<script src="js/efeitos.js?v=897e560e"></script>
+<script src="js/carta.js?v=9ff9ebc1"></script>
+<script src="js/conta.js?v=da7068e3"></script>
+<script src="js/loja.js?v=c4250f80"></script>
+<script src="js/fusao.js?v=4fbf924c"></script>
+<script src="js/abertura.js?v=cfd8962a"></script>
+<script src="js/colecao.js?v=1b8d3f20"></script>
+<script src="js/intro.js?v=7e9dffba"></script>
+<script src="js/app.js?v=cd0203d8"></script>
+<script src="js/janela.js?v=087e1445"></script>
+<script src="js/creditos.js?v=189070fd"></script>
+<script src="js/adm.js?v=a7b8370e"></script>
+</body>
+</html>

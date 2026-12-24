@@ -1,0 +1,57 @@
+/* Login próprio (e-mail e senha) e banco de dados, pelo Firebase.
+   Oferece ao jogo as mesmas funções que ele já usava: claude.use('db') e claude.use('user'). */
+(() => {
+  const V = 'https://www.gstatic.com/firebasejs/11.0.2/', $ = s => document.querySelector(s), cfg = window.FIREBASE_CONFIG;
+  let A, D, auth, db, eu = null, ligado = null;
+  const liga = () => ligado ||= (async () => {
+    const [a, b, c] = window.FIREBASE_TESTE || await Promise.all(['app', 'auth', 'firestore'].map(n => import(`${V}firebase-${n}.js`))); A = b; D = c;
+    const app = a.initializeApp(cfg); auth = A.getAuth(app); auth.languageCode = 'pt-BR'; db = D.getFirestore(app); await auth.authStateReady();
+  })().catch(e => { ligado = null; throw e; });
+  /* ---- banco ---- */
+  const erro = e => { throw { code: e?.code === 'permission-denied' ? 'invalid_argument' : 'unavailable', message: e?.message }; };
+  const foto = s => ({ id: s.id, exists: s.exists(), data: () => s.data(), metadata: { fromCache: s.metadata.fromCache, hasPendingWrites: s.metadata.hasPendingWrites } });
+  const doc = p => {
+    const r = D.doc(db, p); return {
+      id: r.id, path: p, get: () => D.getDoc(r).then(foto, erro), set: v => D.setDoc(r, v).catch(e => { if (p.startsWith('nomes/') && e?.code === 'permission-denied') throw { ocupado: true }; erro(e); }), update: v => D.updateDoc(r, v).catch(erro),
+      /* a reserva do nome é garantida pelas regras do banco: só cria quem chegou primeiro */
+      acquire: async () => ({ acquired: true }), onSnapshot: (f, e) => D.onSnapshot(r, { includeMetadataChanges: true }, s => f(foto(s)), x => e?.({ code: x.code }))
+    };
+  };
+  const collection = p => ({ onSnapshot: (f, e) => D.onSnapshot(D.collection(db, p), s => f({ docs: s.docs.map(foto), size: s.size, empty: s.empty, metadata: { fromCache: s.metadata.fromCache } }), x => e?.({ code: x.code })) });
+  /* ADM: o servidor só abre adm/eu para o e-mail do dono, já confirmado */
+  const souAdm = () => D.getDoc(D.doc(db, 'adm/eu')).then(() => true, () => false);
+  const pessoa = async () => eu && { id: eu.uid, email: eu.email, name: '', isOwner: await souAdm(), canEdit: false };
+  window.claude = { use: async n => n === 'db' ? (await liga(), { doc, collection }) : n === 'user' ? { me: async () => await pessoa() || { id: null }, id: async () => eu?.uid || null, isOwner: souAdm } : null };
+  /* ---- telas ---- */
+  const FALAS = { 'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'E-mail ou senha incorretos.', 'auth/email-already-in-use': 'Já existe uma conta com esse e-mail. Use “Já tenho conta”.', 'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.', 'auth/invalid-email': 'Confira o e-mail: parece faltar alguma parte.', 'auth/too-many-requests': 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.', 'auth/network-request-failed': 'Sem conexão com a internet. Confira e tente de novo.', 'auth/user-disabled': 'Essa conta foi bloqueada pelo ADM.' };
+  const monta = () => {
+    const f = document.createElement('form'); f.id = 'entrar'; f.noValidate = true; f.hidden = true;
+    f.innerHTML = '<label>E-mail<input id="e-email" type="email" autocomplete="username" maxlength="120"></label><label>Senha<input id="e-senha" type="password" autocomplete="current-password" maxlength="100"></label><p id="e-erro" role="alert"></p><button class="placa menor" type="submit"><span>Entrar</span></button><p class="trocas"><button class="elo" type="button" id="e-troca"></button><button class="elo" type="button" id="e-esqueci">Esqueci a senha</button></p>';
+    $('#login form').after(f); return f;
+  };
+  let criando = false;
+  const entrou = async segue => {
+    const t = $('#t-login'), x = $('#login-texto'), f = $('#entrar') || monta(), msg = $('#e-erro'), espera = $('#login-espera');
+    const fala = (a, b, form) => { t.textContent = a; x.textContent = b; f.hidden = !form; $('#login form:not(#entrar)').hidden = true; espera.hidden = false; };
+    if (!cfg) { fala('Servidor em construção', 'O login ainda não foi ligado. Por enquanto, jogue como visitante.', false); return new Promise(() => { }); }
+    fala('Conectando', 'Falando com o servidor do jogo…', false); try { await liga(); } catch { fala('Sem conexão', 'Não consegui falar com o servidor. Confira a internet e abra o jogo de novo, ou jogue como visitante.', false); return new Promise(() => { }); }
+    eu = auth.currentUser; if (eu) { await eu.reload().catch(() => { }); eu = auth.currentUser; if (eu) await eu.getIdToken(true).catch(() => { }); } if (eu) { f.hidden = true; conta(); return; } if (!segue()) return;
+    const modo = c => { criando = c; msg.textContent = ''; fala(c ? 'Criar conta' : 'Entrar', c ? 'Use seu e-mail e invente uma senha só para o jogo. Depois você escolhe o nome de usuário.' : 'Entre para abrir pacotes e guardar sua coleção.', true); f.querySelector('button[type=submit] span').textContent = c ? 'Criar conta' : 'Entrar'; $('#e-troca').textContent = c ? 'Já tenho conta' : 'Criar conta nova'; $('#e-esqueci').hidden = c; $('#e-senha').autocomplete = c ? 'new-password' : 'current-password'; };
+    modo(false); $('#e-troca').onclick = () => modo(!criando);
+    $('#e-esqueci').onclick = async () => { const m = $('#e-email').value.trim(); if (!m) { msg.textContent = 'Escreva seu e-mail acima e toque de novo em “Esqueci a senha”.'; $('#e-email').focus(); return; } try { await A.sendPasswordResetEmail(auth, m); } catch (e) { if (e.code !== 'auth/user-not-found') { msg.textContent = FALAS[e.code] || 'Não deu certo agora. Tente de novo.'; return; } } msg.textContent = 'Se esse e-mail tiver conta, chega um link para criar uma senha nova. Olhe também o spam.'; };
+    if (document.body.classList.contains('em-login')) $('#e-email').focus();
+    await new Promise(ok => {
+      f.onsubmit = async e => {
+        e.preventDefault(); const m = $('#e-email').value.trim(), s = $('#e-senha').value, b = f.querySelector('button[type=submit]'); msg.textContent = ''; if (!m || !s) { msg.textContent = 'Preencha o e-mail e a senha.'; (m ? $('#e-senha') : $('#e-email')).focus(); return; } b.disabled = true;
+        try { const r = criando ? await A.createUserWithEmailAndPassword(auth, m, s) : await A.signInWithEmailAndPassword(auth, m, s); eu = r.user; if (criando) A.sendEmailVerification(eu).catch(() => { }); $('#e-senha').value = ''; f.hidden = true; ok(); } catch (x) { msg.textContent = FALAS[x.code] || 'Não deu certo agora. Tente de novo.'; } b.disabled = false;
+      };
+    }); conta();
+  };
+  /* Opções > Conta: confirmar e-mail e sair */
+  const conta = () => {
+    if ($('#c-acoes')) return; const p = document.createElement('p'); p.id = 'c-acoes'; p.className = 'acoes'; $('.ficha-conta').after(p); const bt = (t, a) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'elo'; b.textContent = t; b.onclick = () => a(b); p.append(b); };
+    if (!eu.emailVerified) bt('Confirmar meu e-mail', async b => { b.disabled = true; try { await A.sendEmailVerification(eu); b.textContent = 'Link enviado: confira o e-mail e abra o jogo de novo'; } catch (e) { b.disabled = false; b.textContent = e.code === 'auth/too-many-requests' ? 'Espere alguns minutos para pedir outro link' : 'Não enviou. Tentar de novo'; } });
+    bt('Sair da conta', async () => { await A.signOut(auth); location.reload(); });
+  };
+  window.LOGIN_PROPRIO = { entrou };
+})();

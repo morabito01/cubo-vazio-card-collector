@@ -1,0 +1,39 @@
+/* Coleção salva: grava na hora neste aparelho e, com a pessoa conectada, também na conta dela.
+   Tudo aqui só cresce (cópias obtidas, cópias fundidas, cristais gastos): juntar dois aparelhos nunca devolve o que já foi usado. */
+App.armazem = (() => {
+  const vazio = () => ({ versao: 2, pacotes: 0, gasto: 0, fusoes: 0, usados: {}, cartas: {} }), n0 = x => Math.max(0, +x || 0);
+  let dados = vazio(), chave = null, doc = null, base = 0, presente = { cristais: 0, pacotes: {} }, relogio = 0, gravando = false, sujo = false;
+  const ouvintes = new Set(), avisa = () => ouvintes.forEach(f => f(dados)), aoSalvar = new Set();
+  const valido = d => d && typeof d === 'object' && d.cartas && typeof d.cartas === 'object';
+  const local = () => { if (chave) try { localStorage.setItem(chave, JSON.stringify(dados)); } catch { } };
+  const le = k => { try { const d = JSON.parse(localStorage.getItem(k)); return valido(d) ? d : null; } catch { return null; } };
+  const junta = d => {
+    for (const [id, c] of Object.entries(d.cartas)) { const m = dados.cartas[id], t = Date.now(); dados.cartas[id] = { copias: Math.max(m?.copias || 0, n0(c.copias) || 1), fundidas: Math.max(m?.fundidas || 0, n0(c.fundidas)), primeira: Math.min(m?.primeira || t, +c.primeira || t), ultima: Math.max(m?.ultima || 0, n0(c.ultima)) }; }
+    for (const k of ['pacotes', 'gasto', 'fusoes']) dados[k] = Math.max(n0(dados[k]), n0(d[k])); for (const [k, v] of Object.entries(d.usados || {})) dados.usados[k] = Math.max(n0(dados.usados[k]), n0(v));
+  };
+  const conta = async () => {
+    if (!doc) return; if (gravando) { sujo = true; return; } gravando = true;
+    try { await doc.set(JSON.parse(JSON.stringify(dados))); } catch { }
+    gravando = false; for (const f of aoSalvar) f(); if (sujo) { sujo = false; conta(); }
+  };
+  const salva = () => { local(); clearTimeout(relogio); relogio = setTimeout(conta, 600); };
+  const copias = id => { const c = dados.cartas[id]; return c ? Math.max(1, c.copias - n0(c.fundidas)) : 0; };
+  const guarda = ids => ids.map(id => { const c = dados.cartas[id], t = Date.now(); if (c) { c.copias++; c.ultima = t; } else dados.cartas[id] = { copias: 1, fundidas: 0, primeira: t, ultima: t }; return { id, nova: !c, copias: copias(id) }; });
+  const gratis = p => Math.max(0, n0(presente.pacotes?.[p]) - n0(dados.usados[p]));
+  return {
+    get dados() { return dados; }, copias, gratis, get cristais() { return Math.max(0, base + (+presente.cristais || 0) - n0(dados.gasto)); },
+    tem: id => dados.cartas[id], ouvir: f => ouvintes.add(f), aoSalvar: f => aoSalvar.add(f),
+    /* começa a usar a coleção de uma pessoa: chave local dela, cristais iniciais e, se houver, o documento da conta */
+    async usa(o) {
+      dados = vazio(); chave = o.chave; doc = null; base = o.base; const l = le(chave), velho = o.herda && le(o.herda); if (l) junta(l); if (velho) junta(velho); avisa();
+      if (!o.doc) { local(); return; } const s = await o.doc.get(); if (s.metadata?.fromCache) throw { code: 'unavailable' }; const r = s.exists ? s.data() : null; if (valido(r)) junta(r); doc = o.doc; local(); avisa(); if (Object.keys(dados.cartas).length && JSON.stringify(r) !== JSON.stringify(dados)) salva();
+    },
+    presente(p) { presente = { cristais: +p?.cristais || 0, pacotes: p?.pacotes || {} }; avisa(); },
+    /* paga (ou usa um pacote ganho) e guarda as cartas, tudo de uma vez; devolve quais são novas */
+    receber(ids, preco = 0, pacote) { if (pacote && gratis(pacote)) dados.usados[pacote] = n0(dados.usados[pacote]) + 1; else dados.gasto = n0(dados.gasto) + preco; dados.pacotes++; const r = guarda(ids); salva(); avisa(); return r; },
+    /* repetidas de uma raridade: a última cópia de cada carta nunca entra */
+    repetidas: rar => CARTAS.filter(c => c.raridade === rar).map(c => ({ carta: c, sobra: Math.max(0, copias(c.id) - 1) })).filter(x => x.sobra),
+    /* funde "quantas" repetidas (começa pelas que mais sobram) e entrega uma carta */
+    fundir(rar, quantas, ganha) { const l = this.repetidas(rar), usadas = []; if (l.reduce((s, x) => s + x.sobra, 0) < quantas) return null; for (let i = 0; i < quantas; i++) { l.sort((a, b) => b.sobra - a.sobra); l[0].sobra--; usadas.push(l[0].carta); const c = dados.cartas[l[0].carta.id]; c.fundidas = n0(c.fundidas) + 1; } dados.fusoes = n0(dados.fusoes) + 1; const [registro] = guarda([ganha]); salva(); avisa(); return { usadas, registro }; }
+  };
+})();

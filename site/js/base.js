@@ -1,0 +1,34 @@
+/* Relógio, animações e utilidades usadas por todo o app */
+window.App = (() => {
+  const quadros = new Set(), reduz = matchMedia('(prefers-reduced-motion: reduce)');
+  let agora = 0, antes = 0, manual = false;
+  const passo = dt => { agora += dt; for (const f of [...quadros]) f(dt, agora); };
+  const laco = t => { t /= 1000; if (!manual) passo(Math.min(.05, Math.max(0, t - antes))); antes = t; requestAnimationFrame(laco); };
+  requestAnimationFrame(laco);
+  const E = {
+    linear: k => k,
+    entra: k => k * k * k,
+    sai: k => 1 - (1 - k) ** 3,
+    saiForte: k => 1 - (1 - k) ** 5,
+    vai: k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2,
+    passa: k => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2
+  };
+  const animar = (dur, fn, ease = E.vai) => new Promise(ok => {
+    let t = 0; if (reduz.matches) dur = Math.min(dur, .25);
+    const f = dt => { t += dt; const k = Math.min(1, t / dur); fn(ease(k), k); if (k >= 1) { quadros.delete(f); ok(); } };
+    fn(ease(0), 0); quadros.add(f);
+  });
+  const mistura = (a, b, k) => a + (b - a) * k;
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const $ = (s, r = document) => r.querySelector(s);
+  const cria = (tag, classe, pai) => { const e = document.createElement(tag); if (classe) e.className = classe; if (pai) pai.append(e); return e; };
+  return {
+    E, animar, mistura, rgb, $, cria, quadros, reduz, passo,
+    esperar: s => animar(s, () => {}, E.linear),
+    sorte: (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a),
+    get agora() { return agora; }, manual: v => { manual = v; },
+    raridade: id => RARIDADES.find(r => r.id === id),
+    carta: id => CARTAS.find(c => c.id === id),
+    ordem: id => RARIDADES.findIndex(r => r.id === id)
+  };
+})();

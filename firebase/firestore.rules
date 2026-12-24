@@ -1,0 +1,38 @@
+rules_version = '2';
+// Regras do banco. Troque EMAIL-DO-ADM pelo e-mail do dono ao colar no console do Firebase
+// (não grave o e-mail aqui: este repositório é público).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function eu() { return request.auth != null; }
+    function adm() { return eu() && request.auth.token.email == 'EMAIL-DO-ADM' && request.auth.token.email_verified == true; }
+    function meu(id) { return eu() && request.auth.uid == id; }
+    function nomeOk(n) { return n is string && n.size() >= 3 && n.size() <= 16; }
+
+    // só o ADM consegue ler: é assim que o jogo descobre quem é o dono
+    match /adm/{x} { allow read: if adm(); }
+
+    // coleção de cada pessoa: só dela
+    match /data/users/{id}/{d} { allow read, write: if meu(id); }
+
+    // ficha do jogador: ele escreve a dele, sem mudar o saldo inicial; o ADM lê todas
+    match /jogadores/{id} {
+      allow read: if meu(id) || adm();
+      allow create: if meu(id) && nomeOk(request.resource.data.nome) && request.resource.data.email == request.auth.token.email
+        && (request.resource.data.base == 3000 || (adm() && request.resource.data.base == 1500000));
+      allow update: if adm() || (meu(id) && request.resource.data.base == resource.data.base && request.resource.data.email == resource.data.email
+        && request.resource.data.nome == resource.data.nome && request.resource.data.gasto >= resource.data.gasto);
+      allow delete: if adm();
+    }
+
+    // cristais e pacotes dados: só o ADM escreve
+    match /presentes/{id} { allow read: if meu(id) || adm(); allow write: if adm(); }
+
+    // nome de usuário: vale para quem pegou primeiro
+    match /nomes/{n} {
+      allow get: if eu();
+      allow create: if eu() && request.resource.data.id == request.auth.uid;
+      allow update: if eu() && resource.data.id == request.auth.uid && request.resource.data.id == request.auth.uid;
+      allow delete: if adm();
+    }
+  }
+}
