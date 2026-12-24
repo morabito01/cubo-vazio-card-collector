@@ -7,7 +7,7 @@ App.novaCarta = (carta, camada, largura, verso = VERSO_PADRAO) => {
   App.frente(carta, giro, ef.brilho);
   const s = { x: 0, y: 0, esc: 1, giro: 0, alfa: 1, ix: 0, iy: 0, incl: 0 };
   const ret = { get x() { return s.x; }, get y() { return s.y; }, get l() { return largura * .496 * s.esc; }, get a() { return alt * .497 * s.esc; } };
-  const pinta = () => { const c = el.style; c.transform = `translate3d(calc(${s.x}px - 50% + var(--tx,0px)),calc(${s.y}px - 50% + var(--ty,0px)),0) rotate(calc(${s.incl}deg + var(--rz,0deg))) scale(calc(${s.esc} * var(--zoom,1)))`; c.opacity = s.alfa; giro.style.transform = `rotateX(${s.ix}deg) rotateY(${s.giro + s.iy}deg)`; };
+  const pinta = () => { const c = el.style; c.transform = `translate3d(calc(${s.x}px - 50% + var(--tx,0px)),calc(${s.y}px - 50% + var(--ty,0px)),0) rotate(calc(${s.incl}deg + var(--rz,0deg))) scale(calc(${s.esc} * var(--zoom,1)))`; c.opacity = s.alfa; giro.style.transform = `rotateX(${s.ix}deg) rotateY(${s.giro + s.iy}deg)`; /* o brilho da moldura só existe com a carta parada: junto do giro ele fazia a carta piscar no celular */ el.classList.toggle('gira', Math.abs(Math.sin(s.giro * Math.PI / 180)) > .01); };
   const ctx = { ret, el, cor: r.cor, clara: r.clara, escura: r.escura, u: Math.min(innerWidth, innerHeight) / 800, P: App.particulas, F: App.fundo.est, tremer: App.tremer, clarao: App.clarao };
   pinta();
   return { carta, el, s, ret, pinta, ctx, ef, rar: r, alt, larg: largura, imgVerso: vs, protecao: { ret, forca: 0 }, move: (alvo, dur, ease) => { const de = { ...s }; return App.animar(dur, k => { for (const c in alvo) s[c] = App.mistura(de[c], alvo[c], k); pinta(); }, ease); }, tira: () => el.remove() };
