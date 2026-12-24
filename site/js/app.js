@@ -4,7 +4,7 @@
   App.escuroDe = cena => ['colecao', 'opcoes', 'fusao', 'adm'].includes(cena) ? .72 : cena === 'loja' ? .22 : 0;
   const marca = cena => { for (const a of document.querySelectorAll('.abas a')) a.toggleAttribute('aria-current', a.hash === '#' + cena); if (location.hash !== '#' + cena && !App.teste) history.replaceState(null, '', '#' + cena); };
   const vai = App.vai = cena => {
-    if (corpo.dataset.cena === 'abertura' || cena === 'adm' && !App.conta.est.adm) return; if (corpo.dataset.cena === cena) { marca(cena); return; } App.colecao.fecha(); corpo.dataset.cena = cena; const e0 = F.escuro, al = App.escuroDe(cena); animar(.5, e => { F.escuro = App.mistura(e0, al, e); });
+    if (corpo.dataset.cena === 'abertura' || cena === 'adm' && !App.conta.est.adm) return; if (corpo.dataset.cena === cena) { marca(cena); return; } App.colecao.fecha(); corpo.dataset.cena = cena; if (cena === 'colecao') App.colecao.mostra(); const e0 = F.escuro, al = App.escuroDe(cena); animar(.5, e => { F.escuro = App.mistura(e0, al, e); });
     marca(cena); if (cena !== 'inicio') $('#' + cena).scrollTop = 0;
   };
   const cenas = ['inicio', 'loja', 'colecao', 'fusao', 'opcoes', 'adm'], rota = () => vai(cenas.find(c => '#' + c === location.hash) || 'inicio');
@@ -16,7 +16,7 @@
   /* entrada: a abertura com a logo, o login e depois o menu. Links diretos (#loja, #teste-...) vão sem a abertura */
   const toca = App.prefs.entrada && !destino && !alvo; if (toca) App.intro.espera(); else corpo.classList.add('em-login');
   App.pacote3d.carregar(PACOTES[0]).catch(() => { }).then(async () => {
-    if (toca) await App.intro.roda(true); const eu = await App.conta.entra(); corpo.classList.remove('em-login'); if (destino) vai(destino); corpo.classList.add('pronto'); await App.abertura.chega(F.escuro);
+    if (toca) await App.intro.roda(true); const eu = await App.conta.entra(); corpo.classList.remove('em-login'); if (destino) vai(destino); corpo.classList.add('pronto'); setTimeout(() => { App.nero3d.baixa(); App.dragao.prepara(); }, 6000); await App.abertura.chega(F.escuro);
     if (alvo && eu.adm) { const ops = CARTAS.filter(c => c.raridade === alvo || c.id === alvo); if (ops.length) App.abertura.teste(ops[Math.random() * ops.length | 0].id); }
   });
   $('#rever').onclick = async () => { vai('inicio'); await App.intro.roda(false); };

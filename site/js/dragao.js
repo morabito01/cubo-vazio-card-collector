@@ -102,7 +102,10 @@ void main(){float r=length(v),a=atan(v.y,v.x);float A=a+uT*.35,B=a-uT*.55;float 
     for (const [u, k] of [[.135, 1], [.52, .86]]) for (const l of [1, -1]) { const a = an[u * AN | 0], g = Math.sin(t * 2.6 + l + u * 9) * .30 + (u < .3 ? est.encara * -.55 : 0), cg = Math.cos(g), sg = Math.sin(g), y = soma(a.B.map(v => v * cg), a.D, sg), z = soma(a.D.map(v => v * cg), a.B, -sg), ab = .34 * l, x2 = soma(a.A.map(v => v * Math.cos(ab)), y, Math.sin(ab)), y2 = soma(y.map(v => v * Math.cos(ab)), a.A, -Math.sin(ab)); peca('pata', mat(x2.map(v => v * l), y2, z, soma(soma(a.C, a.A, a.r * .72 * l), a.B, -a.r * .25), k)); }
     gl.bindVertexArray(null);
   };
+  let carga;
   return {
+    /* a malha (1,6 MB) só é baixada quando vai ser usada, ou com o jogo já aberto e parado */
+    prepara: () => window.MALHA_DRAGAO ? Promise.resolve() : carga ||= App.script('js/dragao-malha.js').catch(() => { carga = null; }),
     est, get comp() { return comp; }, arcoEm,
     abre(px, py) {
       if (!liga()) return false; const d = App.dpr(innerWidth < 700 ? 1.6 : 1.4); tela.width = innerWidth * d; tela.height = innerHeight * d; ASP = innerWidth / innerHeight; fov = ASP < 1 ? 1.12 : .86;

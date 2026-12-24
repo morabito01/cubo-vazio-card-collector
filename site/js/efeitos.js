@@ -255,6 +255,7 @@ App.efeitos = (() => {
 
   /* HELIOS: a carta racha em luz roxa, um portal arcano abre e um dragão chinês em 3D sai dele, serpenteia, ruge na cara da câmera e engole a tela. */
   registrar('helios-dragao', {
+    prepara: () => App.dragao.prepara(),
     sons: ['dragao-racha', 'dragao-portal', 'dragao-voo', 'dragao-rugido', 'dragao-engole', 'dragao-carta', 'vidro-quebra'],
     aura: `float n=fbm(vec2(q.x*2.1+sin(q.y*1.4+t)*.4,q.y*1.8+t*1.7)*1.8);float a=atan(dir.y,dir.x)+t*.35;float es=pow(max(cos(a*4.),0.),60.)*exp(-r*.20)+pow(max(cos(a*4.+3.1416),0.),90.)*exp(-r*.42)*.6;float pu=.82+.18*sin(t*2.4);
       return vec3(.52,.08,1.)*(exp(-d*(3.3-2.8*n))*1.15*pu+exp(-pow((d-1.05-.05*sin(t))/.022,2.))*.55+exp(-pow((d-1.3)/.012,2.))*.35)+vec3(.80,.55,1.)*(es*.75*smoothstep(0.,.3,d)+exp(-d*12.)*.75*pu);`,
@@ -266,7 +267,7 @@ App.efeitos = (() => {
       V.fotografa(api.carta, true); V.brilhar(0); P.limpa(); st.visibility = 'hidden'; api.mostraFrente(); som?.abaixa(.2, .5); F.aura = c.indice; const e0 = F.escuro, f0 = F.forca; F.tom = [.62, .22, 1];
       App.animar(1.2, e => { F.tinge = M(F.tinge, .95, e); F.escuro = M(e0, .72, e); F.forca = M(f0, .5, e); });
       for (const [q, f, z] of [[3, 7, .62], [9, 10, .50], [26, 14, .40], [70, 19, .55]]) { App.fx('dragao-racha', .9, sorte(.85, 1.15)); V.trinca(q); V.empurra(R.x, R.y, f * .42 * u); V.brilhar(1); App.tremer(f, .3); poeira(12 + q / 3, R.x + sorte(-.6, .6) * R.l, R.y + sorte(-.6, .6) * R.a, 420); const g0 = F.forca; await App.animar(z, e => { V.brilhar(1 - .35 * e); F.forca = g0 + .3 * (1 - e); }, E.sai); }
-      const tem = G.abre(R.x, R.y); App.animar(.8, e => { F.forca = .9 * (1 - e); F.escuro = M(.72, .88, e); });
+      await G.prepara(); const tem = G.abre(R.x, R.y); App.animar(.8, e => { F.forca = .9 * (1 - e); F.escuro = M(.72, .88, e); });
       /* 2. o portal abre e a carta estoura */
       App.fx('dragao-portal', 1); App.tremer(10, .8); await App.animar(.75, e => { S.portal = e; }, E.passa);
       App.fx('vidro-quebra', .6, 1.15); V.explode(R.x, R.y, .62); App.clarao([.62, .25, 1.05], .7); App.tremer(20, .7); P.anel({ x: R.x, y: R.y, ate: H * .7, vida: 1, cor: roxo, larg: 40 * u }); poeira(110, R.x, R.y, 1100);

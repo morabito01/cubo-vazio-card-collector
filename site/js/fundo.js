@@ -3,7 +3,7 @@ App.fundo = (() => {
   const tela = App.$('#fundo'), gl = tela.getContext('webgl', { antialias: false, alpha: false });
   const est = { foco: [0, 0], eclipse: .3, escuro: 0, flash: [0, 0, 0], tom: [1, 1, 1], tinge: 0, ret: null, aura: 0, forca: 0, carga: 0 };
   if (!gl) return { est, mede() { }, liga() { } };
-  const auras = []; let prog, U = {}, escala = .6, lento = 0;
+  const auras = []; let prog, U = {}, escala = App.movel ? .5 : .6, lento = 0, vez = 0;
   const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FS = () => `precision highp float;
 uniform vec2 uR,uFoco;uniform float uT,uEcl,uEsc,uF,uK,uU;uniform vec4 uC;uniform vec3 uFl;uniform vec4 uTom;uniform int uA;uniform sampler2D uN;
@@ -46,7 +46,9 @@ void main(){
   };
   const mede = () => { const u = App.dpr(1.5) * Math.min(escala, App.prefs.leve ? .4 : 1); tela.width = Math.round(innerWidth * u); tela.height = Math.round(innerHeight * u); tela.u = tela.height / innerHeight; };
   const desenha = (dt, t) => {
-    if (dt > .034) { if (++lento > 40 && escala > .3) { escala -= .12; lento = 0; mede(); } } else if (lento) lento -= .5;
+    /* no celular o cenário parado é refeito um quadro sim, um não: sobra placa de vídeo para as cartas */
+    if (App.movel && dt && dt < .024 && !est.ret && !est.flash[0] && (vez ^= 1)) return;
+    if (dt > (App.movel ? .026 : .034)) { if (++lento > 40 && escala > .3) { escala -= .12; lento = 0; mede(); } } else if (lento) lento -= .5;
     gl.viewport(0, 0, tela.width, tela.height); const r = est.ret || { x: 0, y: 0, l: 1, a: 1 };
     gl.uniform2f(U.uR, innerWidth, innerHeight); gl.uniform2f(U.uFoco, ...est.foco); gl.uniform1f(U.uT, t); gl.uniform1f(U.uEcl, est.eclipse); gl.uniform1f(U.uEsc, est.escuro);
     gl.uniform1f(U.uF, est.ret ? est.forca : 0); gl.uniform1f(U.uK, est.carga); gl.uniform1f(U.uU, tela.u); gl.uniform4f(U.uC, r.x, r.y, r.l, r.a); gl.uniform3f(U.uFl, ...est.flash); gl.uniform4f(U.uTom, ...est.tom, est.tinge); gl.uniform1i(U.uA, est.aura);

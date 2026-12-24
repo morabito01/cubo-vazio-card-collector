@@ -80,8 +80,9 @@ void main(){vec2 q=v*vec2(uAsp,1.);
   float nu=smoothstep(.48,.78,fb(q*vec2(.9,2.1)+vec2(-uT*.04,4.)));c=mix(c,vec3(.010,.028,.085),nu*.72);c*=1.-.45*dot(v*.8,v*.8);o=vec4(c,1.)*uI;}`;
   const img = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
   const mult = (a, b) => { const r = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return r; };
+  let baixando; const baixa = () => window.MODELO_NERO ? Promise.resolve() : baixando ||= App.script('js/nero-malha.js').catch(e => { baixando = null; throw e; });
   const monta = async () => {
-    if (!window.MODELO_NERO) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/nero-malha.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+    await baixa();
     gl = tela.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true }); if (!gl) throw Error('sem webgl2');
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
     const prog = (a, b) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, a)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, b)); gl.bindAttribLocation(p, 0, 'aP'); gl.bindAttribLocation(p, 1, 'aU'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); return p; }, uni = (p, l) => Object.fromEntries(l.map(n => [n, gl.getUniformLocation(p, n)]));
@@ -119,7 +120,7 @@ void main(){vec2 q=v*vec2(uAsp,1.);
     plano(1, est.fundo); gl.bindVertexArray(null);
   };
   return {
-    est, prepara() { return carga ||= monta().then(() => true, e => { console.warn('Nero 3D indisponível', e); return false; }); },
+    est, baixa: () => baixa().catch(() => { }), prepara() { return carga ||= monta().then(() => true, e => { carga = null; console.warn('Nero 3D indisponível', e); return false; }); },
     async abre() {
       if (!await this.prepara()) return false; const d = App.dpr(2); tela.width = innerWidth * d; tela.height = innerHeight * d; ASP = innerWidth / innerHeight;
       Object.assign(est, { luz: 0, olho: 0, fundo: 0, alfa: 1, some: 0, giro: 0, sobe: 0, perto: 0, cab: 0, cabY: 0, cabZ: 0, raio: 0, vento: 0, inclina: 0, brilho: 0, onda: 0, segue: 1 }); pisca = 0; prox = 2.4; olhar.x = olhar.y = 0; t0 = App.agora; ativo = true; App.quadros.add(desenha); return true;

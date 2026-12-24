@@ -11,10 +11,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cubo Vazio">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;600;700&family=Grenze:wght@400;500;600&family=Creepster&family=Nosifer&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=ff86498c">
+<link rel="stylesheet" href="css/estilo.css?v=9c267d95">
 </head>
 <body data-cena="inicio">
 <div id="mundo">
@@ -151,31 +156,30 @@
 <script src="dados/pacotes.js?v=2c7ac6a4"></script>
 <script src="dados/creditos.js?v=640c27b8"></script>
 <script src="online/config.js?v=d628396c"></script>
-<script src="online/login.js?v=97f2ac27"></script>
-<script src="js/base.js?v=e80d1182"></script>
-<script src="js/prefs.js?v=745f672d"></script>
+<script src="online/login.js?v=a6776a82"></script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => setTimeout(() => navigator.serviceWorker.register("guarda.js", { updateViaCache: "none" }).catch(() => { }), 3000))</script>
+<script src="js/base.js?v=7e59e9d6"></script>
+<script src="js/prefs.js?v=1e14315f"></script>
 <script src="js/armazem.js?v=d0326173"></script>
-<script src="js/fundo.js?v=0946357e"></script>
+<script src="js/fundo.js?v=eeebe962"></script>
 <script src="js/pacote3d.js?v=17bd845c"></script>
 <script src="js/particulas.js?v=905d790b"></script>
 <script src="js/vidro.js?v=bb6d28a1"></script>
 <script src="js/abismo.js?v=291dc3ea"></script>
 <script src="js/sangue.js?v=a60f2b65"></script>
-<script src="js/dragao-malha.js?v=80444588"></script>
-<script src="js/dragao.js?v=072646da"></script>
-<script async src="js/nero-malha.js?v=66d06c75"></script>
-<script src="js/nero3d.js?v=9aee31c2"></script>
+<script src="js/dragao.js?v=295a3c76"></script>
+<script src="js/nero3d.js?v=86b0d6b1"></script>
 <script src="js/som.js?v=021cd198"></script>
 <script src="js/efeitos-sonoros.js?v=940d53fe"></script>
-<script src="js/efeitos.js?v=897e560e"></script>
-<script src="js/carta.js?v=9ff9ebc1"></script>
+<script src="js/efeitos.js?v=b734ead8"></script>
+<script src="js/carta.js?v=effd73af"></script>
 <script src="js/conta.js?v=da7068e3"></script>
 <script src="js/loja.js?v=c4250f80"></script>
-<script src="js/fusao.js?v=4fbf924c"></script>
+<script src="js/fusao.js?v=2a9c028b"></script>
 <script src="js/abertura.js?v=cfd8962a"></script>
-<script src="js/colecao.js?v=1b8d3f20"></script>
+<script src="js/colecao.js?v=3fe5faa2"></script>
 <script src="js/intro.js?v=7e9dffba"></script>
-<script src="js/app.js?v=cd0203d8"></script>
+<script src="js/app.js?v=0252aef6"></script>
 <script src="js/janela.js?v=087e1445"></script>
 <script src="js/creditos.js?v=189070fd"></script>
 <script src="js/adm.js?v=a7b8370e"></script>

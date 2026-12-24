@@ -5,4 +5,4 @@ App.prefs = (() => {
   return { get tremor() { return p.tremor; }, get clarao() { return p.clarao; }, get leve() { return p.leve; }, get entrada() { return p.entrada; }, ouvir: f => ouvintes.push(f), muda(k, v) { p[k] = v; try { localStorage.setItem(CHAVE, JSON.stringify(p)); } catch { } ouvintes.forEach(f => f(k, v)); } };
 })();
 /* nitidez das cenas: no modo leve tudo é desenhado em resolução menor */
-App.dpr = max => Math.min(devicePixelRatio || 1, App.prefs.leve ? 1 : max);
+App.dpr = max => Math.min(devicePixelRatio || 1, App.prefs.leve ? 1 : App.movel ? Math.min(max, 1.6) : max);

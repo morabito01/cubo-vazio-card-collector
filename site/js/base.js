@@ -22,8 +22,9 @@ window.App = (() => {
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const $ = (s, r = document) => r.querySelector(s);
   const cria = (tag, classe, pai) => { const e = document.createElement(tag); if (classe) e.className = classe; if (pai) pai.append(e); return e; };
+  const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
   return {
-    E, animar, mistura, rgb, $, cria, quadros, reduz, passo,
+    script, movel: matchMedia('(pointer:coarse)').matches, E, animar, mistura, rgb, $, cria, quadros, reduz, passo,
     esperar: s => animar(s, () => {}, E.linear),
     sorte: (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a),
     get agora() { return agora; }, manual: v => { manual = v; },

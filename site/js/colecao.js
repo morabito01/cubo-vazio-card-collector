@@ -11,7 +11,7 @@ App.colecao = (() => {
       const s = document.createElement('section'); s.className = 'grupo'; cria('h2', '', s).textContent = col.nome; const g = cria('div', 'grade', s); g.style.setProperty('--n', Math.min(4, l.length));
       for (const c of l) {
         const r = App.raridade(c.raridade), t = A.tem(c.id), b = cria('button', 'espaco' + (t ? '' : ' bloqueada'), g); b.type = 'button'; b.disabled = !t; App.corDe(b, r);
-        const m = cria('span', 'mini', b); App.frente(c, m); if (!t) cria('i', 'cadeado', m);
+        const m = cria('span', 'mini', b); App.frente(c, m, 0, true); if (!t) cria('i', 'cadeado', m);
         const leg = cria('span', 'leg', b); cria('b', '', leg).textContent = t ? c.nome : 'Bloqueada'; cria('span', 'rar', leg).textContent = r.nome; if (t) { const q = cria('span', 'qtd', leg); const nc = A.copias(c.id); q.textContent = '×' + nc; q.title = nc === 1 ? '1 cópia' : nc + ' cópias'; }
         if (t) b.onclick = () => abre(c, m);
       } return s;
@@ -32,6 +32,8 @@ App.colecao = (() => {
   /* frente e verso: pelo botão ou tocando na carta */
   let virando = false; const vira = async () => { const k = aberta; if (!k || virando) return; virando = true; const alvo = k.s.giro + 180; $('#virar').textContent = alvo % 360 ? 'Ver o verso' : 'Ver a frente'; k.el.classList.toggle('revelada', alvo % 360 !== 0); await k.move({ giro: alvo }, .75, E.vai); virando = false; };
   $('#virar').onclick = vira; $('#fechar').onclick = fecha; det.addEventListener('click', e => { if (e.target !== det || !aberta) return; const r = aberta.ret; Math.abs(e.clientX - r.x) < r.l && Math.abs(e.clientY - r.y) < r.a ? vira() : fecha(); }); addEventListener('keydown', e => { if (e.key === 'Escape') fecha(); });
-  App.armazem.ouvir(desenha); desenha();
-  return { fecha, desenha };
+  /* o álbum só é montado quando alguém abre a coleção */
+  let velha = true; const mostra = () => { if (velha) { velha = false; desenha(); } };
+  App.armazem.ouvir(() => { velha = true; if (document.body.dataset.cena === 'colecao') mostra(); });
+  return { fecha, desenha, mostra };
 })();

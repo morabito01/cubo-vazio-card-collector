@@ -14,10 +14,12 @@ App.novaCarta = (carta, camada, largura, verso = VERSO_PADRAO) => {
 };
 App.corDe = (el, r) => { el.style.setProperty('--cor', r.cor); el.style.setProperty('--clara', r.clara); el.style.setProperty('--escura', r.escura); el.dataset.raridade = r.id; };
 /* frente: personagem, nome e raridade */
-App.frente = (carta, pai, brilho) => {
+App.frente = (carta, pai, brilho, mini) => {
+  /* no álbum entram as versões leves (pasta mini); se faltar alguma, usa a grande */
+  const poe = (i, u) => { if (!mini) { i.src = u; return; } i.loading = 'lazy'; i.onerror = () => { i.onerror = null; i.src = u; }; i.src = u.replace(/([^/]+)$/, 'mini/$1'); };
   const { cria } = App, r = App.raridade(carta.raridade), propria = carta.moldura === 'propria', fr = cria('div', 'frente ' + (propria ? 'propria' : 'montada'), pai), img = cria('img', 'arte', fr);
-  img.src = carta.imagem; img.alt = [carta.nome, carta.titulo, r.nome].filter(Boolean).join(', '); img.decoding = 'async'; img.draggable = false; if (carta.foco) img.style.objectPosition = carta.foco;
-  if (!propria) { const m = cria('img', 'moldura', fr); m.src = r.moldura; m.alt = ''; m.draggable = false; cria('span', 'selo', fr).textContent = r.nome; const n = cria('span', 'nome', fr); n.textContent = carta.nome; n.style.fontSize = Math.min(11.5, 150 / carta.nome.length) + 'cqw'; }
+  poe(img, carta.imagem); img.alt = [carta.nome, carta.titulo, r.nome].filter(Boolean).join(', '); img.decoding = 'async'; img.draggable = false; if (carta.foco) img.style.objectPosition = carta.foco;
+  if (!propria) { const m = cria('img', 'moldura', fr); poe(m, r.moldura); m.alt = ''; m.draggable = false; cria('span', 'selo', fr).textContent = r.nome; const n = cria('span', 'nome', fr); n.textContent = carta.nome; n.style.fontSize = Math.min(11.5, 150 / carta.nome.length) + 'cqw'; }
   if (brilho) cria('i', 'brilho-borda', fr).style.animationDuration = brilho + 's';
   return fr;
 };
