@@ -1,0 +1,31 @@
+name: Instalador do Android
+on:
+  push: { branches: [main], paths: ['android/**', '.github/workflows/android.yml'] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  instalador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      # Chave fixa (segredos ANDROID_CHAVE em base64 e ANDROID_SENHA) ou, sem ela, uma criada na hora e descartada
+      - name: Chave de assinatura
+        env: { CHAVE: '${{ secrets.ANDROID_CHAVE }}', SENHA: '${{ secrets.ANDROID_SENHA }}' }
+        run: |
+          if [ -n "$CHAVE" ]; then echo "$CHAVE" | base64 -d > android/app/chave.jks; else SENHA=$(openssl rand -hex 16); keytool -genkeypair -keystore android/app/chave.jks -alias cubo -keyalg RSA -keysize 2048 -validity 10000 -storepass "$SENHA" -keypass "$SENHA" -dname "CN=Cubo Vazio"; fi
+          echo "::add-mask::$SENHA"; echo "SENHA_CHAVE=$SENHA" >> "$GITHUB_ENV"
+      - run: gradle -p android :app:assembleRelease --no-daemon
+      - name: Confere o instalador
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk CuboVazio-Android.apk
+          T=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); "$T/apksigner" verify --verbose CuboVazio-Android.apk; "$T/aapt2" dump badging CuboVazio-Android.apk | head -8
+      # Fica numa entrega separada: a "mais recente" continua sendo a do Windows, que o aplicativo de lá consulta
+      - name: Entrega
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view android >/dev/null 2>&1 || gh release create android --title "Android" --notes "Instalador do Android. Precisa permitir a instalação fora da Play Store." --latest=false --target "$GITHUB_SHA"
+          gh release upload android CuboVazio-Android.apk --clobber

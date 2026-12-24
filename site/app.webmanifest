@@ -1,0 +1,2 @@
+{ "name": "Cubo Vazio Card Collector", "short_name": "Cubo Vazio", "lang": "pt-BR", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#070304", "theme_color": "#070304",
+  "icons": [{ "src": "icone.png", "sizes": "192x192", "type": "image/png" }, { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }, { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }] }

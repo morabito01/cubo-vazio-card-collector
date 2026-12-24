@@ -1,0 +1,8 @@
+<resources>
+  <color name="noite">#070304</color>
+  <style name="Jogo" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/noite</item>
+    <item name="android:statusBarColor">@color/noite</item>
+    <item name="android:navigationBarColor">@color/noite</item>
+  </style>
+</resources>

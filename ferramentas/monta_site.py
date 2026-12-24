@@ -5,7 +5,7 @@ J=os.path.abspath(sys.argv[1]); S=os.path.join(os.path.dirname(os.path.dirname(o
 for n in ('audio','cartas','css','dados','img','js'): shutil.rmtree(os.path.join(S,n),ignore_errors=True); shutil.copytree(os.path.join(J,n),os.path.join(S,n))
 s=open(os.path.join(J,'index.html'),encoding='utf-8').read(); s=s.replace('  <claude-share></claude-share>\n',''); s=re.sub(r'<meta name="claude:[^>]*>\n?','',s)
 a='<script src="js/base.js"></script>'; assert a in s; s=s.replace(a,'<script src="online/config.js"></script>\n<script src="online/login.js"></script>\n'+a)
-if '<link rel="icon"' not in s: s=s.replace('</title>','</title>\n<link rel="icon" href="icone.png">',1)
+if '<link rel="icon"' not in s: s=s.replace('</title>','</title>\n<link rel="icon" href="icone.png">\n<link rel="manifest" href="app.webmanifest">\n<link rel="apple-touch-icon" href="icone-180.png">\n<meta name="theme-color" content="#070304">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Cubo Vazio">\n<meta name="apple-mobile-web-app-status-bar-style" content="black">',1)
 c=os.path.join(S,'css','estilo.css'); open(c,'a').write('#login form .trocas{display:flex;flex-wrap:wrap;justify-content:center;margin:0}input[type=password]{font:inherit;color:var(--osso);width:100%;height:48px;padding:0 14px;background:#0b0406d9;border:1px solid #fff3e045}#e-erro{margin:0!important;color:#ff9a8c!important}#e-erro:empty{display:none}#entrar[hidden]{display:none!important}\n')
 def v(m):
     f=os.path.join(S,m.group(2)); return f'{m.group(1)}"{m.group(2)}?v={hashlib.sha1(open(f,"rb").read()).hexdigest()[:8]}"' if os.path.exists(f) else m.group(0)
