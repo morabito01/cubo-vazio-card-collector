@@ -59,5 +59,19 @@
     }
     bt('Sair da conta', async () => { await A.signOut(auth); location.reload(); });
   };
+  /* Painel ADM > trazer a coleção da versão de teste: fica a maior quantidade de cada carta, então repetir não duplica nada */
+  addEventListener('load', () => App.conta.pronta.then(est => {
+    if (!est.adm || est.modo !== 'conta') return; const d = document.createElement('details'); d.id = 'trazer';
+    d.innerHTML = '<summary class="elo">Trazer minha coleção da versão de teste</summary><form class="dar"><input type="text" placeholder="Cole o código aqui" aria-label="Código da coleção" autocomplete="off" spellcheck="false"><button class="mini-placa" type="submit">Trazer</button></form><p class="diz" role="status"></p>'; $('#jogadores').after(d);
+    d.querySelector('form').onsubmit = e => {
+      e.preventDefault(); const diz = d.querySelector('.diz'), dados = App.armazem.dados; let novas = 0;
+      const partes = d.querySelector('input').value.trim().replace(/^CV1:/, '').split(';').map(x => x.split(',')), jogo = partes.shift(), bom = x => /^\d{1,6}$/.test(x);
+      if (jogo.length !== 2 || !jogo.every(bom) || !partes.length || !partes.every(x => x.length === 3 && CARTAS.some(c => c.id === x[0]) && bom(x[1]) && bom(x[2]) && +x[1] > +x[2])) { diz.textContent = 'Esse código não está completo. Copie de novo, do começo ao fim.'; return; }
+      for (const [id, c, f] of partes) { const m = dados.cartas[id], t = Date.now(); if (!m) novas++; dados.cartas[id] = { copias: Math.max(m?.copias || 0, +c), fundidas: Math.max(m?.fundidas || 0, +f), primeira: m?.primeira || t, ultima: m?.ultima || t }; }
+      dados.pacotes = Math.max(dados.pacotes || 0, +jogo[0]); dados.fusoes = Math.max(dados.fusoes || 0, +jogo[1]);
+      try { localStorage.setItem('cubo-vazio-cartas:' + est.id, JSON.stringify(dados)); } catch { diz.textContent = 'Não salvou neste aparelho. Tente de novo.'; return; }
+      diz.textContent = `Coleção trazida: ${novas} cartas novas no álbum. Abrindo de novo…`; setTimeout(() => location.reload(), 1600);
+    };
+  }));
   window.LOGIN_PROPRIO = { entrou };
 })();
