@@ -51,6 +51,12 @@
   const conta = () => {
     if ($('#c-acoes')) return; const p = document.createElement('p'); p.id = 'c-acoes'; p.className = 'acoes'; $('.ficha-conta').after(p); const bt = (t, a) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'elo'; b.textContent = t; b.onclick = () => a(b); p.append(b); };
     if (!eu.emailVerified) bt('Confirmar meu e-mail', async b => { b.disabled = true; try { await A.sendEmailVerification(eu); b.textContent = 'Link enviado: confira o e-mail e abra o jogo de novo'; } catch (e) { b.disabled = false; b.textContent = e.code === 'auth/too-many-requests' ? 'Espere alguns minutos para pedir outro link' : 'Não enviou. Tentar de novo'; } });
+    if (!eu.emailVerified) {
+      const av = document.createElement('p'); av.id = 'c-falta'; av.textContent = `Falta confirmar o e-mail ${eu.email}. Abra o link que enviamos (olhe também o spam) e volte para o jogo.`; p.before(av);
+      /* ao voltar para o jogo, confere se o link já foi aberto; se a conta for a do ADM, recarrega para liberar o painel */
+      let vendo = false; const ve = async () => { if (vendo || eu.emailVerified && av.hidden) return; vendo = true; try { await eu.reload(); eu = auth.currentUser || eu; if (eu.emailVerified) { av.hidden = true; [...p.children].forEach(b => { if (/^(Confirmar|Link|Espere|Não enviou)/.test(b.textContent)) b.remove(); }); await eu.getIdToken(true); if (await souAdm()) location.reload(); } } catch { } vendo = false; };
+      addEventListener('focus', ve); document.addEventListener('visibilitychange', () => document.hidden || ve());
+    }
     bt('Sair da conta', async () => { await A.signOut(auth); location.reload(); });
   };
   window.LOGIN_PROPRIO = { entrou };
