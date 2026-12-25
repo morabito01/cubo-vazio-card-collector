@@ -1,13 +1,13 @@
 /* Navegação e partida */
 {
   const { $, animar } = App, F = App.fundo.est, corpo = document.body;
-  App.escuroDe = cena => ['colecao', 'opcoes', 'fusao', 'adm'].includes(cena) ? .72 : cena === 'loja' ? .22 : 0;
+  App.escuroDe = cena => ['colecao', 'opcoes', 'fusao', 'adm', 'roleta'].includes(cena) ? .72 : cena === 'loja' ? .22 : 0;
   const marca = cena => { for (const a of document.querySelectorAll('.abas a')) a.toggleAttribute('aria-current', a.hash === '#' + cena); if (location.hash !== '#' + cena && !App.teste) history.replaceState(null, '', '#' + cena); };
   const vai = App.vai = cena => {
-    if (corpo.dataset.cena === 'abertura' || cena === 'adm' && !App.conta.est.adm) return; if (corpo.dataset.cena === cena) { marca(cena); return; } App.colecao.fecha(); corpo.dataset.cena = cena; if (cena === 'colecao') App.colecao.mostra(); const e0 = F.escuro, al = App.escuroDe(cena); animar(.5, e => { F.escuro = App.mistura(e0, al, e); });
+    if (corpo.dataset.cena === 'abertura' || cena === 'adm' && !App.conta.est.adm) return; if (corpo.dataset.cena === cena) { marca(cena); return; } App.colecao.fecha(); corpo.dataset.cena = cena; if (cena === 'colecao') App.colecao.mostra(); if (cena === 'roleta') App.roleta.mostra(); const e0 = F.escuro, al = App.escuroDe(cena); animar(.5, e => { F.escuro = App.mistura(e0, al, e); });
     marca(cena); if (cena !== 'inicio') $('#' + cena).scrollTop = 0;
   };
-  const cenas = ['inicio', 'loja', 'colecao', 'fusao', 'opcoes', 'adm'], rota = () => vai(cenas.find(c => '#' + c === location.hash) || 'inicio');
+  const cenas = ['inicio', 'loja', 'colecao', 'fusao', 'roleta', 'opcoes', 'adm'], rota = () => vai(cenas.find(c => '#' + c === location.hash) || 'inicio');
   addEventListener('hashchange', rota); for (const a of document.querySelectorAll('a[href^="#"]')) a.addEventListener('click', e => { e.preventDefault(); if (corpo.dataset.cena !== 'abertura') { App.fx('clique', .5); vai(a.hash.slice(1)); } });
   addEventListener('resize', () => { App.fundo.mede(); App.pacote3d.mede(); App.particulas.mede(); });
   /* #teste-nero-mitica (ou outra raridade ou id de carta) no fim do endereço: só para o ADM, mostra a revelação sem gravar */

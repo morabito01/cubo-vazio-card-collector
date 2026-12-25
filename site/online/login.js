@@ -24,7 +24,9 @@
   /* ADM: o servidor só abre adm/eu para o e-mail do dono, já confirmado */
   const souAdm = () => D.getDoc(D.doc(db, 'adm/eu')).then(() => true, () => false);
   const pessoa = async () => eu && { id: eu.uid, email: eu.email, name: '', isOwner: await (cedo.adm || souAdm()), canEdit: false };
-  window.claude = { use: async n => n === 'db' ? (await liga(), { doc, collection }) : n === 'user' ? { me: async () => await pessoa() || { id: null }, id: async () => eu?.uid || null, isOwner: souAdm } : null };
+  /* hora certa, dada pelo servidor: mudar o relógio do aparelho não adianta a roleta */
+  const hora = async () => { const r = D.doc(db, `data/users/${eu.uid}/hora`); await D.setDoc(r, { t: D.serverTimestamp() }); const t = (await D.getDoc(r)).data().t; return t.toMillis ? t.toMillis() : +t; };
+  window.claude = { use: async n => n === 'db' ? (await liga(), { doc, collection, hora }) : n === 'user' ? { me: async () => await pessoa() || { id: null }, id: async () => eu?.uid || null, isOwner: souAdm } : null };
   /* ---- telas ---- */
   const FALAS = { 'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'E-mail ou senha incorretos.', 'auth/email-already-in-use': 'Já existe uma conta com esse e-mail. Use “Já tenho conta”.', 'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.', 'auth/invalid-email': 'Confira o e-mail: parece faltar alguma parte.', 'auth/too-many-requests': 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.', 'auth/network-request-failed': 'Sem conexão com a internet. Confira e tente de novo.', 'auth/user-disabled': 'Essa conta foi bloqueada pelo ADM.' };
   if (cfg) liga().catch(() => { });

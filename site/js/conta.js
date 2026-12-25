@@ -2,7 +2,8 @@
    ADM é só o dono do app: quem confere é o servidor, nas regras do banco, não esta página.
    jogadores/<id>  ficha de cada jogador: ele escreve a dele, o ADM lê todas
    presentes/<id>  o que o ADM deu: só o ADM escreve, o jogador lê o dele
-   nomes/<nome>    quem já usa cada nome de usuário */
+   nomes/<nome>    quem já usa cada nome de usuário
+   data/users/<id>/roleta  último giro e tudo que a pessoa já ganhou na roleta */
 App.conta = (() => {
   const { $ } = App, est = { modo: 'espera', adm: false, id: null, nome: '', email: '' }, tela = $('#login'), form = $('#login form'), erro = $('#login-erro'), espera = $('#login-espera'), corpo = document.body;
   let db = null, user = null, ficha = null, solta, relogio = 0; const pronta = new Promise(ok => { solta = ok; });
@@ -12,7 +13,7 @@ App.conta = (() => {
   const pronto = modo => { est.modo = modo; corpo.classList.toggle('adm', est.adm); corpo.classList.remove('em-login'); tela.hidden = true; $('#c-nome').textContent = est.nome || 'Visitante'; $('#c-email').textContent = modo === 'conta' ? est.email : modo === 'visita' ? 'sem conta: a coleção fica só neste aparelho' : 'neste computador'; $('#c-tipo').hidden = !est.adm; $('#ola').textContent = est.nome ? `Olá, ${est.nome}` : ''; solta(est); };
   const aviso = App.aviso = txt => { const a = $('#aviso'); a.textContent = txt; a.classList.add('visivel'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('visivel'), 5200); };
   /* ficha pública para o ADM: atualiza quando a coleção muda */
-  const resumo = () => { const d = App.armazem.dados; return { gasto: d.gasto, usados: d.usados, pacotes: d.pacotes, fusoes: d.fusoes, cartas: CARTAS.filter(c => App.armazem.tem(c.id)).length }; };
+  const resumo = () => { const d = App.armazem.dados; return { gasto: d.gasto, usados: d.usados, pacotes: d.pacotes, fusoes: d.fusoes, cartas: CARTAS.filter(c => App.armazem.tem(c.id)).length, roleta: App.armazem.sorte }; };
   const publica = () => { clearTimeout(relogio); relogio = setTimeout(async () => { const r = resumo(); if (!ficha || JSON.stringify(r) === ficha.ultimo) return; try { await db.doc('jogadores/' + est.id).update(r); ficha.ultimo = JSON.stringify(r); } catch { } }, 900); };
   const conecta = async f => {
     Object.assign(est, { nome: f.nome, email: f.email || '' });
@@ -24,9 +25,10 @@ App.conta = (() => {
       const p = s.exists ? s.data() : { cristais: 0, pacotes: {} }; App.armazem.presente(p); if (s.metadata.fromCache) return; const v = visto || { cristais: 0, pacotes: {} }, ganhos = [], dc = (p.cristais || 0) - (v.cristais || 0); if (dc > 0) ganhos.push(`${dc.toLocaleString('pt-BR')} cristais`);
       for (const q of PACOTES) { const n = (p.pacotes?.[q.id] || 0) - (v.pacotes?.[q.id] || 0); if (n > 0) ganhos.push(`${n}× ${q.nome}`); } if (ganhos.length) { aviso(`Você ganhou ${ganhos.join(' e ')}!`); App.fx('rara', .7); } visto = { cristais: p.cristais || 0, pacotes: { ...p.pacotes } }; try { localStorage.setItem(K, JSON.stringify(visto)); } catch { }
     }, () => { });
+    App.roleta.liga(db.doc(`data/users/${est.id}/roleta`), publica);
     pronto('conta');
   };
-  const sozinho = async modo => { await App.armazem.usa({ chave: modo === 'local' ? 'cubo-vazio-cartas' : 'cubo-vazio-cartas:visitante', base: modo === 'local' ? CRISTAIS_ADM : CRISTAIS_INICIAIS }); pronto(modo); };
+  const sozinho = async modo => { await App.armazem.usa({ chave: modo === 'local' ? 'cubo-vazio-cartas' : 'cubo-vazio-cartas:visitante', base: modo === 'local' ? CRISTAIS_ADM : CRISTAIS_INICIAIS }); App.roleta.liga(null); pronto(modo); };
   const fala = (titulo, texto, comForm) => { $('#t-login').textContent = titulo; $('#login-texto').textContent = texto; form.hidden = !comForm; espera.hidden = comForm; };
   /* o nome é único: reserva, confere e só então grava */
   const reserva = async (nome, email) => {
@@ -56,6 +58,7 @@ App.conta = (() => {
   };
   /* mostra a tela de login se ainda faltar entrar; termina quando a pessoa está dentro */
   const entra = async () => { if (est.modo !== 'espera') return est; corpo.classList.add('em-login'); tela.hidden = false; if (!form.hidden) ($('#l-email').readOnly ? $('#l-nome') : $('#l-email')).focus(); return pronta; };
-  setTimeout(procura);
+  /* espera todos os arquivos do jogo: com o servidor rápido, a conta chegava antes de a roleta existir */
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', procura); else setTimeout(procura);
   return { est, pronta, entra, get db() { return db; } };
 })();

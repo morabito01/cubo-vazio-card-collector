@@ -2,7 +2,7 @@
    Tudo aqui só cresce (cópias obtidas, cópias fundidas, cristais gastos): juntar dois aparelhos nunca devolve o que já foi usado. */
 App.armazem = (() => {
   const vazio = () => ({ versao: 2, pacotes: 0, gasto: 0, fusoes: 0, usados: {}, cartas: {} }), n0 = x => Math.max(0, +x || 0);
-  let dados = vazio(), chave = null, doc = null, base = 0, presente = { cristais: 0, pacotes: {} }, relogio = 0, gravando = false, sujo = false;
+  let dados = vazio(), chave = null, doc = null, base = 0, presente = { cristais: 0, pacotes: {} }, sorte = { cristais: 0, pacotes: {} }, relogio = 0, gravando = false, sujo = false;
   const ouvintes = new Set(), avisa = () => ouvintes.forEach(f => f(dados)), aoSalvar = new Set();
   const valido = d => d && typeof d === 'object' && d.cartas && typeof d.cartas === 'object';
   const local = () => { if (chave) try { localStorage.setItem(chave, JSON.stringify(dados)); } catch { } };
@@ -19,9 +19,9 @@ App.armazem = (() => {
   const salva = () => { local(); clearTimeout(relogio); relogio = setTimeout(conta, 600); };
   const copias = id => { const c = dados.cartas[id]; return c ? Math.max(1, c.copias - n0(c.fundidas)) : 0; };
   const guarda = ids => ids.map(id => { const c = dados.cartas[id], t = Date.now(); if (c) { c.copias++; c.ultima = t; } else dados.cartas[id] = { copias: 1, fundidas: 0, primeira: t, ultima: t }; return { id, nova: !c, copias: copias(id) }; });
-  const gratis = p => Math.max(0, n0(presente.pacotes?.[p]) - n0(dados.usados[p]));
+  const gratis = p => Math.max(0, n0(presente.pacotes?.[p]) + n0(sorte.pacotes[p]) - n0(dados.usados[p]));
   return {
-    get dados() { return dados; }, copias, gratis, get cristais() { return Math.max(0, base + (+presente.cristais || 0) - n0(dados.gasto)); },
+    get dados() { return dados; }, copias, gratis, get cristais() { return Math.max(0, base + (+presente.cristais || 0) + sorte.cristais - n0(dados.gasto)); },
     tem: id => dados.cartas[id], ouvir: f => ouvintes.add(f), aoSalvar: f => aoSalvar.add(f),
     /* começa a usar a coleção de uma pessoa: chave local dela, cristais iniciais e, se houver, o documento da conta */
     async usa(o) {
@@ -29,6 +29,8 @@ App.armazem = (() => {
       if (!o.doc) { local(); return; } const s = await o.doc.get(); if (s.metadata?.fromCache) throw { code: 'unavailable' }; const r = s.exists ? s.data() : null; if (valido(r)) junta(r); doc = o.doc; local(); avisa(); if (Object.keys(dados.cartas).length && JSON.stringify(r) !== JSON.stringify(dados)) salva();
     },
     presente(p) { presente = { cristais: +p?.cristais || 0, pacotes: p?.pacotes || {} }; avisa(); },
+    /* tudo que já foi ganho na roleta */
+    roleta(p) { sorte = { cristais: n0(p?.cristais), pacotes: { ...p?.pacotes } }; avisa(); }, get sorte() { return sorte; },
     /* paga (ou usa um pacote ganho) e guarda as cartas, tudo de uma vez; devolve quais são novas */
     receber(ids, preco = 0, pacote) { if (pacote && gratis(pacote)) dados.usados[pacote] = n0(dados.usados[pacote]) + 1; else dados.gasto = n0(dados.gasto) + preco; dados.pacotes++; const r = guarda(ids); salva(); avisa(); return r; },
     /* repetidas de uma raridade: a última cópia de cada carta nunca entra */

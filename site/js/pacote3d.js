@@ -41,8 +41,9 @@ void main(){
   float dR=abs(v.y-dente),vivo=rasg*(1.-uVoa*.6);col+=vec3(1.,.82,.55)*vivo*(exp(-dR*150.)*2.4+exp(-dR*34.)*.55)*step(.001,uRasgo);
   if(uTopo==0)col+=(vec3(1.,.72,.42)*exp(-(v.y-dente)*(16.-uLuz*6.))*1.6+vec3(1.,.30,.16)*.35)*uLuz*uLuz;
   col+=uBri*(vec3(1.,.16,.12)*.10+met*vec3(1.,.35,.25)*.35);
-  if(uVar>.5)col=mix(col.bgr*vec3(.62,.92,1.12),col,imp);
-  if(uSome>0.){float b=n0-(uSome*1.5-.15);col+=mix(vec3(1.,.34,.10),vec3(.10,.45,1.),uVar)*exp(-b*24.)*2.2+vec3(1.,.85,.6)*exp(-b*80.)*2.;}
+  if(uVar>1.5){float lu=dot(col,vec3(.42,.38,.20));vec3 pr=.5+.5*cos(6.2832*(v.x*.75+v.y*.55+R.x*.55-R.y*.35+uT*.07+vec3(0.,.33,.67)));vec3 ho=lu*(.35+1.5*pr)+pr*pr*(.05+.16*fr+.22*pow(max(L.r,0.),1.5))*(.35+dif);col=mix(ho+met*(pr*.30+vec3(1.,.95,.9)*.16)*lu*1.6+gem*pr*.35,col,imp);}
+  else if(uVar>.5)col=mix(col.bgr*vec3(.62,.92,1.12),col,imp);
+  if(uSome>0.){float b=n0-(uSome*1.5-.15);col+=(uVar>1.5?vec3(1.,.35,.75):mix(vec3(1.,.34,.10),vec3(.10,.45,1.),uVar))*exp(-b*24.)*2.2+vec3(1.,.85,.6)*exp(-b*80.)*2.;}
   vec3 puro=A.rgb*(.90+.10*dif)+L*.05;float quente=clamp(uLuz*.5+uSome*3.,0.,1.);col=mix(pow(1.-exp(-col*1.25),vec3(1./1.75)),puro+col*quente*.6,imp);gl_FragColor=vec4(col,1.);}`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
   const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(pg)); gl.useProgram(pg);
