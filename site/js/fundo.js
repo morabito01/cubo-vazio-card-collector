@@ -46,6 +46,7 @@ void main(){
   };
   const mede = () => { const u = App.dpr(1.5) * Math.min(escala, App.prefs.leve ? .4 : 1); tela.width = Math.round(innerWidth * u); tela.height = Math.round(innerHeight * u); tela.u = tela.height / innerHeight; };
   const desenha = (dt, t) => {
+    if (document.body.classList.contains('em-luta')) return;
     /* no celular o cenário parado é refeito um quadro sim, um não: sobra placa de vídeo para as cartas */
     if (App.movel && dt && dt < .024 && !est.ret && !est.flash[0] && (vez ^= 1)) return;
     if (dt > (App.movel ? .026 : .034)) { if (++lento > 40 && escala > .3) { escala -= .12; lento = 0; mede(); } } else if (lento) lento -= .5;

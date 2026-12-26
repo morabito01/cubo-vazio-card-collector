@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;600;700&family=Grenze:wght@400;500;600&family=Creepster&family=Nosifer&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=6c8b9ac8">
+<link rel="stylesheet" href="css/estilo.css?v=1104d7d5">
 </head>
 <body data-cena="inicio">
 <div id="mundo">
@@ -31,6 +31,7 @@
       <p id="ola"></p>
       <nav class="menu" aria-label="Menu principal">
         <a href="#loja"><b>Loja de Pacotes</b><span id="m-loja"></span></a>
+        <a href="#batalha"><b>Batalha</b><span>lute 1 contra 1 com suas cartas</span></a>
         <a href="#roleta" id="menu-roleta"><b>Roleta da Sorte</b><span id="m-roleta">um giro grátis a cada 24 horas</span></a>
         <a href="#colecao"><b>Minha Coleção</b><span id="m-colecao"></span></a>
         <a href="#fusao"><b>Altar de Fusão</b><span id="m-fusao"></span></a>
@@ -81,12 +82,14 @@
     </div>
   </main>
 
+  <main id="batalha" aria-labelledby="t-batalha"><p id="batalha-carga" role="status" hidden></p></main>
+
   <main id="adm" class="so-adm" aria-labelledby="t-adm">
     <div class="miolo medio">
       <div class="topo"><h1 id="t-adm">Painel ADM</h1><p id="adm-total"></p></div>
       <!-- toda novidade do jogo ganha um botão de teste aqui -->
       <section id="adm-testes" aria-labelledby="t-adm-testes"><h2 id="t-adm-testes">Testes</h2><p>Só você vê. Não gasta cristais nem o giro do dia, e nada entra na coleção.</p>
-        <div><button data-abre="testes" class="placa menor" type="button"><span>Animações das míticas</span></button><button id="abrir-teste" class="placa menor holo" type="button"><span>Abrir Pacote Mítico</span></button><button id="roleta-teste" class="placa menor azul" type="button"><span>Girar a roleta</span></button></div>
+        <div><button data-abre="testes" class="placa menor" type="button"><span>Animações das míticas</span></button><button id="abrir-teste" class="placa menor holo" type="button"><span>Abrir Pacote Mítico</span></button><button id="roleta-teste" class="placa menor azul" type="button"><span>Girar a roleta</span></button><button id="batalha-teste" class="placa menor" type="button"><span>Modo Batalha</span></button></div>
       </section>
       <h2 id="t-adm-jogadores">Jogadores</h2>
       <input id="adm-busca" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar jogador por nome ou e-mail">
@@ -131,7 +134,7 @@
 
 <header>
   <a class="marca" href="#inicio"><img src="img/logo.webp" alt="Cubo Vazio Card Collector, menu principal" width="1254" height="1254"></a>
-  <nav class="abas" aria-label="Áreas"><a href="#inicio" aria-current>Início</a><a href="#loja">Loja</a><a href="#colecao">Coleção</a><a href="#fusao">Fusão</a><a href="#roleta" class="so-largo">Roleta</a><a href="#opcoes">Opções</a><a href="#adm" class="so-adm">ADM</a></nav>
+  <nav class="abas" aria-label="Áreas"><a href="#inicio" aria-current>Início</a><a href="#loja">Loja</a><a href="#colecao">Coleção</a><a href="#fusao">Fusão</a><a href="#batalha" class="so-largo">Batalha</a><a href="#roleta" class="so-largo">Roleta</a><a href="#opcoes">Opções</a><a href="#adm" class="so-adm">ADM</a></nav>
   <p id="saldo" aria-live="off"><svg class="cristal" aria-hidden="true"><use href="#i-cristal"/></svg><b></b><span class="oculto"> cristais</span></p>
   <div id="som">
     <button id="mudo" type="button" aria-label="Volumes" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5z" fill="currentColor"/><path class="onda" d="M15.6 9a4.2 4.2 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
@@ -185,7 +188,7 @@
 <script src="js/base.js?v=7e59e9d6"></script>
 <script src="js/prefs.js?v=1e14315f"></script>
 <script src="js/armazem.js?v=6f623bf8"></script>
-<script src="js/fundo.js?v=eeebe962"></script>
+<script src="js/fundo.js?v=f1842b5e"></script>
 <script src="js/pacote3d.js?v=81dcdca2"></script>
 <script src="js/particulas.js?v=905d790b"></script>
 <script src="js/vidro.js?v=bb6d28a1"></script>
@@ -202,10 +205,11 @@
 <script src="js/loja.js?v=d6002865"></script>
 <script src="js/fusao.js?v=2a9c028b"></script>
 <script src="js/roleta.js?v=eaf1cecb"></script>
+<script src="js/batalha.js?v=949688dc"></script>
 <script src="js/abertura.js?v=866cbc3e"></script>
 <script src="js/colecao.js?v=3fe5faa2"></script>
 <script src="js/intro.js?v=7e9dffba"></script>
-<script src="js/app.js?v=6c3a7abd"></script>
+<script src="js/app.js?v=dbad47f0"></script>
 <script src="js/janela.js?v=087e1445"></script>
 <script src="js/creditos.js?v=189070fd"></script>
 <script src="js/adm.js?v=fb1649c5"></script>

@@ -53,7 +53,7 @@ input[type=checkbox]:checked{background:#b20d14}input[type=checkbox]:checked::af
 
 /* loja */
 main{overflow-x:clip;transition:opacity .45s,visibility .45s}
-body:not([data-cena=inicio]) #inicio,body:not([data-cena=loja]) #loja,body:not([data-cena=opcoes]) #opcoes,body:not([data-cena=fusao]) #fusao,body:not([data-cena=roleta]) #roleta,body:not([data-cena=adm]) #adm,body:not([data-cena=colecao]) #colecao,.com-detalhe #colecao{opacity:0;visibility:hidden}
+body:not([data-cena=inicio]) #inicio,body:not([data-cena=loja]) #loja,body:not([data-cena=opcoes]) #opcoes,body:not([data-cena=fusao]) #fusao,body:not([data-cena=roleta]) #roleta,body:not([data-cena=batalha]) #batalha,body:not([data-cena=adm]) #adm,body:not([data-cena=colecao]) #colecao,.com-detalhe #colecao{opacity:0;visibility:hidden}
 h1{font:600 clamp(38px,5vw,54px)/1 var(--titulo);color:var(--osso);text-shadow:0 2px 0 #2a0508,0 0 34px #000}
 .vitrine{position:relative;display:block;aspect-ratio:.64;cursor:pointer}
 .circulo{position:absolute;left:50%;bottom:-41%;width:158%;color:#ff5a48;opacity:.75;transform:translateX(-50%) perspective(900px) rotateX(77deg);animation:roda 60s linear infinite;overflow:visible;pointer-events:none}
