@@ -5,7 +5,7 @@ window.CREDITOS = [
   { som: 'Asas do dragão', titulo: 'Dragon Flap', autor: 'VishwaJai', licenca: 'CC0', url: 'https://opengameart.org/content/dragon-flap-0' },
   { som: 'Asas do dragão', titulo: 'Large Wings Flap', autor: 'AntumDeluge', licenca: 'CC0', url: 'https://opengameart.org/content/large-wings-flap' },
   { som: 'Risada demoníaca', titulo: 'Evil Laughs Pack', autor: 'Eldritch Grim', licenca: 'CC0', url: 'https://opengameart.org/content/evil-laughs-pack' },
-  { som: 'Rugido grave de criatura', titulo: '80 CC0 RPG SFX', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/80-cc0-rpg-sfx' },
+  { som: 'Rugido grave de criatura e correntes do Loki', titulo: '80 CC0 RPG SFX', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/80-cc0-rpg-sfx' },
   { som: 'Criaturas, rosnados e grito do susto', titulo: '80 CC0 creture SFX #2', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/80-cc0-creture-sfx-2' },
   { som: 'Sinos, gongos, vidro e batidas', titulo: '100 CC0 SFX', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/100-cc0-sfx' },
   { som: 'Sopros de ar, batida e clique do menu', titulo: '100 CC0 SFX #2', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/100-cc0-sfx-2' },

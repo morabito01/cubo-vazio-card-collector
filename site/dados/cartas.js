@@ -42,6 +42,7 @@ window.CARTAS = [
   { id: 'shinigami-mitica', nome: 'Shinigami', raridade: 'mitica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/shinigami-mitica.webp', efeito: 'shinigami-abismo' },
   { id: 'alaric-mitica', nome: 'Alaric', titulo: 'Demônio', raridade: 'mitica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/alaric-mitica.webp', efeito: 'alaric-sangue' },
   { id: 'helios-mitica', nome: 'Helios', titulo: 'O Deus da Magia de Iron', raridade: 'mitica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/helios-mitica.webp', efeito: 'helios-dragao' },
+  { id: 'loki-mitica', nome: 'Loki', titulo: 'O Deus da Trapaça', raridade: 'mitica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/loki-mitica.webp', efeito: 'loki-trapaca' },
   { id: 'nero-epica',  nome: 'Nero', titulo: 'O Elfo que Dança com as Lâminas', raridade: 'lendaria', colecao: 'crepusculo', moldura: 'propria', imagem: 'cartas/nero-lendaria.webp', verso: 'cartas/nero-lendaria-verso.webp' },  // era épica: o id antigo fica para ninguém perder as cópias
   { id: 'nero-mitica', nome: 'Nero', titulo: 'O Deus das Lâminas', raridade: 'mitica', colecao: 'crepusculo', moldura: 'propria', imagem: 'cartas/nero-mitica.webp', efeito: 'nero-laminas' },
   { id: 'alaric-lendaria', nome: 'Alaric', raridade: 'lendaria', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/alaric-lendaria.webp' }

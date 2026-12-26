@@ -254,6 +254,40 @@ App.efeitos = (() => {
   });
 
   /* HELIOS: a carta racha em luz roxa, um portal arcano abre e um dragão chinês em 3D sai dele, serpenteia, ruge na cara da câmera e engole a tela. */
+  registrar('loki-trapaca', {
+    prepara: () => App.loki.prepara(),
+    sons: ['abismo-fumaca', 'loki-cosmos', 'loki-olhos', 'risada', 'loki-correntes', 'loki-explode'],
+    aura: `float n=fbm(vec2(q.x*2.1+t*.2,q.y*1.4+t*1.2)*1.8+fbm(q*2.2-t*.25)*1.9);float w=N(dir*8.+vec2(-t*.6,t*.5));float pu=.82+.18*sin(t*1.7);
+      return vec3(.05,.80,.20)*(exp(-d*(3.5-3.1*n))*1.15*pu+pow(w,3.)*exp(-d*.8)*.95)+vec3(.72,1.,.62)*exp(-d*12.)*.65*pu+vec3(.0,.22,.16)*smoothstep(.45,.8,n)*exp(-d*.6)*.8;`,
+    forca: 1.2, escuro: .84, brilho: 3.2, giro: { dur: .1, voltas: 0 }, carga: async () => { }, impacto() { },
+    async cinematica(c, api) {
+      const L = App.loki, S = L.est, P = c.P, F = c.F, R = c.ret, u = c.u, el = c.el.style, som = App.som, M = App.mistura, E = App.E, D = Math.hypot(innerWidth, innerHeight), dorme = App.esperar, verde = '#2dff63', claro = '#d5ffd2', ouro = '#e6b84a';
+      const poeira = q => P.solta(q, () => { const a = sorte(TAU), d = sorte(.1, .75) * D * .6; return { x: R.x + Math.cos(a) * d, y: R.y + Math.sin(a) * d, vx: -Math.sin(a) * 40 * u, vy: Math.cos(a) * 40 * u, onda: 16 * u, vida: sorte(1.4, 2.8), tam: sorte(1.4, 4.5) * u, cor: Math.random() < .12 ? ouro : Math.random() < .3 ? claro : verde, alfa: .7 }; });
+      /* 1. a tela vai ficando preta, das bordas para o meio, até a carta sumir */
+      L.abre(R.x, R.y); P.limpa(); som?.abaixa(.12, 1.6); App.fx('abismo-fumaca', .8, .9); await App.animar(2.3, e => { S.noite = e; }, k => k * k * (3 - 2 * k)); S.noite = 1; el.visibility = 'hidden'; api.mostraFrente(); F.aura = c.indice; F.forca = 0; F.tom = [.10, .85, .28]; F.tinge = .95; F.escuro = 1; await dorme(.35);
+      /* 2. a névoa verde vira um cosmos */
+      App.fx('loki-cosmos', .95); await App.animar(2.7, (e, k) => { S.cosmo = e; S.chifre = Math.max(0, k - .55) / .45 * .8; if (k > .3 && Math.random() < .5) poeira(1); }, k => k * k * (3 - 2 * k));
+      /* 3. dois olhos se abrem no escuro: primeiro uma fresta, depois de uma vez */
+      App.fx('loki-olhos', 1); await App.animar(.55, e => { S.olho = .14 * e; S.brilho = .5 * e; }, E.sai); await dorme(.28); App.tremer(9, .4); await App.animar(.3, e => { S.olho = M(.14, 1, e); S.brilho = M(.5, 1.3, e); S.chifre = M(.8, 1, e); }, E.saiForte); await App.animar(.65, e => { S.brilho = M(1.3, .25, e); poeira(1); }, E.sai);
+      await App.animar(.09, e => { S.olho = 1 - .92 * e; }, E.linear); await App.animar(.15, e => { S.olho = .08 + .92 * e; }, E.sai); await dorme(.2);
+      /* 4. e um sorriso embaixo deles */
+      App.fx('risada', .95, .86); await App.animar(.85, e => { S.riso = e; S.olho = 1 - .28 * e; S.treme = 1.2 * e; }, E.saiForte); await App.animar(.85, (e, k) => { S.treme = 2.2 * (1 - k); S.brilho = .25 + .25 * Math.abs(Math.sin(k * 19)); }, E.linear); S.treme = 0;
+      /* 5. correntes de todos os lados, cada vez mais */
+      App.fx('loki-correntes', 1); L.correntes(24, 1.7); let bate = 0; await App.animar(2, (e, k) => { if (k * 9 > bate) { bate++; App.tremer(3 + bate * 1.3, .16); } S.brilho = .4 + .4 * k; }, E.linear);
+      await App.animar(.75, (e, k) => { L.aperta(e); S.brilho = .8 + 1.6 * e; S.luz = 1.1 * e; S.treme = 5 * e; if (Math.random() < .5) App.tremer(5 + 13 * k, .12); }, E.entra);
+      /* 6. tudo explode e a carta aparece */
+      App.fx('loki-explode', 1); L.explode(); el.visibility = ''; som?.abaixa(1, .9); App.tremer(38, 1.4); App.clarao([.45, 1.15, .55], .8); S.treme = S.olho = S.riso = 0;
+      P.anel({ x: R.x, y: R.y, ate: D * .72, vida: 1.2, cor: verde, larg: 66 * u }); P.anel({ x: R.x, y: R.y, ate: D * .48, vida: 1.5, cor: claro, larg: 12 * u, t: -.12 });
+      P.solta(200, i => { const a = sorte(TAU), v = sorte(160, 1250) * u; return { x: R.x + Math.cos(a) * 24, y: R.y + Math.sin(a) * 24, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ar: 1.6, onda: 18, vida: sorte(1, 2.8), tam: i % 3 ? sorte(2, 7) * u : 2.2 * u, tipo: ['ponto', 'caco', 'faisca'][i % 3], gr: sorte(-6, 6), cor: i % 7 === 0 ? ouro : i % 4 ? verde : claro }; });
+      App.animar(1.9, (e, k) => { const q = Math.max(0, (k - .2) / .8); F.forca = 1.2 * Math.min(1, q * 2.5) + .7 * Math.sin(Math.PI * q); F.escuro = 1 - .16 * e; S.luz = 1.1 * (1 - e); });
+      App.animar(2.2, e => { S.abre = Math.max(.001, e); }, E.linear).then(L.fecha);
+      const k = api.carta; await App.animar(1.6, e => { k.s.esc = M(.30, 1, e); k.pinta(); el.setProperty('--rz', M(14, 0, e) + 'deg'); }, E.saiForte); el.setProperty('--rz', '0deg');
+    },
+    continuo(c, dt) { /* chama verde sobe da moldura e estrelas piscam em volta */
+      const R = c.ret; for (let n = espera(c, dt, 'a', .045); n--;) c.P.solta(1, () => { const p = c.P.contorno(R, Math.random(), sorte(0, 26) * c.u); return { x: p.x, y: p.y, vx: p.nx * sorte(6, 34) * c.u, vy: -sorte(26, 110) * c.u, onda: 26 * c.u, vida: sorte(1, 2.3), tam: sorte(2, 6.5) * c.u, tipo: Math.random() < .25 ? 'folha' : 'ponto', gr: sorte(-3, 3), cor: Math.random() < .25 ? '#d5ffd2' : '#2dff63', alfa: .75 }; });
+      for (let n = espera(c, dt, 'k', .32); n--;) c.P.solta(1, () => { const p = c.P.contorno(R, Math.random(), sorte(20, 170) * c.u); return { x: p.x, y: p.y, vida: sorte(.6, 1.2), tam: sorte(9, 24) * c.u, tipo: 'estrela', cor: Math.random() < .3 ? '#e6b84a' : '#a8ffb0', alfa: .85 }; });
+    }
+  });
   registrar('helios-dragao', {
     prepara: () => App.dragao.prepara(),
     sons: ['dragao-racha', 'dragao-portal', 'dragao-voo', 'dragao-rugido', 'dragao-engole', 'dragao-carta', 'vidro-quebra'],
