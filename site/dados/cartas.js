@@ -26,6 +26,10 @@ window.CARTAS = [
   { id: 'kaito-comum', nome: 'Kaito', raridade: 'comum', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/kaito-comum.webp' },
   { id: 'luna-comum', nome: 'Luna', raridade: 'comum', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/luna-comum.webp' },
   { id: 'samurai-comum', nome: 'Samurai', raridade: 'comum', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/samurai-comum.webp' },
+  { id: 'lohan-comum', nome: 'Lohan', raridade: 'comum', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/lohan-comum.webp' },
+  { id: 'dubig-comum', nome: 'Dubig', raridade: 'comum', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/dubig-comum.webp' },
+  { id: 'skye-comum', nome: 'Skye', raridade: 'comum', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/skye-comum.webp' },
+  { id: 'kael-comum', nome: 'Kael', raridade: 'comum', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/kael-comum.webp' },
   { id: 'finn-lendaria', nome: 'Finn', raridade: 'epica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/finn-lendaria.webp' },  // era lendária: o id antigo fica para ninguém perder as cópias
   { id: 'finn-incomum', nome: 'Finn', titulo: 'O Caçador de Dragões', raridade: 'incomum', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/finn-incomum.webp' },
   { id: 'finn-domador', nome: 'Finn', titulo: 'O Semideus Domador de Dragão', raridade: 'lendaria', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/finn-domador.webp' },

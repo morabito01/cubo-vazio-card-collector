@@ -8,10 +8,10 @@ App.batalha.lutador({
       comeca: () => App.fx('nero-some', .7, 1.2),
       quadros: { 7(p, l) {
         App.fx('loki-olhos', .6, 1.3); l.fx('sopro', p.x + p.lado * 18, -46, { vida: 24 });
-        l.ent({ dono: p, tipo: 'ilusao', x: p.x + p.lado * 20, lado: p.lado, vx: p.lado * 4.8, vida: 95, anim: 'frente', q: 0, alt: p.alt,
+        l.ent({ dono: p, tipo: 'ilusao', x: p.x + p.lado * 20, lado: p.lado, vx: p.lado * 4.8, vida: 95, anim: 'corre', q: 0, alt: p.alt,
           passo(e, l) { const r = p.rival, d = Math.abs(r.x - e.x);
-            if (e.anim === 'frente') { e.q = (e.t / 3 | 0) % 8; if (e.t % 3 === 0) l.fantasma({ def: p.def, alt: p.alt, anim: e.anim, quadro: e.q, x: e.x, y: 0, lado: e.lado }, '#2dff63'); if (d < 44 && r.corpo && (r.x - e.x) * e.lado > -10) { e.anim = 'forte'; e.t2 = 0; e.vx = e.lado * 1.4; App.fx('golpe-ar', .5); } if (r.ataque && App.batalha.motor.toca(r.ataque, [e.x - 13, -80, 26, 80])) { r.acertou = true; e.fim = true; } if (e.x < 10 || e.x > 630) e.fim = true; }
-            else { e.t2++; e.vx *= .9; e.q = Math.min(9, 2 + (e.t2 / 2.6 | 0)); if (e.q >= 5 && !e.bateu) { e.bateu = true; const c = [e.lado > 0 ? e.x + 6 : e.x - 58, -72, 52, 60]; if (r.corpo && App.batalha.motor.toca(c, r.corpo)) r.recebe({ dano: 105, trava: 28, guarda: 18, empurra: 5.4, para: 9, especial: 1, fx: 'golpeVerde', som: 'golpe-forte' }, p, e.x); } if (e.t2 > 22) e.fim = true; } },
+            if (e.anim === 'corre') { e.q = (e.t / 2 | 0) % App.batalha.quadros.loki.corre.length; if (e.t % 3 === 0) l.fantasma({ def: p.def, alt: p.alt, visual: [e.anim, e.q], x: e.x, y: 0, lado: e.lado }, '#2dff63'); if (d < 44 && r.corpo && (r.x - e.x) * e.lado > -10) { e.anim = 'forte'; e.t2 = 0; e.vx = e.lado * 1.4; App.fx('golpe-ar', .5); } if (r.ataque && App.batalha.motor.toca(r.ataque, [e.x - 13, -80, 26, 80])) { r.acertou = true; e.fim = true; } if (e.x < 10 || e.x > 630) e.fim = true; }
+            else { e.t2++; e.vx *= .9; e.q = Math.min(15, 3 + (e.t2 / 1.8 | 0)); if (e.q >= 7 && !e.bateu) { e.bateu = true; const c = [e.lado > 0 ? e.x + 6 : e.x - 58, -72, 52, 60]; if (r.corpo && App.batalha.motor.toca(c, r.corpo)) r.recebe({ dano: 105, trava: 28, guarda: 18, empurra: 5.4, para: 9, especial: 1, fx: 'golpeVerde', som: 'golpe-forte' }, p, e.x); } if (e.t2 > 22) e.fim = true; } },
           some(e, l) { l.fx('sopro', e.x, -46, { vida: 26 }); App.fx('nero-some', .5, 1.4); } });
       } } },
     { nome: 'Golpe da Trapaça', texto: 'Some e reaparece colado no rival com um golpe mágico.', anim: 'hab2', custo: 35, recarga: 6, ia: [60, 400], icone: 'soco',

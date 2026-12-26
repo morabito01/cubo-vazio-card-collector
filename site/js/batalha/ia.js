@@ -18,7 +18,7 @@ App.batalha.ia = (() => {
       if (this.t >= this.fim) {
         const caido = r.estado === 'caido' || r.estado === 'levantar', hs = [0, 1, 2].filter(i => p.podeHab(i) && d >= p.def.habilidades[i].ia[0] && d <= p.def.habilidades[i].ia[1]);
         if (chance(n.erro)) this.plano = 'espera'; else if (caido) this.plano = chance(.6) ? 'espera' : 'chega'; else if (hs.length && chance(n.hab * .42)) { this.toque('h' + (hs[Math.random() * hs.length | 0] + 1)); this.plano = 'espera'; } else if (d < 52) this.plano = chance(n.agride) ? 'bate' : chance(.5) ? 'recua' : 'agacha'; else if (d < 150) this.plano = chance(n.agride) ? chance(.16) ? 'salta' : 'chega' : chance(.5) ? 'recua' : 'espera'; else this.plano = chance(.8) ? 'chega' : 'salta'; if (this.plano === 'chega' && d > 190 && chance(n.agride)) p.corre = 1;
-        this.fim = this.t + entre(n.reage * .7, n.reage * 2); if (this.plano === 'bate') this.toque(chance(.5) ? 'fraco' : chance(.5) ? 'forte' : 'chute'); if (this.plano === 'salta') this.toque('cima');
+        this.fim = this.t + entre(n.reage * .7, n.reage * 2); if (this.plano === 'bate') this.toque(chance(.5) ? 'fraco' : chance(.5) ? 'forte' : 'chute'); this.alto = chance(.6); if (this.plano === 'recua' && chance(.35 + n.agride * .2)) this.duplo = a; if (this.plano === 'salta') this.toque('cima');
       }
       const m = { chega: [f], salta: [f], recua: [a], agacha: ['baixo'] }[this.plano] || []; this.segura(this.plano === 'chega' && d < 40 ? [] : m); if (this.plano === 'chega' && d < 50) this.fim = Math.min(this.fim, this.t + 3);
     }

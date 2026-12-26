@@ -3,6 +3,7 @@ App.batalha.lutador({
   id: 'alaric', nome: 'Alaric', titulo: 'Demônio', cartas: ['alaric-mitica'], fx: 'golpeRubro',
   cores: { principal: '#ff2b3c', clara: '#ffb09a', escura: '#5a0a12' },
   atributos: { vida: 1010, anda: 2.35, recua: 1.8, pulo: 8.1, forca: 1.02 }, barras: { Força: 5, Velocidade: 3, Vida: 5, Magia: 4 },
+  passos: { hab2: 14, hab3: 17 },
   habilidades: [
     { nome: 'Fúria Sombria', texto: 'Uma onda vermelha e negra corta a arena à frente.', anim: 'hab1', custo: 25, recarga: 4, ia: [80, 340], icone: 'onda',
       comeca: () => App.fx('carta-tensao', .7, .8),
