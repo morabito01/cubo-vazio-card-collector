@@ -27,6 +27,29 @@ service cloud.firestore {
     // cristais e pacotes dados: só o ADM escreve
     match /presentes/{id} { allow read: if meu(id) || adm(); allow write: if adm(); }
 
+    // perfil que todo jogador com conta pode ver: sem e-mail, com o mesmo nome da ficha. O ADM pode tirar uma foto
+    match /perfis/{id} {
+      allow get: if eu();
+      allow create, update: if meu(id) && perfilOk(request.resource.data) && request.resource.data.nome == get(/databases/$(database)/documents/jogadores/$(id)).data.nome;
+      allow update: if adm() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['foto']);
+      allow delete: if adm();
+    }
+    function perfilOk(p) {
+      return p.keys().hasOnly(['nome', 'foto', 'banner', 'carta', 'album', 'pacotes', 'banners', 'desde', 'visto', 'adm'])
+        && nomeOk(p.nome) && p.foto is string && p.foto.size() <= 30000 && (p.foto == '' || p.foto.matches('carta:[a-z0-9-]{2,40}') || p.foto.matches('data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+'))
+        && p.banner is string && p.banner.size() <= 40 && p.carta is string && p.carta.size() <= 40 && p.album is map && p.album.size() <= 400
+        && p.pacotes is number && p.banners is number && p.desde is number && p.visto is number && (p.adm == false || adm());
+    }
+
+    // amizade: quem pede cria, quem recebe aceita, os dois podem desfazer; ninguém de fora lê
+    match /amizades/{a} {
+      allow read: if eu() && (resource.data.de == request.auth.uid || resource.data.para == request.auth.uid);
+      allow create: if eu() && request.resource.data.keys().hasOnly(['de', 'para', 'aceito', 'quando']) && request.resource.data.de == request.auth.uid && request.resource.data.para is string && request.resource.data.para != request.auth.uid
+        && request.resource.data.aceito == false && request.resource.data.quando is number && a == request.resource.data.de + '__' + request.resource.data.para && exists(/databases/$(database)/documents/perfis/$(request.resource.data.para));
+      allow update: if eu() && resource.data.para == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aceito']) && request.resource.data.aceito == true;
+      allow delete: if eu() && (resource.data.de == request.auth.uid || resource.data.para == request.auth.uid);
+    }
+
     // nome de usuário: vale para quem pegou primeiro
     match /nomes/{n} {
       allow get: if eu();

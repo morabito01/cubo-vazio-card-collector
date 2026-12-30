@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cubo Vazio Card Collector</title>
-<meta name="claude:search" content="Site do jogo de colecionar cartas Cubo Vazio Card Collector. Mostra todas as cartas por raridade, ensina a instalar no computador, no Android e no iPhone, e tem conta e recarga de cristais. Visual escuro com eclipse vermelho e letras góticas.">
+<meta name="claude:search" content="Site do jogo de colecionar cartas Cubo Vazio Card Collector. Mostra todas as cartas por raridade, ensina a instalar no computador, no Android e no iPhone, e tem conta. Visual escuro com eclipse vermelho e letras góticas.">
 <meta name="description" content="Colecione as cartas do Cubo Vazio, abra pacotes e lute 1 contra 1. Grátis no computador e no celular.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090508">
@@ -94,14 +94,14 @@
 <main id="recarga">
   <div class="miolo">
     <h1>Recarga de cristais</h1>
-    <p class="sub">Escolha a quantidade, pague com Pix e os cristais caem na sua conta do jogo.</p>
+    <p class="sub">Estes valores são só para mostrar. Nada está à venda, e você joga de graça.</p>
     <p class="aviso" id="r-aviso" hidden></p>
     <div class="balcao">
       <div>
         <div id="ofertas" role="group" aria-label="Quantidades prontas"></div>
         <form id="outro"><label for="r-valor">Outro valor</label><div class="campo"><span>R$</span><input id="r-valor" type="number" inputmode="numeric" min="4" max="500" step="1" placeholder="4 a 500"></div><button class="elo" type="submit">Usar este valor</button><p id="r-erro" role="alert"></p></form>
       </div>
-      <aside aria-labelledby="t-pedido"><h2 id="t-pedido">Seu pedido</h2><p class="total"><svg aria-hidden="true"><use href="#cristal"/></svg><b id="p-total"></b></p><p id="p-conta"></p><p class="preco" id="p-preco"></p>
+      <aside aria-labelledby="t-pedido"><h2 id="t-pedido">Valor escolhido</h2><p class="total"><svg aria-hidden="true"><use href="#cristal"/></svg><b id="p-total"></b></p><p id="p-conta"></p><p class="preco" id="p-preco"></p>
         <ol id="etapas"><li data-e="conta">Entrar na sua conta do jogo</li><li data-e="idade">Confirmar que tem 18 anos ou mais</li><li data-e="pix">Pagar com Pix</li></ol>
         <button class="placa azul" id="r-segue" type="button"><span></span></button><p id="r-diz" role="status"></p></aside>
     </div>
@@ -128,6 +128,7 @@
 <script src="jogo/dados/raridades.js"></script>
 <script src="jogo/dados/cartas.js"></script>
 <script src="jogo/dados/pacotes.js"></script>
+<script>window.RECARGA_VITRINE = true; /* só mostra os valores: sem conta, sem idade, sem pagamento */</script>
 <script src="recargas.js"></script>
 <script src="conta.js"></script>
 <script src="site.js"></script>

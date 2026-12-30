@@ -9,7 +9,7 @@
 <link rel="icon" href="../img/logo.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;600;700&family=Grenze:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="site.css?v=6aa1640c">
+<link rel="stylesheet" href="site.css?v=865301ff">
 </head>
 <body data-aba="inicio">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -93,14 +93,14 @@
 <main id="recarga">
   <div class="miolo">
     <h1>Recarga de cristais</h1>
-    <p class="sub">Escolha a quantidade, pague com Pix e os cristais caem na sua conta do jogo.</p>
+    <p class="sub">Estes valores são só para mostrar. Nada está à venda, e você joga de graça.</p>
     <p class="aviso" id="r-aviso" hidden></p>
     <div class="balcao">
       <div>
         <div id="ofertas" role="group" aria-label="Quantidades prontas"></div>
         <form id="outro"><label for="r-valor">Outro valor</label><div class="campo"><span>R$</span><input id="r-valor" type="number" inputmode="numeric" min="4" max="500" step="1" placeholder="4 a 500"></div><button class="elo" type="submit">Usar este valor</button><p id="r-erro" role="alert"></p></form>
       </div>
-      <aside aria-labelledby="t-pedido"><h2 id="t-pedido">Seu pedido</h2><p class="total"><svg aria-hidden="true"><use href="#cristal"/></svg><b id="p-total"></b></p><p id="p-conta"></p><p class="preco" id="p-preco"></p>
+      <aside aria-labelledby="t-pedido"><h2 id="t-pedido">Valor escolhido</h2><p class="total"><svg aria-hidden="true"><use href="#cristal"/></svg><b id="p-total"></b></p><p id="p-conta"></p><p class="preco" id="p-preco"></p>
         <ol id="etapas"><li data-e="conta">Entrar na sua conta do jogo</li><li data-e="idade">Confirmar que tem 18 anos ou mais</li><li data-e="pix">Pagar com Pix</li></ol>
         <button class="placa azul" id="r-segue" type="button"><span></span></button><p id="r-diz" role="status"></p></aside>
     </div>
@@ -124,13 +124,13 @@
 <dialog id="d-pix" aria-labelledby="t-pix"><h2 id="t-pix">Pagar com Pix</h2><div data-p="pagar"><p class="total"><svg aria-hidden="true"><use href="#cristal"/></svg><b id="x-total"></b></p><canvas id="x-falso" width="348" height="348" hidden role="img" aria-label="Código de exemplo"></canvas><img id="x-qr" alt="QR code do Pix" hidden><p class="preco" id="x-preco"></p><p id="x-diz" role="status"></p><button class="placa azul" type="button" id="x-copia"><span>Copiar código Pix</span></button><button class="placa azul" type="button" id="x-simula" hidden><span>Simular pagamento</span></button></div><div data-p="certo" hidden><p class="grande">Pagamento confirmado!</p><p id="x-ok"></p><button class="placa azul" type="button" id="x-fim"><span>Ver meu saldo</span></button></div><form method="dialog"><button class="fecha" aria-label="Fechar">×</button></form></dialog>
 
 <script src="../online/config.js?v=d628396c"></script>
-<script>window.RECARGA_API = "https://cubo-vazio-recarga.cubovazio.workers.dev"; window.RECARGA_TESTE = true;</script>
 <script src="../dados/raridades.js?v=47695870"></script>
 <script src="../dados/cartas.js?v=c8b8483b"></script>
-<script src="../dados/pacotes.js?v=701b4030"></script>
+<script src="../dados/pacotes.js?v=6c8d0f1e"></script>
+<script>window.RECARGA_VITRINE = true; /* só mostra os valores: sem conta, sem idade, sem pagamento */</script>
 <script src="recargas.js?v=9719664a"></script>
 <script src="conta.js?v=bdd5de8b"></script>
 <script src="site.js?v=0b725ba4"></script>
-<script src="recarga.js?v=0f176911"></script>
+<script src="recarga.js?v=086a75be"></script>
 </body>
 </html>

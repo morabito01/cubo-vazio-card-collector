@@ -16,11 +16,12 @@
   const doc = p => {
     const r = D.doc(db, p); return {
       id: r.id, path: p, get: () => le(r).then(foto, erro), set: v => D.setDoc(r, v).catch(e => { if (p.startsWith('nomes/') && e?.code === 'permission-denied') throw { ocupado: true }; erro(e); }), update: v => D.updateDoc(r, v).catch(erro),
+      apaga: () => D.deleteDoc(r).catch(erro),
       /* a reserva do nome é garantida pelas regras do banco: só cria quem chegou primeiro */
       acquire: async () => ({ acquired: true }), onSnapshot: (f, e) => D.onSnapshot(r, { includeMetadataChanges: true }, s => f(foto(s)), x => e?.({ code: x.code }))
     };
   };
-  const collection = p => ({ onSnapshot: (f, e) => D.onSnapshot(D.collection(db, p), s => f({ docs: s.docs.map(foto), size: s.size, empty: s.empty, metadata: { fromCache: s.metadata.fromCache } }), x => e?.({ code: x.code })) });
+  const collection = (p, ...filtro) => ({ where: (...q) => collection(p, ...filtro, D.where(...q)), onSnapshot: (f, e) => D.onSnapshot(filtro.length ? D.query(D.collection(db, p), ...filtro) : D.collection(db, p), s => f({ docs: s.docs.map(foto), size: s.size, empty: s.empty, metadata: { fromCache: s.metadata.fromCache } }), x => e?.({ code: x.code })) });
   /* ADM: o servidor só abre adm/eu para o e-mail do dono, já confirmado */
   const souAdm = () => D.getDoc(D.doc(db, 'adm/eu')).then(() => true, () => false);
   const pessoa = async () => eu && { id: eu.uid, email: eu.email, name: '', isOwner: await (cedo.adm || souAdm()), canEdit: false };

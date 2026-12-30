@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;600;700&family=Grenze:wght@400;500;600&family=Creepster&family=Nosifer&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=059de57a">
+<link rel="stylesheet" href="css/estilo.css?v=46ef9723">
 </head>
 <body data-cena="inicio">
 <div id="mundo">
@@ -34,6 +34,7 @@
         <a href="#batalha"><b>Batalha</b><span>lute 1 contra 1 com suas cartas</span></a>
         <a href="#roleta" id="menu-roleta"><b>Roleta da Sorte</b><span id="m-roleta">um giro grátis a cada 24 horas</span></a>
         <a href="#colecao"><b>Minha Coleção</b><span id="m-colecao"></span></a>
+        <a href="#perfil"><b>Meu Perfil</b><span>foto, banner, carta favorita e amigos</span></a>
         <a href="#fusao"><b>Altar de Fusão</b><span id="m-fusao"></span></a>
         <button type="button" data-abre="chances"><b>Chances</b><span>o que pode sair em cada pacote</span></button>
         <button type="button" class="so-adm" data-abre="testes"><b>Testar animações</b><span>veja as míticas e o Pacote Mítico, sem gastar nada</span></button>
@@ -56,9 +57,9 @@
   <main id="precos" aria-labelledby="t-precos">
     <div class="miolo">
       <div class="topo"><h1 id="t-precos">Preços da recarga</h1><p>Quanto maior a recarga, mais cristais de bônus.</p></div>
-      <p class="breve">A recarga ainda não abriu. Por enquanto, esta é só a tabela de preços.</p>
+      <p class="breve">Estes valores são só para mostrar. Nada está à venda, e você joga de graça.</p>
       <ul id="recargas"></ul>
-      <p class="volta">Só para maiores de 18 anos, com verificação de idade.<br><a class="elo" href="#loja">Voltar para a loja</a></p>
+      <p class="volta"><a class="elo" href="#loja">Voltar para a loja</a></p>
     </div>
   </main>
 
@@ -98,11 +99,28 @@
       <div class="topo"><h1 id="t-adm">Painel ADM</h1><p id="adm-total"></p></div>
       <!-- toda novidade do jogo ganha um botão de teste aqui -->
       <section id="adm-testes" aria-labelledby="t-adm-testes"><h2 id="t-adm-testes">Testes</h2><p>Só você vê. Não gasta cristais nem o giro do dia, e nada entra na coleção.</p>
-        <div><button data-abre="testes" class="placa menor" type="button"><span>Animações das míticas</span></button><button id="abrir-teste" class="placa menor holo" type="button"><span>Abrir Pacote Mítico</span></button><button id="roleta-teste" class="placa menor azul" type="button"><span>Girar a roleta</span></button><button id="batalha-teste" class="placa menor" type="button"><span>Modo Batalha</span></button><button id="nero-teste" class="placa menor azul" type="button"><span>Lutar com o Nero</span></button></div>
+        <div><button data-abre="testes" class="placa menor" type="button"><span>Animações das míticas</span></button><button id="abrir-teste" class="placa menor holo" type="button"><span>Abrir Pacote Mítico</span></button><button id="roleta-teste" class="placa menor azul" type="button"><span>Girar a roleta</span></button><button id="batalha-teste" class="placa menor" type="button"><span>Modo Batalha</span></button><button id="nero-teste" class="placa menor azul" type="button"><span>Lutar com o Nero</span></button><button id="banner-teste" class="placa menor roxa" type="button"><span>Ganhar um banner</span></button></div>
       </section>
       <h2 id="t-adm-jogadores">Jogadores</h2>
       <input id="adm-busca" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar jogador por nome ou e-mail">
       <div id="jogadores"></div>
+    </div>
+  </main>
+
+  <main id="perfil" aria-labelledby="p-nome">
+    <div class="miolo">
+      <button id="p-volta" class="elo" type="button" hidden>Voltar para o meu perfil</button>
+      <section class="p-topo"><div id="p-banner"></div>
+        <button id="p-foto" type="button"></button>
+        <div class="p-quem"><h1 id="p-nome"></h1><em id="p-adm" hidden>ADM</em><p id="p-diz"></p></div><p id="p-qual"></p><div id="p-acoes"></div>
+      </section>
+      <div class="p-meio">
+        <section id="p-carta" aria-label="Carta favorita"></section>
+        <section class="p-dados" aria-label="Números"><div id="p-numeros"></div><ul id="p-raridades" class="tabela"></ul></section>
+      </div>
+      <section id="p-amigos" aria-labelledby="t-p-amigos"><h2 id="t-p-amigos">Amigos</h2><p id="p-exemplo" class="breve" hidden></p>
+        <form id="p-busca" class="dar"><input type="text" maxlength="16" placeholder="Nome de usuário" aria-label="Procurar jogador pelo nome de usuário" autocomplete="off" spellcheck="false" autocapitalize="off"><button class="mini-placa" type="submit">Procurar</button></form><div id="p-achou" role="status"></div><div id="p-lista"></div></section>
+      <section aria-labelledby="t-p-album"><h2 id="t-p-album">Minha coleção</h2><div id="p-album" class="album"></div></section>
     </div>
   </main>
 
@@ -145,6 +163,7 @@
 <header>
   <a class="marca" href="#inicio"><img src="img/logo.webp" alt="Cubo Vazio Card Collector, menu principal" width="1254" height="1254"></a>
   <nav class="abas" aria-label="Áreas"><a href="#inicio" aria-current>Início</a><a href="#loja">Loja</a><a href="#colecao">Coleção</a><a href="#fusao">Fusão</a><a href="#batalha" class="so-largo">Batalha</a><a href="#roleta" class="so-largo">Roleta</a><a href="#opcoes">Opções</a><a href="#adm" class="so-adm">ADM</a></nav>
+  <a id="eu" href="#perfil"><i></i><em></em></a>
   <p id="saldo" aria-live="off"><svg class="cristal" aria-hidden="true"><use href="#i-cristal"/></svg><b></b><span class="oculto"> cristais</span></p>
   <div id="som">
     <button id="mudo" type="button" aria-label="Volumes" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5z" fill="currentColor"/><path class="onda" d="M15.6 9a4.2 4.2 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
@@ -176,6 +195,12 @@
 </section>
 <dialog id="chances" aria-labelledby="t-chances"><h2 id="t-chances">Chances</h2><div></div><form method="dialog"><button class="placa menor"><span>Fechar</span></button></form></dialog>
 <dialog id="testes" aria-labelledby="t-testes"><h2 id="t-testes">Testar animações</h2><p>Não gasta cristais e não entra na coleção.</p><div></div><form method="dialog"><button class="elo">Fechar</button></form></dialog>
+<dialog id="p-foto-menu" class="janela" aria-labelledby="t-foto"><h2 id="t-foto">Minha foto</h2><p>Todos os jogadores podem ver sua foto. Não use foto de outra pessoa sem ela deixar.</p><div class="pilha"><button id="foto-arquivo" class="placa menor" type="button"><span>Enviar uma foto</span></button><button id="foto-carta" class="placa menor azul" type="button"><span>Usar uma carta</span></button></div><form method="dialog"><button id="foto-tira" class="elo" type="button">Tirar a foto</button><button class="elo">Fechar</button></form><input id="foto-input" type="file" accept="image/*" hidden></dialog>
+<dialog id="p-recorte" class="janela" aria-labelledby="t-recorte"><h2 id="t-recorte">Ajustar a foto</h2><p>Arraste para enquadrar.</p><canvas width="280" height="280"></canvas><label class="linha"><span>Zoom</span><input type="range" min="1" max="4" step="0.02" value="1"></label><button id="foto-salva" class="placa menor" type="button"><span>Salvar foto</span></button><form method="dialog"><button class="elo">Cancelar</button></form></dialog>
+<dialog id="p-cartas" class="janela larga" aria-labelledby="t-p-cartas"><h2 id="t-p-cartas">Carta favorita</h2><div class="album"></div><form method="dialog"><button class="elo">Fechar</button></form></dialog>
+<dialog id="p-banners" class="janela larga" aria-labelledby="t-p-banners"><h2 id="t-p-banners">Banners</h2><div class="previa"></div><div class="qual"><p><b></b><span></span></p><button class="placa menor usar" type="button"><span>Usar este</span></button></div><div class="lista"></div><form method="dialog"><button class="elo">Fechar</button></form></dialog>
+<dialog id="p-grande" class="janela" aria-label="Carta"><div></div><form method="dialog"><button class="elo">Fechar</button></form></dialog>
+<section id="banner-novo" role="dialog" aria-label="Banner novo" hidden><p class="de"></p><div class="pano"><div class="tela"></div><i></i><i></i></div><p class="nome-b"></p><p class="rar-b"></p><div class="acoes"></div></section>
 <section id="login" aria-labelledby="t-login" hidden><div class="caixa">
   <img src="img/logo.webp" alt="" width="1254" height="1254">
   <h2 id="t-login">Conectando</h2><p id="login-texto"></p>
@@ -189,17 +214,18 @@
 
 <script src="dados/raridades.js?v=47695870"></script>
 <script src="dados/recargas.js?v=9719664a"></script>
+<script src="dados/banners.js?v=948c47bc"></script>
 <script src="dados/cartas.js?v=c8b8483b"></script>
-<script src="dados/pacotes.js?v=701b4030"></script>
+<script src="dados/pacotes.js?v=6c8d0f1e"></script>
 <script src="dados/roleta.js?v=7b90f514"></script>
 <script src="dados/creditos.js?v=4eed11cb"></script>
 <script>window.VERSOES={"css/batalha.css":"4b85e839","img/batalha/alaric.webp":"580fb5be","img/batalha/alaric10.webp":"69b186f0","img/batalha/alaric11.webp":"277131ae","img/batalha/alaric12.webp":"88f0f406","img/batalha/alaric2.webp":"e98ba47a","img/batalha/alaric3.webp":"9ebf0120","img/batalha/alaric4.webp":"432877aa","img/batalha/alaric5.webp":"ef08a4ec","img/batalha/alaric6.webp":"d08b7e7b","img/batalha/alaric7.webp":"0bfbf67f","img/batalha/alaric8.webp":"a5754ffc","img/batalha/alaric9.webp":"380fc32a","img/batalha/arena-ceu.webp":"4230a4a5","img/batalha/arena-chao.webp":"b5397f36","img/batalha/arena-frente.webp":"89796ef3","img/batalha/arena-meio.webp":"7ddc3ed2","img/batalha/efeitos.webp":"edffec36","img/batalha/efeitos10.webp":"5387e4e6","img/batalha/efeitos11.webp":"3cf35170","img/batalha/efeitos12.webp":"2f21358a","img/batalha/efeitos13.webp":"72b7c6cc","img/batalha/efeitos14.webp":"2108664f","img/batalha/efeitos2.webp":"8be6098c","img/batalha/efeitos3.webp":"79ff8ea6","img/batalha/efeitos4.webp":"25bac21c","img/batalha/efeitos5.webp":"19482105","img/batalha/efeitos6.webp":"a4e0e303","img/batalha/efeitos7.webp":"3e3f0155","img/batalha/efeitos8.webp":"1490c6b2","img/batalha/efeitos9.webp":"8f9a747a","img/batalha/loki.webp":"d7c2b0f2","img/batalha/loki10.webp":"fa5cc6b9","img/batalha/loki11.webp":"1a510fab","img/batalha/loki2.webp":"f667a99c","img/batalha/loki3.webp":"e661c045","img/batalha/loki4.webp":"a2eff9d3","img/batalha/loki5.webp":"1a0f6fe7","img/batalha/loki6.webp":"609ec2b3","img/batalha/loki7.webp":"5838ed64","img/batalha/loki8.webp":"a761ae55","img/batalha/loki9.webp":"feda5d8f","img/batalha/nero.webp":"f6d3b629","img/batalha/nero10.webp":"8bee37f1","img/batalha/nero11.webp":"4fc71dd5","img/batalha/nero2.webp":"7506bc85","img/batalha/nero3.webp":"d571936c","img/batalha/nero4.webp":"22bb91da","img/batalha/nero5.webp":"fce89e53","img/batalha/nero6.webp":"8da83984","img/batalha/nero7.webp":"ff228054","img/batalha/nero8.webp":"e37ed504","img/batalha/nero9.webp":"620d6fa4","js/batalha.js":"b007db45","js/batalha/controles.js":"5d90526c","js/batalha/ia.js":"ddef48d6","js/batalha/lutadores/alaric.js":"2f8d45b5","js/batalha/lutadores/loki.js":"691d72ba","js/batalha/lutadores/nero.js":"4f636f41","js/batalha/motor.js":"f102b88c","js/batalha/palco.js":"8aeb7b83","js/batalha/quadros.js":"efac0671","js/batalha/tela.js":"ad371146","js/dragao-malha.js":"80444588","js/nero-malha.js":"66d06c75"}</script>
 <script src="online/config.js?v=d628396c"></script>
-<script src="online/login.js?v=f50ca383"></script>
+<script src="online/login.js?v=ff048f37"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => setTimeout(() => navigator.serviceWorker.register("guarda.js", { updateViaCache: "none" }).catch(() => { }), 3000))</script>
 <script src="js/base.js?v=80190701"></script>
 <script src="js/prefs.js?v=1e14315f"></script>
-<script src="js/armazem.js?v=6f623bf8"></script>
+<script src="js/armazem.js?v=768780f9"></script>
 <script src="js/fundo.js?v=f1842b5e"></script>
 <script src="js/pacote3d.js?v=b0e400c5"></script>
 <script src="js/particulas.js?v=905d790b"></script>
@@ -214,18 +240,21 @@
 <script src="js/efeitos-sonoros.js?v=940d53fe"></script>
 <script src="js/efeitos.js?v=19bb7ddf"></script>
 <script src="js/carta.js?v=689652a5"></script>
-<script src="js/conta.js?v=6b6150ae"></script>
-<script src="js/loja.js?v=04405044"></script>
+<script src="js/conta.js?v=3b7139e7"></script>
+<script src="js/banners.js?v=414d76d0"></script>
+<script src="js/amigos.js?v=b285844f"></script>
+<script src="js/perfil.js?v=ee5f448c"></script>
+<script src="js/loja.js?v=bb20d8a5"></script>
 <script src="js/precos.js?v=580b1859"></script>
 <script src="js/fusao.js?v=2a9c028b"></script>
 <script src="js/roleta.js?v=eaf1cecb"></script>
 <script src="js/batalha.js?v=b007db45"></script>
-<script src="js/abertura.js?v=33d6a5a3"></script>
+<script src="js/abertura.js?v=2b77a720"></script>
 <script src="js/colecao.js?v=3fe5faa2"></script>
 <script src="js/intro.js?v=7e9dffba"></script>
-<script src="js/app.js?v=f59db91e"></script>
+<script src="js/app.js?v=48212a61"></script>
 <script src="js/janela.js?v=087e1445"></script>
 <script src="js/creditos.js?v=189070fd"></script>
-<script src="js/adm.js?v=fb1649c5"></script>
+<script src="js/adm.js?v=9f714a7a"></script>
 </body>
 </html>

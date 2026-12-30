@@ -1,7 +1,7 @@
 /* Coleção salva: grava na hora neste aparelho e, com a pessoa conectada, também na conta dela.
    Tudo aqui só cresce (cópias obtidas, cópias fundidas, cristais gastos): juntar dois aparelhos nunca devolve o que já foi usado. */
 App.armazem = (() => {
-  const vazio = () => ({ versao: 2, pacotes: 0, gasto: 0, fusoes: 0, usados: {}, cartas: {} }), n0 = x => Math.max(0, +x || 0);
+  const vazio = () => ({ versao: 2, pacotes: 0, gasto: 0, fusoes: 0, usados: {}, cartas: {}, banners: {} }), n0 = x => Math.max(0, +x || 0);
   let dados = vazio(), chave = null, doc = null, base = 0, presente = { cristais: 0, pacotes: {} }, sorte = { cristais: 0, pacotes: {} }, relogio = 0, gravando = false, sujo = false;
   const ouvintes = new Set(), avisa = () => ouvintes.forEach(f => f(dados)), aoSalvar = new Set();
   const valido = d => d && typeof d === 'object' && d.cartas && typeof d.cartas === 'object';
@@ -9,6 +9,7 @@ App.armazem = (() => {
   const le = k => { try { const d = JSON.parse(localStorage.getItem(k)); return valido(d) ? d : null; } catch { return null; } };
   const junta = d => {
     for (const [id, c] of Object.entries(d.cartas)) { const m = dados.cartas[id], t = Date.now(); dados.cartas[id] = { copias: Math.max(m?.copias || 0, n0(c.copias) || 1), fundidas: Math.max(m?.fundidas || 0, n0(c.fundidas)), primeira: Math.min(m?.primeira || t, +c.primeira || t), ultima: Math.max(m?.ultima || 0, n0(c.ultima)) }; }
+    dados.banners ||= {}; for (const [k, v] of Object.entries(d.banners || {})) dados.banners[k] = Math.max(n0(dados.banners[k]), n0(v));
     for (const k of ['pacotes', 'gasto', 'fusoes']) dados[k] = Math.max(n0(dados[k]), n0(d[k])); for (const [k, v] of Object.entries(d.usados || {})) dados.usados[k] = Math.max(n0(dados.usados[k]), n0(v));
   };
   const conta = async () => {
@@ -33,6 +34,9 @@ App.armazem = (() => {
     roleta(p) { sorte = { cristais: n0(p?.cristais), pacotes: { ...p?.pacotes } }; avisa(); }, get sorte() { return sorte; },
     /* paga (ou usa um pacote ganho) e guarda as cartas, tudo de uma vez; devolve quais são novas */
     receber(ids, preco = 0, pacote) { if (pacote && gratis(pacote)) dados.usados[pacote] = n0(dados.usados[pacote]) + 1; else dados.gasto = n0(dados.gasto) + preco; dados.pacotes++; const r = guarda(ids); salva(); avisa(); return r; },
+    /* banners do perfil: o primeiro todo mundo tem */
+    temBanner: id => id === BANNER_INICIAL || n0(dados.banners?.[id]) > 0,
+    ganhaBanner(id) { const nova = !this.temBanner(id); (dados.banners ||= {})[id] = n0(dados.banners[id]) + 1; salva(); avisa(); return { id, nova, copias: dados.banners[id] + (id === BANNER_INICIAL ? 1 : 0) }; },
     /* repetidas de uma raridade: a última cópia de cada carta nunca entra */
     repetidas: rar => CARTAS.filter(c => c.raridade === rar).map(c => ({ carta: c, sobra: Math.max(0, copias(c.id) - 1) })).filter(x => x.sobra),
     /* funde "quantas" repetidas (começa pelas que mais sobram) e entrega uma carta */

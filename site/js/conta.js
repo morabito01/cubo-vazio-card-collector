@@ -26,9 +26,10 @@ App.conta = (() => {
       for (const q of PACOTES) { const n = (p.pacotes?.[q.id] || 0) - (v.pacotes?.[q.id] || 0); if (n > 0) ganhos.push(`${n}× ${q.nome}`); } if (ganhos.length) { aviso(`Você ganhou ${ganhos.join(' e ')}!`); App.fx('rara', .7); } visto = { cristais: p.cristais || 0, pacotes: { ...p.pacotes } }; try { localStorage.setItem(K, JSON.stringify(visto)); } catch { }
     }, () => { });
     App.roleta.liga(db.doc(`data/users/${est.id}/roleta`), publica);
+    App.perfil.liga({ id: est.id, nome: est.nome, db, criado: f.criado });
     pronto('conta');
   };
-  const sozinho = async modo => { await App.armazem.usa({ chave: modo === 'local' ? 'cubo-vazio-cartas' : 'cubo-vazio-cartas:visitante', base: modo === 'local' ? CRISTAIS_ADM : CRISTAIS_INICIAIS }); App.roleta.liga(null); pronto(modo); };
+  const sozinho = async modo => { await App.armazem.usa({ chave: modo === 'local' ? 'cubo-vazio-cartas' : 'cubo-vazio-cartas:visitante', base: modo === 'local' ? CRISTAIS_ADM : CRISTAIS_INICIAIS }); App.roleta.liga(null); App.perfil.liga({ nome: est.nome, db: null }); pronto(modo); };
   const fala = (titulo, texto, comForm) => { $('#t-login').textContent = titulo; $('#login-texto').textContent = texto; form.hidden = !comForm; espera.hidden = comForm; };
   /* o nome é único: reserva, confere e só então grava */
   const reserva = async (nome, email) => {
