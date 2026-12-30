@@ -60,7 +60,7 @@ const confere = async (env, pedido) => {
   return { uid, situacao: devolvido ? 'devolvido' : pago ? 'pago' : ['canceled', 'failed', 'expired'].includes(p.status) ? 'vencido' : 'esperando' };
 };
 /* assinatura do aviso do Mercado Pago (x-signature) */
-const assinado = async (env, req, id) => { const s = Object.fromEntries((req.headers.get('x-signature') || '').split(',').map(x => x.trim().split('='))); if (!s.ts || !/^[0-9a-f]{64}$/.test(s.v1 || '')) return false; const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.MP_WEBHOOK_SEGREDO), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']); const v1 = Uint8Array.from(s.v1.match(/../g), x => parseInt(x, 16));
+const assinado = async (env, req, id) => { const s = Object.fromEntries((req.headers.get('x-signature') || '').split(',').map(x => x.trim().split('='))); if (!env.MP_WEBHOOK_SEGREDO || !s.ts || !/^[0-9a-f]{64}$/.test(s.v1 || '')) return false; const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.MP_WEBHOOK_SEGREDO), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']); const v1 = Uint8Array.from(s.v1.match(/../g), x => parseInt(x, 16));
   for (const i of [id.toLowerCase(), id]) if (await crypto.subtle.verify('HMAC', k, v1, new TextEncoder().encode(`id:${i};request-id:${req.headers.get('x-request-id') || ''};ts:${s.ts};`))) return true; return false; };   /* a documentação mostra o id dos dois jeitos */
 
 export default {
