@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-jogo="jogo/">
+<head>
+<meta charset="utf-8">
+<title>Cubo Vazio Card Collector</title>
+<meta name="claude:search" content="Site do jogo de colecionar cartas Cubo Vazio Card Collector. Mostra todas as cartas por raridade, ensina a instalar no computador, no Android e no iPhone, e tem conta e recarga de cristais. Visual escuro com eclipse vermelho e letras góticas.">
+<meta name="description" content="Colecione as cartas do Cubo Vazio, abra pacotes e lute 1 contra 1. Grátis no computador e no celular.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090508">
+<link rel="icon" href="jogo/img/logo.webp">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;600;700&family=Grenze:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body data-aba="inicio">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f0ff"/><stop offset="1" stop-color="#2f86ff"/></linearGradient>
+<symbol id="cristal" viewBox="0 0 24 32"><path d="M12 0 22 9 12 32 2 9Z" fill="url(#g1)"/><path d="M12 0 16 9 12 32 8 9Z" fill="#fff" opacity=".45"/><path d="M2 9H22" stroke="#0b2f8f" stroke-width="1" opacity=".5"/></symbol>
+<symbol id="s-pc" viewBox="0 0 48 48"><path d="M5 8h38v25H5zM18 40h12M24 33v7" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="s-cel" viewBox="0 0 48 48"><rect x="13" y="4" width="22" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M21 38h6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="s-partilhar" viewBox="0 0 24 24"><path d="M12 3v12M8 6.5 12 2.5l4 4M7 10H5v11h14V10h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="s-mais" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<header>
+  <a class="marca" href="#inicio" aria-label="Início"><img src="jogo/img/logo.webp" alt="Cubo Vazio" width="1254" height="1254"></a>
+  <nav aria-label="Menu"><a href="#inicio">Início</a><a href="#cartas">Cartas</a><a href="#baixar">Baixar</a><a href="#recarga">Recarga</a></nav>
+  <a id="eu" href="#conta"><span id="eu-saldo" hidden></span><span id="eu-nome">Entrar</span></a>
+</header>
+
+<main id="inicio">
+  <section class="capa">
+    <i class="ceu" aria-hidden="true"></i>
+    <div class="capa-texto">
+      <h1><img src="jogo/img/logo.webp" alt="Cubo Vazio Card Collector" width="1254" height="1254"></h1>
+      <p>Abra pacotes, complete o álbum e lute com as cartas que você tirou. O jogo é grátis no computador e no celular.</p>
+      <div class="botoes"><a class="placa" href="#baixar"><span>Baixar o jogo</span></a><a class="elo" data-joga>Jogar no navegador</a></div>
+    </div>
+    <div id="leque"></div>
+  </section>
+  <section class="faixa chances">
+    <div><h2>Cada pacote é uma surpresa</h2><p>São <b data-total></b> cartas, e só dá para saber qual saiu quando ela vira. Estas são as chances de cada carta do pacote.</p><a class="elo" href="#cartas">Ver todas as cartas</a></div>
+    <ul id="odds"></ul>
+  </section>
+  <section class="faixa cena elias">
+    <div><h2>As míticas chegam do jeito delas</h2><p>Cada mítica tem uma animação só dela. Na do Elias, fadinhas trazem um livro roxo que folheia sozinho até o círculo de transmutação explodir a tela.</p></div>
+    <div class="video"><video id="v-elias" src="img/elias.mp4" poster="img/elias.webp" playsinline preload="none" controls aria-label="Animação da carta mítica Elias"></video></div>
+  </section>
+  <section class="faixa cena luta">
+    <div class="video"><img src="img/batalha.webp" alt="Nero lança katanas azuis contra Loki no modo batalha" width="960" height="540" loading="lazy"></div>
+    <div><h2>Sua carta vira lutador</h2><p>No modo batalha você luta 1 contra 1 com golpes, três habilidades e uma ultimate. Já estão na arena:</p><ul id="lutadores"></ul></div>
+  </section>
+</main>
+
+<main id="cartas">
+  <div class="miolo">
+    <h1>Todas as cartas</h1>
+    <p class="sub" id="c-sub"></p>
+    <div class="filtros"><div id="filtros" role="group" aria-label="Filtrar por raridade"></div><input id="busca" type="search" placeholder="Buscar pelo nome" aria-label="Buscar carta pelo nome"></div>
+    <div id="grade"></div>
+    <p id="nada" hidden>Nenhuma carta com esse nome. Tente só o começo dele.</p>
+  </div>
+</main>
+
+<main id="baixar">
+  <div class="miolo">
+    <h1>Baixar o jogo</h1>
+    <p class="sub">É a mesma conta em todo aparelho: suas cartas e seus cristais vão junto.</p>
+    <div class="aparelhos">
+      <article id="ap-pc" class="ap">
+        <svg aria-hidden="true"><use href="#s-pc"/></svg><h2>Computador</h2><p>Windows 10 ou 11, 82 MB</p>
+        <a class="placa" href="https://github.com/morabito01/cubo-vazio-card-collector/releases/latest/download/CuboVazio-Instalador.exe"><span>Baixar para PC</span></a>
+        <ol><li>Abra o arquivo <b>CuboVazio-Instalador.exe</b>.</li><li>Se aparecer “O Windows protegeu o computador”, clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>. O aviso aparece porque o instalador ainda não tem assinatura digital paga.</li><li>O jogo abre sozinho e fica com um atalho na área de trabalho.</li></ol>
+        <p class="nota">Mac ou Linux: use o jogo pelo navegador.</p>
+      </article>
+      <article id="ap-android" class="ap">
+        <svg aria-hidden="true"><use href="#s-cel"/></svg><h2>Android</h2><p>Menos de 1 MB para instalar</p>
+        <a class="placa" href="https://github.com/morabito01/cubo-vazio-card-collector/releases/download/android/CuboVazio-Android.apk"><span>Baixar para Android</span></a>
+        <ol><li>Abra este site no celular e toque no botão.</li><li>Abra o arquivo <b>CuboVazio-Android.apk</b>.</li><li>O Android vai pedir para <b>permitir instalar apps desta fonte</b>. Permita, volte e toque em <b>Instalar</b>.</li></ol>
+        <p class="nota">As cartas e os sons são baixados na primeira vez que você abre. Prefira o Wi-Fi.</p>
+      </article>
+      <article id="ap-iphone" class="ap">
+        <svg aria-hidden="true"><use href="#s-cel"/></svg><h2>iPhone e iPad</h2><p>Instala direto pelo Safari</p>
+        <a class="placa" data-joga><span>Abrir o jogo</span></a>
+        <ol><li>No iPhone, abra o jogo no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> <svg class="ico" aria-hidden="true"><use href="#s-partilhar"/></svg>. Se não achar, ele está dentro do botão com três pontinhos.</li><li>Role a lista e toque em <b>Adicionar à Tela de Início</b> <svg class="ico" aria-hidden="true"><use href="#s-mais"/></svg>.</li><li>Toque em <b>Adicionar</b>. O ícone do Cubo Vazio aparece junto dos seus apps.</li></ol>
+        <p class="nota">Pelo Chrome do iPhone também dá: o botão de compartilhar fica no alto, na barra do endereço.</p>
+      </article>
+    </div>
+    <section class="passos" aria-labelledby="t-ios"><h2 id="t-ios">No iPhone, passo a passo</h2><div id="telas"></div></section>
+    <section class="qr"><img src="img/qr-jogo.png" alt="QR code que abre o jogo" width="370" height="370"><div><h2>Está no computador e quer no celular?</h2><p>Aponte a câmera do celular para o código. Ele abre o jogo no navegador, e de lá você instala.</p><p class="link"><code id="url"></code><button class="elo" type="button" id="copia-url">Copiar link</button></p></div></section>
+  </div>
+</main>
+
+<main id="recarga">
+  <div class="miolo">
+    <h1>Recarga de cristais</h1>
+    <p class="sub">Escolha a quantidade, pague com Pix e os cristais caem na sua conta do jogo.</p>
+    <p class="aviso" id="r-aviso" hidden></p>
+    <div class="balcao">
+      <div>
+        <div id="ofertas" role="group" aria-label="Quantidades prontas"></div>
+        <form id="outro"><label for="r-valor">Outro valor</label><div class="campo"><span>R$</span><input id="r-valor" type="number" inputmode="numeric" min="4" max="500" step="1" placeholder="4 a 500"></div><button class="elo" type="submit">Usar este valor</button><p id="r-erro" role="alert"></p></form>
+      </div>
+      <aside aria-labelledby="t-pedido"><h2 id="t-pedido">Seu pedido</h2><p class="total"><svg aria-hidden="true"><use href="#cristal"/></svg><b id="p-total"></b></p><p id="p-conta"></p><p class="preco" id="p-preco"></p>
+        <ol id="etapas"><li data-e="conta">Entrar na sua conta do jogo</li><li data-e="idade">Confirmar que tem 18 anos ou mais</li><li data-e="pix">Pagar com Pix</li></ol>
+        <button class="placa azul" id="r-segue" type="button"><span></span></button><p id="r-diz" role="status"></p></aside>
+    </div>
+    <div class="regras"><p><b>Só para maiores de 18 anos.</b> A idade é conferida por uma empresa de verificação. O site recebe só a resposta “sim” ou “não” e não guarda seu documento.</p><p><b>Os cristais são do jogo.</b> Eles não valem dinheiro, não podem ser trocados por dinheiro e nem passados para outra conta.</p></div>
+  </div>
+</main>
+
+<main id="conta">
+  <div class="miolo estreito">
+    <h1 id="t-conta">Entrar</h1><p class="sub" id="conta-sub">Use o mesmo e-mail e a mesma senha do jogo.</p>
+    <form id="f-entrar" novalidate><label>E-mail<input id="f-email" type="email" autocomplete="username" maxlength="120"></label><label>Senha<input id="f-senha" type="password" autocomplete="current-password" maxlength="100"></label><p class="erro" id="f-erro" role="alert"></p><button class="placa" type="submit"><span>Entrar</span></button><p class="trocas"><button class="elo" type="button" id="f-troca">Criar conta nova</button><button class="elo" type="button" id="f-esqueci">Esqueci a senha</button></p></form>
+    <form id="f-nome" novalidate hidden><label>Nome de usuário<input id="n-nome" autocomplete="nickname" maxlength="16" spellcheck="false"></label><p class="erro" id="n-erro" role="alert"></p><button class="placa" type="submit"><span>Salvar nome</span></button></form>
+    <div id="demo" hidden><p>Esta é a prévia do site, então o login é de exemplo. No site publicado, a pessoa entra com a conta do jogo.</p><button class="placa" type="button" id="demo-entra"><span>Entrar com a conta de exemplo</span></button></div>
+    <div id="perfil" hidden><dl><div><dt>Cristais</dt><dd id="q-cristais"></dd></div><div><dt>Cartas</dt><dd id="q-cartas"></dd></div><div><dt>Pacotes abertos</dt><dd id="q-pacotes"></dd></div></dl><div class="barra"><i id="q-barra"></i></div><p id="q-falta"></p><div class="botoes"><a class="placa" data-joga><span>Abrir o jogo</span></a><button class="elo" type="button" id="sair">Sair da conta</button></div></div>
+  </div>
+</main>
+
+<footer><img src="jogo/img/logo.webp" alt="" width="1254" height="1254" loading="lazy"><p>Cubo Vazio Card Collector. As artes e a marca são do Cubo Vazio.</p><nav aria-label="Rodapé"><a href="#cartas">Cartas</a><a href="#baixar">Baixar</a><a href="#recarga">Recarga</a><a data-joga>Jogar no navegador</a></nav></footer>
+
+<dialog id="d-carta" aria-labelledby="d-nome"><div class="d-carta"></div><div class="d-texto"><p id="d-rar"></p><h2 id="d-nome"></h2><p id="d-titulo"></p><p id="d-desc"></p><p id="d-chance"></p><p id="d-tenho"></p><p class="d-nav"><button class="elo" type="button" id="d-ant">Anterior</button><button class="elo" type="button" id="d-prox">Próxima</button></p></div><form method="dialog"><button class="fecha" aria-label="Fechar">×</button></form></dialog>
+<dialog id="d-pix" aria-labelledby="t-pix"><h2 id="t-pix">Pagar com Pix</h2><div data-p="pagar"><p class="total"><svg aria-hidden="true"><use href="#cristal"/></svg><b id="x-total"></b></p><canvas id="x-falso" width="348" height="348" hidden role="img" aria-label="Código de exemplo"></canvas><img id="x-qr" alt="QR code do Pix" hidden><p class="preco" id="x-preco"></p><p id="x-diz" role="status"></p><button class="placa azul" type="button" id="x-copia"><span>Copiar código Pix</span></button><button class="placa azul" type="button" id="x-simula" hidden><span>Simular pagamento</span></button></div><div data-p="certo" hidden><p class="grande">Pagamento confirmado!</p><p id="x-ok"></p><button class="placa azul" type="button" id="x-fim"><span>Ver meu saldo</span></button></div><form method="dialog"><button class="fecha" aria-label="Fechar">×</button></form></dialog>
+
+<!-- config do servidor: entra aqui na versão publicada -->
+<script src="jogo/dados/raridades.js"></script>
+<script src="jogo/dados/cartas.js"></script>
+<script src="jogo/dados/pacotes.js"></script>
+<script src="recargas.js"></script>
+<script src="conta.js"></script>
+<script src="site.js"></script>
+<script src="recarga.js"></script>
+</body>
+</html>

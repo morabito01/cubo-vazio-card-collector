@@ -20,6 +20,8 @@ for d,_,fs in os.walk(S):
         if re.match(r'(js|css|img)/(batalha|[a-z0-9]+-malha)',p): D[p]=hashlib.sha1(open(os.path.join(d,f),'rb').read()).hexdigest()[:8]
 i=s.index('<script src="online/config.js'); s=s[:i]+'<script>window.VERSOES='+json.dumps(dict(sorted(D.items())),separators=(',',':'))+'</script>\n'+s[i:]
 open(os.path.join(S,'index.html'),'w',encoding='utf-8').write(s)
+# o site (cartas, baixar, recarga) vai em site/portal e usa os arquivos do próprio jogo
+import subprocess; subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'monta_portal.py'),S],check=True)
 # guarda.js: a lista de versões faz cada aparelho baixar de novo só o que mudou
 m={}
 for d,_,fs in os.walk(S):

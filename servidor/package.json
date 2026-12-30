@@ -1,0 +1,1 @@
+{ "name": "cubo-vazio-recarga", "private": true, "type": "module", "scripts": { "test": "node teste.js", "deploy": "npx wrangler deploy" } }

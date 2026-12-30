@@ -1,0 +1,75 @@
+/* Servidor da recarga (Cloudflare Worker). Três trabalhos:
+   1. confirmar a idade numa empresa de verificação (Didit);
+   2. criar o Pix no Mercado Pago com o preço decidido AQUI;
+   3. creditar os cristais em presentes/<id>, onde o jogo já lê ao vivo.
+   Regras que não podem cair: sem idade confirmada não existe Pix; o crédito só sai depois de o Mercado Pago responder "approved";
+   cada pagamento vira um documento pedidos/<id> que só pode ser criado uma vez, junto com o crédito. */
+import './recargas.js';
+const DB = 'https://firestore.googleapis.com/v1/', MP = 'https://api.mercadopago.com/v1/payments', ID = 'https://verification.didit.me/v3/session/';
+class Falha extends Error { constructor(st, msg, codigo) { super(msg); this.st = st; this.codigo = codigo; } }
+const b64u = x => btoa(typeof x === 'string' ? x : String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+/* ---- Firebase ---- */
+let chave = null;
+const acesso = async env => {
+  if (chave && chave.ate > Date.now() + 60e3) return chave.t; const c = JSON.parse(env.FIREBASE_CONTA_SERVICO), t = Math.floor(Date.now() / 1000), corpo = b64u('{"alg":"RS256","typ":"JWT"}') + '.' + b64u(JSON.stringify({ iss: c.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat: t, exp: t + 3600 }));
+  const der = Uint8Array.from(atob(c.private_key.replace(/-----[^-]+-----|\s/g, '')), x => x.charCodeAt(0)), k = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']), as = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', k, new TextEncoder().encode(corpo));
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + corpo + '.' + b64u(as) }); if (!r.ok) throw new Falha(502, 'O servidor do jogo não respondeu. Tente de novo em instantes.'); const j = await r.json(); chave = { t: j.access_token, ate: Date.now() + j.expires_in * 1000 }; return chave.t;
+};
+const base = env => `projects/${env.FIREBASE_PROJETO}/databases/(default)/documents`, poe = o => ({ fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? { integerValue: String(v) } : { stringValue: String(v) }])) });
+const tira = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, 'integerValue' in v ? +v.integerValue : 'booleanValue' in v ? v.booleanValue : v.stringValue]));
+const banco = async (env, rota, corpo, metodo = corpo ? 'POST' : 'GET') => fetch(DB + rota, { method: metodo, headers: { Authorization: 'Bearer ' + await acesso(env), 'Content-Type': 'application/json' }, body: corpo && JSON.stringify(corpo) });
+const le = async (env, p) => { const r = await banco(env, `${base(env)}/${p}`); if (r.status === 404) return null; if (!r.ok) throw new Falha(502, 'O servidor do jogo não respondeu. Tente de novo em instantes.'); return tira(await r.json()); };
+const grava = async (env, p, o) => { const r = await banco(env, `${base(env)}/${p}`, poe(o), 'PATCH'); if (!r.ok) throw new Falha(502, 'O servidor do jogo não respondeu. Tente de novo em instantes.'); };
+/* soma cristais e registra o pagamento numa operação só; se o registro já existe, nada acontece */
+const credita = async (env, registro, uid, cristais, dados) => {
+  const r = await banco(env, `${base(env)}:commit`, { writes: [{ update: { name: `${base(env)}/pedidos/${registro}`, ...poe({ uid, cristais, quando: Date.now(), ...dados }) }, currentDocument: { exists: false } }, { transform: { document: `${base(env)}/presentes/${uid}`, fieldTransforms: [{ fieldPath: 'cristais', increment: { integerValue: String(cristais) } }] } }] });
+  if (r.ok) return true; const j = await r.json().catch(() => ({})); if (r.status === 409 || ['ALREADY_EXISTS', 'FAILED_PRECONDITION'].includes(j.error?.status)) return false; throw new Falha(502, 'O crédito não foi salvo. Ele será tentado de novo.');
+};
+/* quem está pedindo: o próprio Firebase confere o crachá da pessoa */
+const pessoa = async (env, req) => { const t = (req.headers.get('Authorization') || '').replace(/^Bearer /, ''); if (!t) throw new Falha(401, 'Entre na sua conta primeiro.'); const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + env.FIREBASE_API_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: t }) }), u = r.ok && (await r.json()).users?.[0]; if (!u || u.disabled) throw new Falha(401, 'Sua entrada venceu. Saia da conta e entre de novo.'); return { uid: u.localId, email: u.email }; };
+
+/* ---- idade ---- */
+const anos = n => { const d = /^(\d{4})-(\d\d)-(\d\d)/.exec(n || ''); if (!d) return null; const h = new Date(), a = h.getUTCFullYear() - d[1], m = h.getUTCMonth() + 1 - d[2]; return m < 0 || m === 0 && h.getUTCDate() < +d[3] ? a - 1 : a; };
+const idade = async (env, eu) => {
+  const v = await le(env, 'verificados/' + eu.uid); if (!v) return { maior: false }; if (v.maior || !v.sessao) return { maior: v.maior === true };
+  const r = await fetch(`${ID}${encodeURIComponent(v.sessao)}/decision/`, { headers: { 'x-api-key': env.DIDIT_API_KEY } }); if (!r.ok) return { maior: false }; const j = await r.json(), d = j.decision || j;
+  if (d.vendor_data && d.vendor_data !== eu.uid) return { maior: false }; if (d.status === 'In Review') return { maior: false, andamento: true }; if (d.status !== 'Approved') return { maior: false };
+  /* só vale com a idade lida do documento; sem ela, continua fechado */
+  const doc = d.id_verifications?.[0] || d.id_verification || {}, a = anos(doc.date_of_birth) ?? (Number.isFinite(+doc.age) && doc.age !== null && doc.age !== undefined ? +doc.age : null); if (a === null || a < 18) return { maior: false, menor: a !== null };
+  await grava(env, 'verificados/' + eu.uid, { maior: true, quando: Date.now() }); return { maior: true };   /* guarda só o "sim": nada do documento */
+};
+const comecaIdade = async (env, eu) => { const s = await idade(env, eu); if (s.maior) return s; if (s.andamento) throw new Falha(409, 'Sua verificação está em análise. Volte daqui a pouco.'); if (s.menor) throw new Falha(403, 'A recarga é só para maiores de 18 anos.'); const r = await fetch(ID, { method: 'POST', headers: { 'x-api-key': env.DIDIT_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ workflow_id: env.DIDIT_WORKFLOW_ID, vendor_data: eu.uid, callback: env.SITE + '#recarga' }) }); if (!r.ok) throw new Falha(502, 'A verificação de idade não abriu agora. Tente de novo em instantes.'); const j = await r.json(); await grava(env, 'verificados/' + eu.uid, { sessao: j.session_id, maior: false, quando: Date.now() }); return { maior: false, url: j.url }; };
+
+/* ---- Pix ---- */
+const cria = async (env, eu, valor) => {
+  const q = globalThis.recarga(valor); if (!q) throw new Falha(400, 'Esse valor não vale. Escolha outro.'); if (!(await idade(env, eu)).maior) throw new Falha(403, 'Confirme sua idade antes de recarregar.', 'idade'); if (!await le(env, 'jogadores/' + eu.uid)) throw new Falha(400, 'Escolha seu nome de usuário antes de recarregar.');
+  const r = await fetch(MP, { method: 'POST', headers: { Authorization: 'Bearer ' + env.MP_ACCESS_TOKEN, 'Content-Type': 'application/json', 'X-Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify({ transaction_amount: q.valor, description: `${q.total} cristais - Cubo Vazio Card Collector`, payment_method_id: 'pix', payer: { email: eu.email }, external_reference: eu.uid, metadata: { recarga: 'cristais' }, notification_url: env.API + '/aviso/pix', date_of_expiration: new Date(Date.now() + 30 * 6e4).toISOString().replace('Z', '+00:00') }) });
+  if (!r.ok) { console.error('MP', r.status, await r.text()); throw new Falha(502, 'O Pix não foi gerado agora. Tente de novo em instantes.'); } const j = await r.json(), t = j.point_of_interaction?.transaction_data; return { id: String(j.id), qr: t.qr_code_base64, codigo: t.qr_code, ...q };
+};
+/* pergunta ao Mercado Pago e, se caiu, credita. Chamado pelo aviso deles e pela página: tanto faz quem chega primeiro */
+const confere = async (env, id) => {
+  if (!/^\d{1,20}$/.test(id)) return null; const r = await fetch(`${MP}/${id}`, { headers: { Authorization: 'Bearer ' + env.MP_ACCESS_TOKEN } }); if (r.status === 404) return null; if (!r.ok) throw new Falha(502, 'Não consegui consultar o pagamento agora.'); const p = await r.json(), uid = p.external_reference;
+  if (p.metadata?.recarga !== 'cristais' || !uid || p.currency_id !== 'BRL') return null; const q = globalThis.recarga(p.transaction_amount); if (!q) return null;
+  if (p.status === 'approved') await credita(env, id, uid, q.total, { valor: q.valor, situacao: 'pago' });
+  /* dinheiro devolvido: os cristais saem também, uma vez só, e só se tinham entrado */
+  if (['refunded', 'charged_back'].includes(p.status) && await le(env, 'pedidos/' + id)) await credita(env, id + '-devolvido', uid, -q.total, { valor: q.valor, situacao: 'devolvido' });
+  return { uid, situacao: p.status === 'approved' ? 'pago' : ['cancelled', 'rejected'].includes(p.status) ? 'vencido' : ['refunded', 'charged_back'].includes(p.status) ? 'devolvido' : 'esperando' };
+};
+/* assinatura do aviso do Mercado Pago (x-signature) */
+const assinado = async (env, req, id) => { const s = Object.fromEntries((req.headers.get('x-signature') || '').split(',').map(x => x.trim().split('='))); if (!s.ts || !/^[0-9a-f]{64}$/.test(s.v1 || '')) return false; const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.MP_WEBHOOK_SEGREDO), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']); return crypto.subtle.verify('HMAC', k, Uint8Array.from(s.v1.match(/../g), x => parseInt(x, 16)), new TextEncoder().encode(`id:${id.toLowerCase()};request-id:${req.headers.get('x-request-id') || ''};ts:${s.ts};`)); };
+
+export default {
+  async fetch(req, env) {
+    const u = new URL(req.url), orig = new URL(env.SITE).origin, H = { 'Access-Control-Allow-Origin': orig, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST', Vary: 'Origin', 'Cache-Control': 'no-store' }, diz = (o, st = 200) => Response.json(o, { status: st, headers: H }), rota = req.method + ' ' + u.pathname;
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
+    try {
+      if (rota === 'POST /aviso/pix') { const c = await req.json().catch(() => ({})), id = String(u.searchParams.get('data.id') || c.data?.id || ''); if (!await assinado(env, req, id)) return diz({ erro: 'assinatura' }, 401); if ((c.type || u.searchParams.get('type')) === 'payment') await confere(env, id); return diz({ ok: true }); }
+      if (rota === 'GET /idade') return diz(await idade(env, await pessoa(env, req)));
+      if (rota === 'POST /idade') return diz(await comecaIdade(env, await pessoa(env, req)));
+      if (rota === 'POST /pedido') { const eu = await pessoa(env, req), c = await req.json().catch(() => ({})); return diz(await cria(env, eu, c.valor)); }
+      if (rota === 'GET /pedido') { const eu = await pessoa(env, req), p = await confere(env, u.searchParams.get('id') || ''); if (!p || p.uid !== eu.uid) return diz({ erro: 'Pedido não encontrado.' }, 404); return diz({ situacao: p.situacao }); }
+      return diz({ erro: 'Endereço não encontrado.' }, 404);
+    } catch (e) { if (!(e instanceof Falha)) console.error(e); return diz({ erro: e instanceof Falha ? e.message : 'Algo deu errado. Tente de novo.', codigo: e.codigo }, e.st || 500); }
+  }
+};

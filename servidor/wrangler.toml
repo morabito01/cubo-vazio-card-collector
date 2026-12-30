@@ -1,0 +1,9 @@
+name = "cubo-vazio-recarga"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Endereços: troque depois de criar o servidor. As CHAVES não entram aqui: cada uma é guardada com "npx wrangler secret put NOME"
+[vars]
+SITE = "https://TROQUE-PELO-ENDERECO-DO-SITE/"
+API = "https://cubo-vazio-recarga.TROQUE.workers.dev"
+FIREBASE_PROJETO = "cubovaziocardcolector"
