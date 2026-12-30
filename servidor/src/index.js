@@ -67,7 +67,7 @@ export default {
       if (rota === 'POST /aviso/pix') { const c = await req.json().catch(() => ({})), id = String(u.searchParams.get('data.id') || c.data?.id || ''); if (!await assinado(env, req, id)) return diz({ erro: 'assinatura' }, 401); if ((c.type || u.searchParams.get('type')) === 'payment') await confere(env, id); return diz({ ok: true }); }
       if (rota === 'GET /idade') return diz(await idade(env, await pessoa(env, req)));
       if (rota === 'POST /idade') return diz(await comecaIdade(env, await pessoa(env, req)));
-      if (rota === 'POST /pedido') { const eu = await pessoa(env, req), c = await req.json().catch(() => ({})); return diz(await cria(env, eu, c.valor)); }
+      if (rota === 'POST /pedido') { const eu = await pessoa(env, req), c = await req.json().catch(() => ({})); return diz(await cria({ ...env, API: u.origin }, eu, c.valor)); }
       if (rota === 'GET /pedido') { const eu = await pessoa(env, req), p = await confere(env, u.searchParams.get('id') || ''); if (!p || p.uid !== eu.uid) return diz({ erro: 'Pedido não encontrado.' }, 404); return diz({ situacao: p.situacao }); }
       return diz({ erro: 'Endereço não encontrado.' }, 404);
     } catch (e) { if (!(e instanceof Falha)) console.error(e); return diz({ erro: e instanceof Falha ? e.message : 'Algo deu errado. Tente de novo.', codigo: e.codigo }, e.st || 500); }
