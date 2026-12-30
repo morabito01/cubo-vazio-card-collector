@@ -20,7 +20,6 @@ Recebe o Pix e credita os cristais sozinho. Enquanto não estiver no ar, o site 
 npm install -g wrangler
 wrangler login
 wrangler secret put FIREBASE_CONTA_SERVICO    # o conteúdo do arquivo .json
-wrangler secret put FIREBASE_API_KEY
 wrangler secret put MP_ACCESS_TOKEN
 wrangler secret put MP_WEBHOOK_SEGREDO
 wrangler secret put DIDIT_API_KEY

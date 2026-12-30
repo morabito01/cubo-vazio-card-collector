@@ -6,3 +6,5 @@ compatibility_date = "2026-12-01"
 [vars]
 SITE = "https://morabito01.github.io/cubo-vazio-card-collector/portal/"
 FIREBASE_PROJETO = "cubovaziocardcolector"
+# Chave pública do Firebase, a mesma do site/online/config.js: não é segredo
+FIREBASE_API_KEY = "AIzaSyAfk5n9Jx5xrdPQ2L_O2HEC-1ObT9OqAhs"
