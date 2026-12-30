@@ -12,4 +12,9 @@
     const r = recarga(v), b = cria('li', 'recarga', lista), n = Math.floor(r.total / PACOTES[0].preco); b.append(monte(i, 77 + i * 31)); b.firstChild.setAttribute('aria-hidden', true); cria('span', 'quanto', b).innerHTML = App.loja.cristal + num(r.total);
     cria('span', 'mais', b).textContent = r.bonus ? `${num(r.bonus)} são bônus` : 'recarga mínima'; cria('span', 'rende', b).textContent = `${n > 1 ? n + '× ' : '1 '}${PACOTES[0].nome}`; cria('span', 'valor', b).textContent = v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   });
+  /* pacotes vendidos em dinheiro */
+  for (const p of PACOTES.filter(p => p.reais)) {
+    const b = cria('li', 'recarga especial', lista), i = cria('img', '', b), r = App.raridade(p.garantia[0]).nome.toLowerCase(); i.src = `img/roleta-${p.id}.webp`; i.alt = ''; const t = cria('div', '', b); cria('span', 'quanto', t).textContent = p.nome;
+    cria('span', 'mais', t).textContent = `${p.cartasPorPacote} cartas, com 1 ${r} garantida`; cria('span', 'valor', b).textContent = p.reais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
 }

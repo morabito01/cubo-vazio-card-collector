@@ -5,8 +5,8 @@ App.loja = (() => {
   const extra = p => { const r = App.raridade(p.garantia[0]).nome.toLowerCase(); return p.garantia.length > 1 ? `1 ${r} ou melhor garantida` : `1 ${r} garantida`; }, VENDA = PACOTES.filter(p => !p.exclusivo);
   VENDA.forEach((p, i) => {
     const o = cria('article', 'oferta v' + p.variante, lista), v = cria('button', 'vitrine', o); v.type = 'button'; v.tabIndex = -1; v.setAttribute('aria-hidden', true); v.innerHTML = '<svg class="circulo" viewBox="-100 -100 200 200"></svg>'; v.onclick = () => App.abertura.compra(i);
-    cria('h2', '', o).textContent = p.nome; cria('p', 'conteudo', o).textContent = `${p.cartasPorPacote} cartas`; cria('p', 'extra', o).textContent = p.garantia ? extra(p) : 'qualquer carta pode sair';
-    const b = cria('button', 'placa preco' + (p.variante ? ' azul' : ''), o); b.type = 'button'; if (!i) b.id = 'abrir'; b.innerHTML = `<span>${cristal}${num(p.preco)}</span>`; b.setAttribute('aria-label', `Comprar e abrir ${p.nome} por ${num(p.preco)} cristais`); b.onclick = () => App.abertura.compra(i); botoes.push(b);
+    cria('h2', '', o).textContent = p.nome; cria('p', 'conteudo', o).textContent = p.brinde ? `${p.cartasPorPacote - p.brinde} cartas + ${p.brinde} de brinde` : `${p.cartasPorPacote} cartas`; cria('p', 'extra', o).textContent = p.garantia ? extra(p) : 'qualquer carta pode sair';
+    const b = cria('button', 'placa preco' + (['', ' azul', ' holo', ' roxa'][p.variante]), o); b.type = 'button'; if (!i) b.id = 'abrir'; b.innerHTML = `<span>${cristal}${num(p.preco)}</span>`; b.setAttribute('aria-label', `Comprar e abrir ${p.nome} por ${num(p.preco)} cristais`); b.onclick = () => App.abertura.compra(i); botoes.push(b);
   });
   const R = ['M0 0V10M0 0L5 3L0 5L5 10', 'M3 0V10M0 4L3 0L6 4', 'M0 0V10M5 1L0 5L5 9', 'M0 0V10M0 3L5 7M5 0V10', 'M0 10V0L5 4V10', 'M0 0V10M0 1L5 4M0 5L5 8', 'M0 0L5 10M5 0L0 10', 'M2 0V10M0 7L4 3'];
   let s = ''; for (let i = 0; i < 28; i++) s += `<path d="${R[(i * 5) % 8]}" transform="rotate(${i * 360 / 28}) translate(-3 -92) scale(1.05)"/>`;
