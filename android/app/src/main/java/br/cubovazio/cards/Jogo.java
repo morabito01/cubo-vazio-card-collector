@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -24,7 +25,9 @@ public class Jogo extends Activity {
   static final String SITE = "https://morabito01.github.io/cubo-vazio-card-collector/";
   /* botão voltar: fecha a carta, volta ao menu ou, se já estiver no menu, sai; durante a abertura do pacote não faz nada */
   static final String VOLTA = "(()=>{const b=document.body,c=b.dataset.cena,x=document.querySelector('#fechar');if(b.classList.contains('com-detalhe')&&x){x.click();return 1}if(c==='abertura')return 1;if(c&&c!=='inicio'&&!b.classList.contains('em-login')){App.vai('inicio');return 1}return 0})()";
+  static final int FOTO = 7;
   WebView tela;
+  ValueCallback<Uri[]> espera;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -40,9 +43,20 @@ public class Jogo extends Activity {
     s.setDomStorageEnabled(true);
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setAllowFileAccess(false);
-    s.setAllowContentAccess(false);
+    s.setAllowContentAccess(true);
+    /* o jogo reconhece por aqui que este app sabe abrir a galeria */
+    s.setUserAgentString(s.getUserAgentString() + " CuboVazioApp/2");
     s.setTextZoom(100);
-    tela.setWebChromeClient(new WebChromeClient());
+    tela.setWebChromeClient(new WebChromeClient() {
+      /* foto do perfil: abre a galeria do aparelho */
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> volta, FileChooserParams p) {
+        if (espera != null) espera.onReceiveValue(null);
+        espera = volta;
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+        try { startActivityForResult(Intent.createChooser(i, "Escolher foto"), FOTO); } catch (Exception e) { espera = null; return false; }
+        return true;
+      }
+    });
     tela.setWebViewClient(new WebViewClient() {
       /* só o jogo abre aqui dentro; outro endereço vai para o navegador */
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -80,6 +94,14 @@ public class Jogo extends Activity {
       WindowInsetsController c = getWindow().getInsetsController();
       if (c != null) { c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); c.hide(WindowInsets.Type.systemBars()); }
     } else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
+  }
+
+  @SuppressWarnings("deprecation")
+  @Override protected void onActivityResult(int pedido, int res, Intent dados) {
+    super.onActivityResult(pedido, res, dados);
+    if (pedido != FOTO || espera == null) return;
+    espera.onReceiveValue(res == RESULT_OK && dados != null && dados.getData() != null ? new Uri[] { dados.getData() } : null);
+    espera = null;
   }
 
   @Override public void onWindowFocusChanged(boolean foco) { super.onWindowFocusChanged(foco); if (foco) cheia(); }
