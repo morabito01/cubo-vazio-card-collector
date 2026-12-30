@@ -2,10 +2,10 @@
    1. confirmar a idade numa empresa de verificação (Didit);
    2. criar o Pix no Mercado Pago com o preço decidido AQUI;
    3. creditar os cristais em presentes/<id>, onde o jogo já lê ao vivo.
-   Regras que não podem cair: sem idade confirmada não existe Pix; o crédito só sai depois de o Mercado Pago responder "approved";
+   Regras que não podem cair: sem idade confirmada não existe Pix; o crédito só sai depois de o Mercado Pago responder que a order foi paga ("processed");
    cada pagamento vira um documento pedidos/<id> que só pode ser criado uma vez, junto com o crédito. */
 import './recargas.js';
-const DB = 'https://firestore.googleapis.com/v1/', MP = 'https://api.mercadopago.com/v1/payments', ID = 'https://verification.didit.me/v3/session/';
+const DB = 'https://firestore.googleapis.com/v1/', MP = 'https://api.mercadopago.com/v1/orders', ID = 'https://verification.didit.me/v3/session/';
 class Falha extends Error { constructor(st, msg, codigo) { super(msg); this.st = st; this.codigo = codigo; } }
 const b64u = x => btoa(typeof x === 'string' ? x : String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -44,30 +44,34 @@ const comecaIdade = async (env, eu) => { const s = await idade(env, eu); if (s.m
 /* ---- Pix ---- */
 const cria = async (env, eu, valor) => {
   const q = globalThis.recarga(valor); if (!q) throw new Falha(400, 'Esse valor não vale. Escolha outro.'); if (!(await idade(env, eu)).maior) throw new Falha(403, 'Confirme sua idade antes de recarregar.', 'idade'); if (!await le(env, 'jogadores/' + eu.uid)) throw new Falha(400, 'Escolha seu nome de usuário antes de recarregar.');
-  const r = await fetch(MP, { method: 'POST', headers: { Authorization: 'Bearer ' + env.MP_ACCESS_TOKEN, 'Content-Type': 'application/json', 'X-Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify({ transaction_amount: q.valor, description: `${q.total} cristais - Cubo Vazio Card Collector`, payment_method_id: 'pix', payer: { email: eu.email }, external_reference: eu.uid, metadata: { recarga: 'cristais' }, notification_url: env.API + '/aviso/pix', date_of_expiration: new Date(Date.now() + 30 * 6e4).toISOString().replace('Z', '+00:00') }) });
-  if (!r.ok) { console.error('MP', r.status, await r.text()); throw new Falha(502, 'O Pix não foi gerado agora. Tente de novo em instantes.'); } const j = await r.json(), t = j.point_of_interaction?.transaction_data; return { id: String(j.id), qr: t.qr_code_base64, codigo: t.qr_code, ...q };
+  const v = q.valor.toFixed(2), ref = `cvr-${eu.uid}-${crypto.randomUUID().slice(0, 8)}`;   /* a referência diz de quem é e que é recarga; o Mercado Pago aceita até 64 letras, números, - e _ */
+  const r = await fetch(MP, { method: 'POST', headers: { Authorization: 'Bearer ' + env.MP_ACCESS_TOKEN, 'Content-Type': 'application/json', 'X-Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify({ type: 'online', processing_mode: 'automatic', total_amount: v, external_reference: ref, payer: { email: eu.email }, transactions: { payments: [{ amount: v, payment_method: { id: 'pix', type: 'bank_transfer' }, expiration_time: 'PT30M' }] } }) });
+  if (!r.ok) { console.error('MP', r.status, await r.text()); throw new Falha(502, 'O Pix não foi gerado agora. Tente de novo em instantes.'); } const j = await r.json(), t = j.transactions?.payments?.[0]?.payment_method; if (!j.id || !t?.qr_code) throw new Falha(502, 'O Pix não foi gerado agora. Tente de novo em instantes.'); return { id: String(j.id), qr: t.qr_code_base64, codigo: t.qr_code, ...q };
 };
 /* pergunta ao Mercado Pago e, se caiu, credita. Chamado pelo aviso deles e pela página: tanto faz quem chega primeiro */
-const confere = async (env, id) => {
-  if (!/^\d{1,20}$/.test(id)) return null; const r = await fetch(`${MP}/${id}`, { headers: { Authorization: 'Bearer ' + env.MP_ACCESS_TOKEN } }); if (r.status === 404) return null; if (!r.ok) throw new Falha(502, 'Não consegui consultar o pagamento agora.'); const p = await r.json(), uid = p.external_reference;
-  if (p.metadata?.recarga !== 'cristais' || !uid || p.currency_id !== 'BRL') return null; const q = globalThis.recarga(p.transaction_amount); if (!q) return null;
-  if (p.status === 'approved') await credita(env, id, uid, q.total, { valor: q.valor, situacao: 'pago' });
+const confere = async (env, pedido) => {
+  if (!/^[A-Za-z0-9]{8,64}$/.test(pedido)) return null; const r = await fetch(`${MP}/${pedido}`, { headers: { Authorization: 'Bearer ' + env.MP_ACCESS_TOKEN } }); if (r.status === 404) return null; if (!r.ok) throw new Falha(502, 'Não consegui consultar o pagamento agora.');
+  /* o registro usa o id que o Mercado Pago devolve, nunca o que veio de fora: escrito de outro jeito, ele poderia creditar duas vezes */
+  const p = await r.json(), id = String(p.id || ''), uid = /^cvr-(.+)-[0-9a-f]{8}$/.exec(p.external_reference || '')?.[1], q = globalThis.recarga(Number(p.total_amount)); if (!uid || !q || !/^[A-Za-z0-9]{8,64}$/.test(id)) return null;
+  const devolvido = ['refunded', 'charged_back'].includes(p.status) || p.status === 'processed' && p.status_detail === 'refunded', pago = p.status === 'processed' && !devolvido;
+  if (pago && p.status_detail === 'accredited') await credita(env, id, uid, q.total, { valor: q.valor, situacao: 'pago' });
   /* dinheiro devolvido: os cristais saem também, uma vez só, e só se tinham entrado */
-  if (['refunded', 'charged_back'].includes(p.status) && await le(env, 'pedidos/' + id)) await credita(env, id + '-devolvido', uid, -q.total, { valor: q.valor, situacao: 'devolvido' });
-  return { uid, situacao: p.status === 'approved' ? 'pago' : ['cancelled', 'rejected'].includes(p.status) ? 'vencido' : ['refunded', 'charged_back'].includes(p.status) ? 'devolvido' : 'esperando' };
+  if (devolvido && await le(env, 'pedidos/' + id)) await credita(env, id + '-devolvido', uid, -q.total, { valor: q.valor, situacao: 'devolvido' });
+  return { uid, situacao: devolvido ? 'devolvido' : pago ? 'pago' : ['canceled', 'failed', 'expired'].includes(p.status) ? 'vencido' : 'esperando' };
 };
 /* assinatura do aviso do Mercado Pago (x-signature) */
-const assinado = async (env, req, id) => { const s = Object.fromEntries((req.headers.get('x-signature') || '').split(',').map(x => x.trim().split('='))); if (!s.ts || !/^[0-9a-f]{64}$/.test(s.v1 || '')) return false; const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.MP_WEBHOOK_SEGREDO), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']); return crypto.subtle.verify('HMAC', k, Uint8Array.from(s.v1.match(/../g), x => parseInt(x, 16)), new TextEncoder().encode(`id:${id.toLowerCase()};request-id:${req.headers.get('x-request-id') || ''};ts:${s.ts};`)); };
+const assinado = async (env, req, id) => { const s = Object.fromEntries((req.headers.get('x-signature') || '').split(',').map(x => x.trim().split('='))); if (!s.ts || !/^[0-9a-f]{64}$/.test(s.v1 || '')) return false; const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.MP_WEBHOOK_SEGREDO), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']); const v1 = Uint8Array.from(s.v1.match(/../g), x => parseInt(x, 16));
+  for (const i of [id.toLowerCase(), id]) if (await crypto.subtle.verify('HMAC', k, v1, new TextEncoder().encode(`id:${i};request-id:${req.headers.get('x-request-id') || ''};ts:${s.ts};`))) return true; return false; };   /* a documentação mostra o id dos dois jeitos */
 
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), orig = new URL(env.SITE).origin, H = { 'Access-Control-Allow-Origin': orig, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST', Vary: 'Origin', 'Cache-Control': 'no-store' }, diz = (o, st = 200) => Response.json(o, { status: st, headers: H }), rota = req.method + ' ' + u.pathname;
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
     try {
-      if (rota === 'POST /aviso/pix') { const c = await req.json().catch(() => ({})), id = String(u.searchParams.get('data.id') || c.data?.id || ''); if (!await assinado(env, req, id)) return diz({ erro: 'assinatura' }, 401); if ((c.type || u.searchParams.get('type')) === 'payment') await confere(env, id); return diz({ ok: true }); }
+      if (rota === 'POST /aviso/pix') { const c = await req.json().catch(() => ({})), id = String(u.searchParams.get('data.id') || c.data?.id || ''); if (!await assinado(env, req, id)) return diz({ erro: 'assinatura' }, 401); if ((c.type || u.searchParams.get('type')) === 'order') await confere(env, id); return diz({ ok: true }); }
       if (rota === 'GET /idade') return diz(await idade(env, await pessoa(env, req)));
       if (rota === 'POST /idade') return diz(await comecaIdade(env, await pessoa(env, req)));
-      if (rota === 'POST /pedido') { const eu = await pessoa(env, req), c = await req.json().catch(() => ({})); return diz(await cria({ ...env, API: u.origin }, eu, c.valor)); }
+      if (rota === 'POST /pedido') { const eu = await pessoa(env, req), c = await req.json().catch(() => ({})); return diz(await cria(env, eu, c.valor)); }
       if (rota === 'GET /pedido') { const eu = await pessoa(env, req), p = await confere(env, u.searchParams.get('id') || ''); if (!p || p.uid !== eu.uid) return diz({ erro: 'Pedido não encontrado.' }, 404); return diz({ situacao: p.situacao }); }
       return diz({ erro: 'Endereço não encontrado.' }, 404);
     } catch (e) { if (!(e instanceof Falha)) console.error(e); return diz({ erro: e instanceof Falha ? e.message : 'Algo deu errado. Tente de novo.', codigo: e.codigo }, e.st || 500); }

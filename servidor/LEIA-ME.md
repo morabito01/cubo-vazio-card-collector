@@ -28,7 +28,7 @@ wrangler secret put DIDIT_WORKFLOW_ID
 wrangler deploy
 ```
 1. Troque os endereços em `wrangler.toml`.
-2. No Mercado Pago, cadastre o aviso de **Pagamentos** em `https://SEU-SERVIDOR/aviso/pix`.
+2. No Mercado Pago, escolha a **API de Orders** ao criar a aplicação e cadastre o aviso de **Order** em `https://SEU-SERVIDOR/aviso/pix`.
 3. No site, coloque o endereço do servidor em `window.RECARGA_API`.
 4. Teste primeiro com as credenciais de teste do Mercado Pago e confira na Didit se a resposta traz a data de nascimento.
 
