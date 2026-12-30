@@ -8,3 +8,5 @@ SITE = "https://morabito01.github.io/cubo-vazio-card-collector/portal/"
 FIREBASE_PROJETO = "cubovaziocardcolector"
 # Chave pública do Firebase, a mesma do site/online/config.js: não é segredo
 FIREBASE_API_KEY = "AIzaSyAfk5n9Jx5xrdPQ2L_O2HEC-1ObT9OqAhs"
+# "nao" = só o ADM usa (fase de teste). Mude para "sim" só com as chaves de produção da Didit e do Mercado Pago
+ABERTO = "nao"
