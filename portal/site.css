@@ -105,3 +105,4 @@ footer{display:grid;justify-items:center;gap:6px;padding:44px 24px 50px;text-ali
 #grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}#busca{width:100%}#d-carta{padding:22px}#d-carta[open]{grid-template-columns:minmax(0,1fr);gap:16px}.d-carta{width:min(250px,78%);margin:auto}#d-nome{font-size:42px}
 .qr{display:block;text-align:center}.qr .link{justify-content:center}#ofertas button,#ofertas button:nth-child(n+4){grid-column:span 3}#ofertas button:first-child{grid-column:1/-1}#odds li{grid-template-columns:5.4em 1fr 3.2em;gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(min-width:901px) and (max-width:1240px){.capa h1 img{width:min(330px,88%)}.capa{gap:44px}#leque button{width:min(210px,38%);transform:translate(-50%,-50%) translate(calc(var(--i)*40%),calc(var(--k)*5%)) rotate(calc(var(--i)*8deg))}}
