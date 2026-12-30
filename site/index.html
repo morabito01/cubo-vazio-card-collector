@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;600;700&family=Grenze:wght@400;500;600&family=Creepster&family=Nosifer&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=63c13932">
+<link rel="stylesheet" href="css/estilo.css?v=8cc72ceb">
 </head>
 <body data-cena="inicio">
 <div id="mundo">
@@ -49,8 +49,17 @@
     <h1 id="t-loja">Loja de Pacotes</h1>
     <div id="ofertas"></div>
     <button class="placa menor holo" type="button" data-pacote="mitico" hidden><span></span></button>
-    <a class="elo" href="#roleta">Roleta da Sorte</a>
+    <p class="lado"><a class="elo" href="#roleta">Roleta da Sorte</a><a class="elo" href="#precos">Preços da recarga</a></p>
     <button class="elo" type="button" data-abre="chances">Ver as chances de cada raridade</button>
+  </main>
+
+  <main id="precos" aria-labelledby="t-precos">
+    <div class="miolo">
+      <div class="topo"><h1 id="t-precos">Preços da recarga</h1><p>Quanto maior a recarga, mais cristais de bônus.</p></div>
+      <p class="breve">A recarga ainda não abriu. Por enquanto, esta é só a tabela de preços.</p>
+      <ul id="recargas"></ul>
+      <p class="volta">Só para maiores de 18 anos, com verificação de idade.<br><a class="elo" href="#loja">Voltar para a loja</a></p>
+    </div>
   </main>
 
   <main id="colecao" aria-labelledby="t-colecao">
@@ -179,6 +188,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cristal" viewBox="0 0 24 24"><path d="M12 .6 20.4 8.4 12 23.4 3.6 8.4z" fill="#1a6cf5"/><path d="M12 .6 15.5 8.4h-7z" fill="#d8f0ff"/><path d="M12 .6 8.5 8.4H3.6z" fill="#7cc4ff"/><path d="M12 .6l3.5 7.8h4.9z" fill="#3b93ff"/><path d="M3.6 8.4h4.9L12 23.4z" fill="#2f86ff"/><path d="M8.5 8.4h7L12 23.4z" fill="#69bbff"/><path d="M20.4 8.4h-4.9L12 23.4z" fill="#0a45b8"/></symbol></svg>
 
 <script src="dados/raridades.js?v=47695870"></script>
+<script src="dados/recargas.js?v=9719664a"></script>
 <script src="dados/cartas.js?v=c8b8483b"></script>
 <script src="dados/pacotes.js?v=05cfbcd4"></script>
 <script src="dados/roleta.js?v=7b90f514"></script>
@@ -206,13 +216,14 @@
 <script src="js/carta.js?v=689652a5"></script>
 <script src="js/conta.js?v=6b6150ae"></script>
 <script src="js/loja.js?v=d6002865"></script>
+<script src="js/precos.js?v=c7310062"></script>
 <script src="js/fusao.js?v=2a9c028b"></script>
 <script src="js/roleta.js?v=eaf1cecb"></script>
 <script src="js/batalha.js?v=b007db45"></script>
 <script src="js/abertura.js?v=866cbc3e"></script>
 <script src="js/colecao.js?v=3fe5faa2"></script>
 <script src="js/intro.js?v=7e9dffba"></script>
-<script src="js/app.js?v=dbad47f0"></script>
+<script src="js/app.js?v=f59db91e"></script>
 <script src="js/janela.js?v=087e1445"></script>
 <script src="js/creditos.js?v=189070fd"></script>
 <script src="js/adm.js?v=fb1649c5"></script>

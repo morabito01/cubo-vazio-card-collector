@@ -53,7 +53,7 @@ input[type=checkbox]:checked{background:#b20d14}input[type=checkbox]:checked::af
 
 /* loja */
 main{overflow-x:clip;transition:opacity .45s,visibility .45s}
-body:not([data-cena=inicio]) #inicio,body:not([data-cena=loja]) #loja,body:not([data-cena=opcoes]) #opcoes,body:not([data-cena=fusao]) #fusao,body:not([data-cena=roleta]) #roleta,body:not([data-cena=batalha]) #batalha,body:not([data-cena=adm]) #adm,body:not([data-cena=colecao]) #colecao,.com-detalhe #colecao{opacity:0;visibility:hidden}
+body:not([data-cena=inicio]) #inicio,body:not([data-cena=loja]) #loja,body:not([data-cena=opcoes]) #opcoes,body:not([data-cena=fusao]) #fusao,body:not([data-cena=roleta]) #roleta,body:not([data-cena=batalha]) #batalha,body:not([data-cena=adm]) #adm,body:not([data-cena=precos]) #precos,body:not([data-cena=colecao]) #colecao,.com-detalhe #colecao{opacity:0;visibility:hidden}
 h1{font:600 clamp(38px,5vw,54px)/1 var(--titulo);color:var(--osso);text-shadow:0 2px 0 #2a0508,0 0 34px #000}
 .vitrine{position:relative;display:block;aspect-ratio:.64;cursor:pointer}
 .circulo{position:absolute;left:50%;bottom:-41%;width:158%;color:#ff5a48;opacity:.75;transform:translateX(-50%) perspective(900px) rotateX(77deg);animation:roda 60s linear infinite;overflow:visible;pointer-events:none}
@@ -158,7 +158,7 @@ body[data-cena=abertura] #palco{display:block}
 @keyframes abre-olho{from{transform:scaleY(.04)}}
 
 /* coleção */
-#colecao,#opcoes,#fusao,#roleta,#adm{overflow:hidden auto;overscroll-behavior:contain;scrollbar-color:#6b1418 transparent;-webkit-mask:linear-gradient(transparent 70px,#000 130px);mask:linear-gradient(transparent 70px,#000 130px)}
+#colecao,#opcoes,#fusao,#roleta,#adm,#precos{overflow:hidden auto;overscroll-behavior:contain;scrollbar-color:#6b1418 transparent;-webkit-mask:linear-gradient(transparent 70px,#000 130px);mask:linear-gradient(transparent 70px,#000 130px)}
 body .miolo{max-width:1060px;margin:auto;padding:134px max(24px,3vw) 60px}
 .topo{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px}
 #resumo{color:var(--cinza)}
@@ -289,7 +289,7 @@ body .miolo.medio{max-width:820px}
 #inicio{overflow:hidden auto}
 @media(max-width:640px){#ola{padding:0}.jogador summary{grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0}.mail{grid-row:2;grid-column:1/-1}.menu b{font-size:29px}.menu a,.menu button:not(#instalar){padding-block:4px 5px}.menu a::before,.menu button:not(#instalar)::before{top:16px}#logo-grande{width:min(220px,28vh)}}
 /* celular: a máscara das telas com rolagem pesa a cada quadro; o topo escurece no lugar dela */
-@media(pointer:coarse){#colecao,#opcoes,#fusao,#roleta,#adm{-webkit-mask:none;mask:none}body:is([data-cena=colecao],[data-cena=opcoes],[data-cena=fusao],[data-cena=roleta],[data-cena=adm]) header{padding-bottom:26px;background:linear-gradient(#070304f2 62%,#07030400)}}
+@media(pointer:coarse){#colecao,#opcoes,#fusao,#roleta,#adm,#precos{-webkit-mask:none;mask:none}body:is([data-cena=colecao],[data-cena=opcoes],[data-cena=fusao],[data-cena=roleta],[data-cena=adm],[data-cena=precos]) header{padding-bottom:26px;background:linear-gradient(#070304f2 62%,#07030400)}}
 .gira .brilho-borda{display:none}
 /* celular: o brilho da moldura é uma faixa que desliza por cima, sem mistura de cor, que obrigava a refazer a carta inteira a cada quadro */
 @media(pointer:coarse){.frente .brilho-borda{mix-blend-mode:normal;background:none;animation-name:none;overflow:hidden}.brilho-borda::before{content:"";position:absolute;inset:0 -30%;background:linear-gradient(115deg,transparent 40%,color-mix(in srgb,var(--clara) 62%,transparent) 50%,transparent 60%);animation:faixa 4s linear infinite;animation-duration:inherit}}
@@ -315,4 +315,20 @@ body .miolo.medio{max-width:820px}
 #adm-testes,#t-adm-jogadores{margin:22px 0 0}#adm-testes h2,#t-adm-jogadores{font:600 30px/1.1 var(--titulo)}#adm-testes>p{margin:4px 0 16px;color:var(--cinza)}#adm-testes>div{display:flex;flex-wrap:wrap;gap:16px 20px;margin-left:-6px}#adm-testes .placa{height:56px;font-size:23px;padding:0 28px 3px;margin:0 34px}#t-adm-jogadores{margin:34px 0 10px}
 @media(max-width:640px){#adm-testes>div{flex-direction:column;align-items:center;margin:0}#adm-testes .placa{width:min(270px,calc(100% - 68px))}}
 @media(min-width:641px) and (max-width:1500px) and (min-height:640px){#loja{padding-top:84px}}
+
+/* tabela de preços da recarga */
+.breve{color:#ffd27a!important;font-size:19px}
+#recargas{list-style:none;margin-left:0;padding:0}
+#recargas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:26px}
+.recarga{position:relative;display:grid;justify-items:center;align-content:end;padding:10px 8px 0;color:#e4f3ff;text-align:center;background:linear-gradient(#0d2250f0,#060d22f5);box-shadow:inset 0 0 0 1px #69bbff4d;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px)}
+.recarga canvas{width:100%;height:auto;max-width:210px}
+.recarga .quanto{display:inline-flex;align-items:center;gap:8px;font:600 32px/1 var(--texto);font-variant-numeric:tabular-nums}
+.recarga .mais{margin-top:6px;color:#8fd0ff;font-size:19px}
+.recarga .rende{margin:4px 0 14px;color:#b9c6df;font-size:17px;line-height:1.2}
+.recarga .valor{justify-self:stretch;margin:0 -8px;padding:12px 4px 15px;font:600 30px/1 var(--titulo);color:#fff;background:linear-gradient(#2468dc,#0c3288)}
+.volta{text-align:center;margin-top:26px}.volta .elo{display:inline-flex;align-items:center}
+.volta{line-height:1.5;font-size:18px}
+@media(max-width:900px){#recargas{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.recarga:first-child{grid-column:1/-1}.recarga:first-child canvas{max-width:170px}}
+.lado{display:flex;justify-content:center;gap:6px;margin:0;white-space:nowrap}
+@media(max-width:640px) and (max-height:720px){.oferta .vitrine{height:min(calc(100% - 14px),22dvh);margin:4px 0 2px}.oferta h2{font-size:21px;margin-top:6px}#ofertas .oferta .preco{margin-top:0;margin-bottom:14px}#ofertas .oferta h2{margin-top:0}#loja h1{font-size:34px}.oferta p{font-size:16px}}
 #login form .trocas{display:flex;flex-wrap:wrap;justify-content:center;margin:0}input[type=password]{font:inherit;color:var(--osso);width:100%;height:48px;padding:0 14px;background:#0b0406d9;border:1px solid #fff3e045}#e-erro{margin:0!important;color:#ff9a8c!important}#e-erro:empty{display:none}#entrar[hidden]{display:none!important}
