@@ -54,9 +54,9 @@ App.abertura = (() => {
     if (PACOTES[i].exclusivo) { if (!teste && !App.armazem.gratis(PACOTES[i].id)) return; const c = botao.getBoundingClientRect(), tem = c.width > 0; origem = { x: tem ? c.left + c.width / 2 : innerWidth / 2, y: tem ? c.top + c.height / 2 : innerHeight + 60, h: 90, meio: tem ? c.top : innerHeight, cena: document.body.dataset.cena, i, botao, teste, antes: App.teste }; if (teste) App.teste = true; casa.pronto = false; surge2 = 0; pacote = PACOTES[i]; }
     else if (i !== atual) { const c = daLoja[i].getBoundingClientRect(); atual = i; pacote = PACOTES[i]; Object.assign(casa, { x: c.left + c.width / 2, y: c.top + c.height / 2, h: c.height }); surge2 = document.body.dataset.cena === 'loja' ? 1 : 0; }
     K.variante = pacote.variante; RUBRO = BRASA[pacote.variante] || BRASA[0]; auraPacote = auras[pacote.variante] ?? auras[0]; pula = false; const saem = sorteia(); const deGraca = App.armazem.gratis(pacote.id) > 0; if (!App.teste && !deGraca) App.loja.paga(retPacote);
-    { const b = pacote.banner && App.banners.sorteia(); brindeB = b ? { b, teste: !!App.teste } : null; }
+    brindeB = pacote.banners ? { n: pacote.banners, teste: !!App.teste, l: [] } : null;
     vir(saem, App.teste ? saem.map(c => ({ id: c.id, nova: false, copias: App.armazem.tem(c.id)?.copias || 0 })) : App.armazem.receber(saem.map(c => c.id), pacote.preco, pacote.id));
-    if (brindeB && !brindeB.teste) brindeB.reg = App.armazem.ganhaBanner(brindeB.b.id);
+    /* um de cada vez: o sorteio do próximo já sabe do anterior e não repete enquanto faltar */ for (let i = 0; brindeB && i < brindeB.n; i++) { let b = App.banners.sorteia(); if (brindeB.teste) for (let k = 0; k < 30 && brindeB.l.some(x => x.b.id === b.id); k++) b = App.banners.sorteia(); brindeB.l.push({ b, reg: brindeB.teste ? null : App.armazem.ganhaBanner(b.id) }); }
   }
   /* sem pacote, direto na carta: teste do ADM (não cobra, não grava) ou resultado de uma fusão */
   let modo = null, brindeB = null;
@@ -132,7 +132,7 @@ App.abertura = (() => {
       principal = null; ativas = []; legenda.classList.remove('visivel'); P.protege([]); const fo = F.forca, to = F.tinge; animar(.45, e => { F.forca = fo * (1 - e); if (i < saem.length - 1) F.tinge = to * (1 - e); });
       await c.move({ x: -c.larg, alfa: 0, esc: .7, incl: -9, ix: 0, iy: 0 }, .45, E.entra); feitas.push(c);
     }
-    botaoPula.hidden = true; if (brindeB && !modo) { const q = brindeB; brindeB = null; mostra($('#conta'), ''); await App.perfil.revela(q.b, q.reg, q.teste); } await resultado(feitas, registro);
+    botaoPula.hidden = true; if (brindeB && !modo) { const q = brindeB; brindeB = null; mostra($('#conta'), ''); for (const [i, x] of q.l.entries()) await App.perfil.revela(x.b, x.reg, q.teste, i + 1, q.l.length); } await resultado(feitas, registro);
   }
   /* todas do mesmo tamanho, na maior grade que couber */
   const arruma = (cs, L, A, gap) => {

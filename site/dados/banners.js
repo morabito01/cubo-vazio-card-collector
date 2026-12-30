@@ -1,5 +1,5 @@
 /* BANNERS DO PERFIL
-   Cada Pacote dos Deuses (1.000 cristais) traz um. Primeiro sai a raridade, pelas chances abaixo; depois o banner, sem repetir enquanto faltar algum daquela raridade.
+   Cada pacote traz de 1 a 3 (campo banners em dados/pacotes.js). Primeiro sai a raridade, pelas chances abaixo; depois o banner, sem repetir enquanto faltar algum daquela raridade.
    A cena de cada um está em js/banners.js, o som em audio/fx/banner-<id>.mp3 e a imagem parada em img/banners/<id>.webp */
 window.BANNER_CHANCES = { comum: 55, incomum: 30, epica: 12, lendaria: 3 };
 window.BANNER_INICIAL = 'nevoa';   // todo mundo já começa com este

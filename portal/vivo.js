@@ -43,7 +43,7 @@
 
   /* ---- pacotes em 3D: tocar abre um de demonstração ---- */
   const palco = $('#vitrines'), P3 = App.pacote3d, vagas = PACOTES.filter(p => !p.exclusivo).slice(0, 3).map((p, i) => {
-    const v = cria('div', 'vitrine', palco), b = cria('button', 'lugar', v), saiu = cria('div', 'saiu', v), s = [P3.p, P3.p2, P3.p3][i]; b.type = 'button'; b.setAttribute('aria-label', 'Abrir um ' + p.nome + ' de demonstração'); cria('h3', '', v).textContent = p.nome; const pagas = p.cartasPorPacote - (p.brinde || 0); cria('p', '', v).textContent = p.brinde ? `${pagas} cartas + ${p.brinde} de brinde` : `${pagas} cartas`; const c = cria('p', 'custa', v); c.innerHTML = '<svg aria-hidden="true"><use href="#cristal"/></svg>' + num(p.preco);
+    const v = cria('div', 'vitrine', palco), b = cria('button', 'lugar', v), saiu = cria('div', 'saiu', v), s = [P3.p, P3.p2, P3.p3][i]; b.type = 'button'; b.setAttribute('aria-label', 'Abrir um ' + p.nome + ' de demonstração'); cria('h3', '', v).textContent = p.nome; const pagas = p.cartasPorPacote - (p.brinde || 0); cria('p', '', v).textContent = p.brinde ? `${pagas} cartas + ${p.brinde} de brinde` : `${pagas} cartas`; if (p.banners) cria('p', '', v).textContent = `e ${p.banners} ${p.banners > 1 ? 'banners' : 'banner'}`; const c = cria('p', 'custa', v); c.innerHTML = '<svg aria-hidden="true"><use href="#cristal"/></svg>' + num(p.preco);
     return { p, v, b, saiu, s: s || {}, i, sobre: 0, quer: 0, giro: 0, ocupada: false, some: 0 };
   });
   const semGl = !$('#pacote').getContext('webgl'); if (semGl) palco.classList.add('sem3d'); let vePac = false;
