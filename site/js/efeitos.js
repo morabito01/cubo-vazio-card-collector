@@ -254,6 +254,44 @@ App.efeitos = (() => {
   });
 
   /* HELIOS: a carta racha em luz roxa, um portal arcano abre e um dragão chinês em 3D sai dele, serpenteia, ruge na cara da câmera e engole a tela. */
+  /* ELIAS: fadinhas trazem purpurina, um livro roxo em 3D aparece, abre e folheia sozinho, o círculo de transmutação se desenha e tudo explode em roxo. */
+  registrar('elias-grimorio', {
+    prepara: () => App.elias.prepara(),
+    sons: ['elias-fadas', 'elias-livro', 'elias-abre', 'elias-paginas', 'elias-circulo', 'elias-explode'],
+    aura: `float n=fbm(vec2(q.x*2.+t*.2,q.y*1.6+t*.9)*1.7);float a=atan(dir.y,dir.x);float es=pow(max(cos(a*4.+t*.3),0.),70.)*exp(-r*.24);float pu=.84+.16*sin(t*1.9);
+      return vec3(.50,.10,1.)*(exp(-d*(3.4-2.9*n))*1.1*pu+exp(-pow((d-.95)/.018,2.))*.40)+vec3(1.,.72,.34)*(exp(-d*11.)*.75*pu+es*.55*smoothstep(0.,.3,d));`,
+    forca: 1.2, escuro: .82, brilho: 2.8, giro: { dur: .1, voltas: 0 }, carga: async () => { }, impacto() { },
+    async cinematica(c, api) {
+      const L = App.elias, S = L.est, P = c.P, F = c.F, R = c.ret, u = c.u, el = c.el.style, som = App.som, M = App.mistura, E = App.E, D = Math.hypot(innerWidth, innerHeight), dorme = App.esperar, roxo = '#a23bff', lilas = '#ecd0ff', ouro = '#ffd27a', calmo = k => k * k * (3 - 2 * k), e0 = F.escuro, f0 = F.forca;
+      const chuva = n => L.purpurina(n, () => ({ x: sorte(-.5, .5) * innerWidth, y: sorte(-.1, .55) * innerHeight, z: sorte(-60, 60), vx: sorte(-14, 14), vy: sorte(-30, 10), vida: sorte(1.4, 2.8) })), sobe = (n, v) => L.purpurina(n, () => ({ x: sorte(-.5, .5) * S.S * 1.3, y: S.oy + sorte(-.2, .2) * S.S, z: S.S * .3, vx: sorte(-1, 1) * v * S.k, vy: sorte(.4, 1.3) * v * S.k, vida: sorte(.8, 1.7), ar: 1.6 }));
+      L.abre(R.x, R.y); P.limpa(); som?.abaixa(.14, 1.2); F.aura = c.indice; F.tom = [.55, .18, 1];
+      /* 1. as fadinhas chegam espalhando purpurina em volta da carta */
+      App.fx('elias-fadas', 1); await App.animar(3.3, (e, k) => { S.fada = Math.min(1, k * 1.5); S.noite = .55 * calmo(k); F.tinge = .95 * e; F.escuro = M(e0, .9, e); F.forca = M(f0, .5, e); chuva(Math.random() < .75 ? 3 : 1); }, E.linear);
+      /* 2. juntam-se na frente da carta e, da luz, o livro aparece */
+      await App.animar(.85, e => { S.junta = e; S.halo = .9 * e * e; }, E.entra); App.fx('elias-livro', 1); App.tremer(6, .35); P.anel({ x: R.x, y: R.y, ate: D * .28, vida: .8, cor: roxo, larg: 18 * u }); sobe(60, 420);
+      App.animar(1.6, e => { S.junta = 1 - e; }, calmo); await App.animar(1.5, (e, k) => { S.livro = Math.min(1, k * 1.15); S.ry = M(-2.1, -.38, E.sai(k)); S.rx = -.10; S.esc = M(.72, 1, E.sai(k)); S.halo = .9 - .35 * e; S.brilho = .5 * e; }, E.linear); S.livro = 1;
+      /* 3. flutua e vai acendendo em roxo */
+      await App.animar(1.25, (e, k) => { S.brilho = .5 + .9 * e + .15 * Math.sin(k * 22); S.halo = .55 + .7 * e; S.ry = M(-.38, .10, e); S.oy = 10 * u * Math.sin(k * 3.1); if (Math.random() < .6) sobe(2, 260); }, calmo);
+      /* 4. abre */
+      App.fx('elias-abre', 1); await App.animar(1.05, (e, k) => { S.abre = e; S.rx = M(-.10, -.52, e); S.ry = M(.10, 0, e); S.brilho = 1.4 - .4 * e; if (k > .35) sobe(3, 520); }, E.vai);
+      /* 5. as páginas passam cada vez mais rápido; no meio, a noite roxa fecha e o círculo começa a se desenhar */
+      App.fx('elias-paginas', 1); let circ = false; await App.animar(4, (e, k) => { S.ritmo = 2.5 + 30 * k * k; S.vira = .05 + .80 * k * k; S.noite = .55 + .45 * Math.min(1, k * 1.5); S.brilho = 1 + .35 * k; S.halo = 1.1 + .3 * k; S.oy = -8 * u * k; S.treme = 1.6 * k * k; S.esc = 1 - .12 * calmo(Math.max(0, k - .6) / .4); if (k > .3) sobe(k > .7 ? 4 : 2, 420 + 500 * k); if (k > .62) { if (!circ) { circ = true; App.fx('elias-circulo', 1); } S.circ = .55 * (k - .62) / .38; S.circG = .25; } if (k > .8) el.visibility = 'hidden'; }, E.linear);
+      /* 6. o círculo de transmutação se completa, gira e carrega */
+      api.mostraFrente(); F.forca = 0; F.escuro = 1; let bate = 0; await App.animar(1.55, (e, k) => { S.circ = .55 + .45 * k; S.circG = .25 + .75 * e; S.giraV = .3 + 3.2 * k * k; S.ritmo = 34; S.vira = .85 + .08 * k; S.esc = M(.88, .74, e); S.treme = 1.6 + 2.4 * k; if (k * 4 > bate) { bate++; App.tremer(4 + bate * 1.5, .2); P.anel({ x: R.x, y: R.y, de: D * .34, ate: 30, vida: .5, cor: bate % 2 ? roxo : lilas, larg: 14 * u, alfa: .7 }); } sobe(3, 700); }, E.linear);
+      await App.animar(.6, (e, k) => { S.circE = 1 - .62 * e; S.esc = .74 - .40 * e; S.circG = 1 + 1.6 * e; S.halo = 1.4 + 2.4 * e; S.brilho = 1.35 + 1.5 * e; S.giraV = 3.5 + 9 * k; S.treme = 4 + 8 * k; S.clarao = .25 * e * e; }, E.entra);
+      /* 7. explode em roxo e a carta aparece */
+      App.fx('elias-explode', 1); L.explode(); el.visibility = ''; som?.abaixa(1, .9); App.tremer(38, 1.4); S.treme = 0; S.noite = 1;
+      P.anel({ x: R.x, y: R.y, ate: D * .72, vida: 1.2, cor: roxo, larg: 66 * u }); P.anel({ x: R.x, y: R.y, ate: D * .48, vida: 1.5, cor: ouro, larg: 10 * u, t: -.12 });
+      P.solta(190, i => { const a = sorte(TAU), v = sorte(160, 1250) * u; return { x: R.x + Math.cos(a) * 24, y: R.y + Math.sin(a) * 24, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ar: 1.6, onda: 18, vida: sorte(1, 2.8), tam: i % 3 ? sorte(2, 7) * u : 2.2 * u, tipo: ['ponto', 'estrela', 'faisca'][i % 3], ...(i % 3 === 1 ? { tam: sorte(8, 26) * u } : {}), gr: sorte(-6, 6), cor: i % 5 === 0 ? ouro : i % 3 ? roxo : lilas }; });
+      App.animar(1.9, (e, k) => { const q = Math.max(0, (k - .2) / .8); F.forca = 1.2 * Math.min(1, q * 2.5) + .7 * Math.sin(Math.PI * q); F.escuro = 1 - .18 * e; });
+      App.animar(.7, e => { S.clarao = .92 * (1 - e) * (1 - e); }, E.sai); App.animar(1.5, e => { S.foge = e * e; }, E.linear); App.animar(1.7, (e, k) => { S.expl = Math.max(.001, k); }, E.linear); App.animar(2.4, (e, k) => { S.abreCeu = Math.max(.001, Math.min(1, k * 1.6)); }, E.linear).then(() => L.fecha());
+      const k = api.carta; await App.animar(1.6, e => { k.s.esc = M(.30, 1, e); k.pinta(); el.setProperty('--rz', M(-12, 0, e) + 'deg'); }, E.saiForte); el.setProperty('--rz', '0deg');
+    },
+    continuo(c, dt) { /* purpurina roxa e dourada caindo em volta */
+      const R = c.ret; for (let n = espera(c, dt, 'a', .05); n--;) c.P.solta(1, () => { const p = c.P.contorno(R, Math.random(), sorte(0, 60) * c.u); return { x: p.x, y: p.y, vx: p.nx * sorte(4, 26) * c.u, vy: sorte(-40, 30) * c.u, onda: 24 * c.u, vida: sorte(1.2, 2.6), tam: sorte(1.6, 5) * c.u, cor: Math.random() < .3 ? '#ffd27a' : Math.random() < .4 ? '#ecd0ff' : '#a23bff', alfa: .8 }; });
+      for (let n = espera(c, dt, 'k', .16); n--;) c.P.solta(1, () => { const p = c.P.contorno(R, Math.random(), sorte(10, 170) * c.u); return { x: p.x, y: p.y, vy: 8, vida: sorte(.6, 1.3), tam: sorte(8, 26) * c.u, tipo: 'estrela', cor: Math.random() < .45 ? '#ffd27a' : '#d9a8ff', alfa: .9 }; });
+    }
+  });
   registrar('loki-trapaca', {
     prepara: () => App.loki.prepara(),
     sons: ['abismo-fumaca', 'loki-cosmos', 'loki-olhos', 'risada', 'loki-correntes', 'loki-explode'],

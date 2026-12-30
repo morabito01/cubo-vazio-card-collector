@@ -5,7 +5,7 @@ window.CREDITOS = [
   { som: 'Asas do dragão', titulo: 'Dragon Flap', autor: 'VishwaJai', licenca: 'CC0', url: 'https://opengameart.org/content/dragon-flap-0' },
   { som: 'Asas do dragão', titulo: 'Large Wings Flap', autor: 'AntumDeluge', licenca: 'CC0', url: 'https://opengameart.org/content/large-wings-flap' },
   { som: 'Risada demoníaca', titulo: 'Evil Laughs Pack', autor: 'Eldritch Grim', licenca: 'CC0', url: 'https://opengameart.org/content/evil-laughs-pack' },
-  { som: 'Rugido grave de criatura e correntes do Loki', titulo: '80 CC0 RPG SFX', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/80-cc0-rpg-sfx' },
+  { som: 'Rugido grave de criatura, correntes do Loki, livro, cristais e feitiços do Elias', titulo: '80 CC0 RPG SFX', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/80-cc0-rpg-sfx' },
   { som: 'Criaturas, rosnados e grito do susto', titulo: '80 CC0 creture SFX #2', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/80-cc0-creture-sfx-2' },
   { som: 'Sinos, gongos, vidro e batidas', titulo: '100 CC0 SFX', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/100-cc0-sfx' },
   { som: 'Sopros de ar, batida e clique do menu', titulo: '100 CC0 SFX #2', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/100-cc0-sfx-2' },
@@ -16,7 +16,7 @@ window.CREDITOS = [
   { som: 'Golpes no ar', titulo: 'Swishes Sound Pack', autor: 'artisticdude', licenca: 'CC0', url: 'https://opengameart.org/content/swishes-sound-pack' },
   { som: 'Estilhaços', titulo: 'Ice breaking/shattering', autor: 'IgnasD', licenca: 'CC0', url: 'https://opengameart.org/content/ice-breakingshattering' },
   { som: 'Papel rasgando e amassando', titulo: 'Various Paper Sound Effects', autor: 'Luckius', licenca: 'CC0', url: 'https://opengameart.org/content/various-paper-sound-effects' },
-  { som: 'Brilho das cartas raras', titulo: 'Magic Words + Healing Sound Effect', autor: 'Spring Spring', licenca: 'CC0', url: 'https://opengameart.org/content/magic-words-healing-sound-effect' },
+  { som: 'Brilho das cartas raras e das fadas do Elias', titulo: 'Magic Words + Healing Sound Effect', autor: 'Spring Spring', licenca: 'CC0', url: 'https://opengameart.org/content/magic-words-healing-sound-effect' },
   { som: 'Fumaça sombria', titulo: 'Dark Ambiences', autor: 'Ogrebane', licenca: 'CC0', url: 'https://opengameart.org/content/dark-ambiences' },
   { som: 'Tensão do susto', titulo: 'Horror SFX', autor: 'TinyWorlds', licenca: 'CC0', url: 'https://opengameart.org/content/horror-sfx' },
   { som: 'Cartas e embalagem', titulo: 'Casino Audio', autor: 'Kenney', licenca: 'CC0', url: 'https://kenney.nl/assets/casino-audio' }
