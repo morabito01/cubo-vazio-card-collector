@@ -12,6 +12,13 @@ c=os.path.join(S,'css','estilo.css'); open(c,'a').write('#login form .trocas{dis
 def v(m):
     f=os.path.join(S,m.group(2)); return f'{m.group(1)}"{m.group(2)}?v={hashlib.sha1(open(f,"rb").read()).hexdigest()[:8]}"' if os.path.exists(f) else m.group(0)
 s=re.sub(r'(src=|href=)"((?:js|css|dados|online)/[^"?]+)"',v,s); s=s if s.lstrip().lower().startswith('<!doctype') else '<!DOCTYPE html>\n'+s
+# versão do que só é baixado durante o jogo (ver App.versao em js/base.js)
+D={}
+for d,_,fs in os.walk(S):
+    for f in fs:
+        p=os.path.relpath(os.path.join(d,f),S).replace(os.sep,'/')
+        if re.match(r'(js|css|img)/(batalha|[a-z0-9]+-malha)',p): D[p]=hashlib.sha1(open(os.path.join(d,f),'rb').read()).hexdigest()[:8]
+i=s.index('<script src="online/config.js'); s=s[:i]+'<script>window.VERSOES='+json.dumps(dict(sorted(D.items())),separators=(',',':'))+'</script>\n'+s[i:]
 open(os.path.join(S,'index.html'),'w',encoding='utf-8').write(s)
 # guarda.js: a lista de versões faz cada aparelho baixar de novo só o que mudou
 m={}
