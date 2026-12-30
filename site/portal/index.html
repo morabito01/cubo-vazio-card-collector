@@ -9,9 +9,10 @@
 <link rel="icon" href="../img/logo.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;600;700&family=Grenze:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="site.css?v=865301ff">
+<link rel="stylesheet" href="site.css?v=06b9bdb5">
 </head>
 <body data-aba="inicio">
+<canvas id="fundo" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f0ff"/><stop offset="1" stop-color="#2f86ff"/></linearGradient>
 <symbol id="cristal" viewBox="0 0 24 32"><path d="M12 0 22 9 12 32 2 9Z" fill="url(#g1)"/><path d="M12 0 16 9 12 32 8 9Z" fill="#fff" opacity=".45"/><path d="M2 9H22" stroke="#0b2f8f" stroke-width="1" opacity=".5"/></symbol>
@@ -28,27 +29,33 @@
 </header>
 
 <main id="inicio">
-  <section class="capa">
-    <i class="ceu" aria-hidden="true"></i>
+  <section class="capa" data-tom="0">
+    <canvas id="serpente" role="img" aria-label="A serpente da logo em 3D, em volta do cubo, com cartas voando"></canvas>
+    <canvas id="brasas" aria-hidden="true"></canvas>
     <div class="capa-texto">
-      <h1><img src="../img/logo.webp" alt="Cubo Vazio Card Collector" width="1254" height="1254"></h1>
+      <h1><img class="inteira" src="../img/logo.webp" alt="" width="1254" height="1254"><img class="nome-logo" src="img/nome.webp" alt="Cubo Vazio Card Collector" width="1098" height="318"></h1>
       <p>Abra pacotes, complete o álbum e lute com as cartas que você tirou. O jogo é grátis no computador e no celular.</p>
       <div class="botoes"><a class="placa" href="#baixar"><span>Baixar o jogo</span></a><a class="elo" data-joga>Jogar no navegador</a></div>
     </div>
-    <div id="leque"></div>
   </section>
-  <section class="faixa chances">
-    <div><h2>Cada pacote é uma surpresa</h2><p>São <b data-total></b> cartas, e só dá para saber qual saiu quando ela vira. Estas são as chances de cada carta do pacote.</p><a class="elo" href="#cartas">Ver todas as cartas</a></div>
-    <ul id="odds"></ul>
+  <section class="pacotes" data-tom="0">
+    <div class="cabeca sobe"><h2>Cada pacote é uma surpresa</h2><p>Toque num pacote para abrir um de demonstração. São <b data-total></b> cartas, e só dá para saber qual saiu quando ela vira.</p></div>
+    <div id="vitrines"><canvas id="pacote" aria-hidden="true"></canvas></div>
+    <div class="odds-caixa sobe"><h3>Chance de cada carta</h3><ul id="odds"></ul></div>
   </section>
-  <section class="faixa cena elias">
-    <div><h2>As míticas chegam do jeito delas</h2><p>Cada mítica tem uma animação só dela. Na do Elias, fadinhas trazem um livro roxo que folheia sozinho até o círculo de transmutação explodir a tela.</p></div>
-    <div class="video"><video id="v-elias" src="img/elias.mp4" poster="img/elias.webp" playsinline preload="none" controls aria-label="Animação da carta mítica Elias"></video></div>
+  <section class="faixa cena elias" data-tom="1">
+    <div class="sobe"><h2>As míticas chegam do jeito delas</h2><p>Cada mítica tem uma animação só dela. Na do Elias, fadinhas trazem um livro roxo que folheia sozinho até o círculo de transmutação explodir a tela.</p><button class="elo" id="som-elias" type="button" aria-pressed="false">Ligar o som</button></div>
+    <div class="vira"><div class="video" data-inclina="7"><video id="v-elias" src="img/elias.mp4" poster="img/elias.webp" playsinline muted loop preload="none" aria-label="Animação da carta mítica Elias"></video></div></div>
   </section>
-  <section class="faixa cena luta">
-    <div class="video"><img src="img/batalha.webp" alt="Nero lança katanas azuis contra Loki no modo batalha" width="960" height="540" loading="lazy"></div>
-    <div><h2>Sua carta vira lutador</h2><p>No modo batalha você luta 1 contra 1 com golpes, três habilidades e uma ultimate. Já estão na arena:</p><ul id="lutadores"></ul></div>
+  <section class="faixa cena luta" data-tom="2">
+    <div class="vira"><div class="video" data-inclina="7"><video id="v-luta" src="img/luta.mp4" poster="img/luta.webp" playsinline muted loop preload="none" aria-label="Nero e Loki lutando no modo batalha"></video></div></div>
+    <div class="sobe"><h2>Sua carta vira lutador</h2><p>No modo batalha você luta 1 contra 1 com golpes, três habilidades e uma ultimate. Já estão na arena:</p><ul id="lutadores"></ul></div>
   </section>
+  <section class="faixa cena meu" data-tom="3">
+    <div class="sobe"><h2>Um perfil com a sua cara</h2><p>Todo pacote traz um banner animado. São <b data-banners></b>, dos comuns aos lendários. Escolha o seu, destaque a carta favorita e adicione os amigos.</p><div id="mostra-banners" role="group" aria-label="Ver um banner"></div></div>
+    <div class="vira"><div class="ficha" data-inclina="8"><div id="b-vivo"></div><div class="f-linha"><span class="f-foto"><img src="../cartas/nero-mitica.webp" alt="" loading="lazy"></span><p><b id="b-nome"></b><span id="b-rar"></span></p></div></div></div>
+  </section>
+  <section class="final sobe" data-tom="0"><h2>Seu primeiro pacote está esperando</h2><p>Você começa com <b data-inicio></b> cristais, de graça.</p><div class="botoes"><a class="placa" href="#baixar"><span>Baixar o jogo</span></a><a class="elo" data-joga>Jogar no navegador</a></div></section>
 </main>
 
 <main id="cartas">
@@ -127,10 +134,17 @@
 <script src="../dados/raridades.js?v=47695870"></script>
 <script src="../dados/cartas.js?v=c8b8483b"></script>
 <script src="../dados/pacotes.js?v=6c8d0f1e"></script>
+<script src="../dados/banners.js?v=948c47bc"></script>
 <script>window.RECARGA_VITRINE = true; /* só mostra os valores: sem conta, sem idade, sem pagamento */</script>
 <script src="recargas.js?v=9719664a"></script>
 <script src="conta.js?v=bdd5de8b"></script>
-<script src="site.js?v=0b725ba4"></script>
+<script src="site.js?v=44bd9144"></script>
 <script src="recarga.js?v=086a75be"></script>
+<script src="base3d.js?v=13eb7888"></script>
+<script src="../js/fundo.js?v=f1842b5e"></script>
+<script src="../js/pacote3d.js?v=820d73f7"></script>
+<script src="../js/banners.js?v=414d76d0"></script>
+<script src="serpente.js?v=e7c2627f"></script>
+<script src="vivo.js?v=e242fc10"></script>
 </body>
 </html>

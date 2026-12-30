@@ -2,7 +2,8 @@
 App.pacote3d = (() => {
   const tela = App.$('#pacote'), gl = tela.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
   const p = { x: 0, y: 0, alt: 0, rx: 0, ry: 0, rz: 0, luzX: 0, luzY: 0, rasgo: 0, voa: 0, luz: 0, some: 0, brilho: 0, visivel: false, variante: 0 }, p2 = { ...p }, p3 = { ...p };
-  const PROP = 1024 / 1600, RASGO = .098;
+  /* no site os pacotes ficam dentro de um quadro (App.area3d); no jogo, na tela toda */
+  const PROP = 1024 / 1600, RASGO = .098, area = () => App.area3d ? App.area3d() : [innerWidth, innerHeight];
   if (!gl) return { p, p2, p3, PROP, RASGO, carregar: async pac => { document.querySelectorAll('.vitrine').forEach(v => { v.style.background = `url(${pac.arte}) center/100% 100%`; }); }, mede() { } };
   const VS = `attribute vec2 a;varying vec2 v;varying float vD;uniform vec2 uR;uniform vec3 uP,uG;uniform float uRasgo,uVoa;uniform int uTopo;
 float bojo(vec2 u){vec2 b=abs(u*2.-1.);return pow(max(1.-pow(b.x,2.6),0.),.7)*pow(max(1.-pow(min(b.y/.87,1.),3.2),0.),.62)*.115;}
@@ -61,13 +62,13 @@ void main(){
     i.src = window.TEXTURAS_LOCAIS?.[url] || url;
   });
   let limpo = false;
-  const mede = () => { const d = App.dpr(2); tela.width = innerWidth * d; tela.height = innerHeight * d; };
+  const mede = () => { const d = App.dpr(2); const [l, a] = area(); tela.width = l * d; tela.height = a * d; };
   const desenha = (dt, t) => {
     const vis = [p3, p2, p].filter(q => q.visivel && q.alt >= 2); if (!vis.length) { if (!limpo) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); limpo = true; } return; }
     limpo = false; gl.viewport(0, 0, tela.width, tela.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     for (const p of vis) {
       gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniform1f(U.uVar, p.variante);
-      gl.uniform2f(U.uR, innerWidth, innerHeight); gl.uniform3f(U.uP, p.x, p.y, p.alt); gl.uniform3f(U.uG, p.rx, p.ry, p.rz); gl.uniform2f(U.uL, p.luzX, p.luzY); gl.uniform1f(U.uT, t);
+      gl.uniform2f(U.uR, ...area()); gl.uniform3f(U.uP, p.x, p.y, p.alt); gl.uniform3f(U.uG, p.rx, p.ry, p.rz); gl.uniform2f(U.uL, p.luzX, p.luzY); gl.uniform1f(U.uT, t);
       gl.uniform1f(U.uRasgo, p.rasgo); gl.uniform1f(U.uVoa, p.voa); gl.uniform1f(U.uLuz, p.luz); gl.uniform1f(U.uSome, p.some); gl.uniform1f(U.uBri, p.brilho);
       gl.uniform1i(U.uTopo, 0); gl.drawArrays(gl.TRIANGLES, 0, nb); if (p.voa < 1) { gl.uniform1i(U.uTopo, 1); gl.drawArrays(gl.TRIANGLES, nb, nt); }
     }
