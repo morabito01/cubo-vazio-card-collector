@@ -16,15 +16,24 @@
     } else { F.foco = [W * (est ? .8 : .86) - mouse.sx * 14, H * .12 - mouse.sy * 8]; F.eclipse = .2; F.escuro = .66; }
     for (let i = 0; i < 4; i++) tom[i] = mix(tom[i], alvo[i], Math.min(1, dt * 2.6)); F.tom = tom.slice(0, 3); F.tinge = tom[3];
   };
-  cenario(1); if (App.fundo.liga) App.fundo.liga(); if (parado) { cenario(1); App.fundo.agora?.(); quadros.clear(); addEventListener('aba', () => { cenario(1); App.fundo.agora?.(); }); addEventListener('scroll', () => { cenario(1); App.fundo.agora?.(); }, { passive: true }); } else quadros.add(cenario);
+  cenario(1); const antesF = new Set(quadros); if (App.fundo.liga) App.fundo.liga(); const quadroFundo = [...quadros].filter(f => !antesF.has(f)); if (parado) { cenario(1); App.fundo.agora?.(); quadros.clear(); addEventListener('aba', () => { cenario(1); App.fundo.agora?.(); }); addEventListener('scroll', () => { cenario(1); App.fundo.agora?.(); }, { passive: true }); } else quadros.add(cenario);
   addEventListener('resize', () => { App.fundo.mede(); if (parado) App.fundo.agora?.(); });
   const rolou = () => document.body.classList.toggle('rolou', scrollY > 30); addEventListener('scroll', rolou, { passive: true }); rolou();
+
+  /* ---- modo leve: sem placa de vídeo (ou aparelho que não acompanha) o fundo fica parado e só se refaz ao mudar de parte; a serpente e as cartas continuam ---- */
+  let leve = false; const alivia = () => {
+    if (leve || parado) return; leve = true; App.leve = true; App.prefs.leve = true; raiz.classList.add('leve'); for (const f of [...quadroFundo, cenario]) quadros.delete(f); App.fundo.mede(); Serpente.mede(); App.pacote3d.mede();
+    let espera = 0; const refaz = () => { cenario(1); mouse.sx = mouse.sy = 0; cenario(9); App.fundo.agora?.(); }; refaz(); const depois = () => { clearTimeout(espera); espera = setTimeout(refaz, 140); }; for (const e of ['scroll', 'resize', 'aba']) addEventListener(e, depois, { passive: true });
+    quadros.add(() => { mouse.sx = mix(mouse.sx, mouse.x, .1); mouse.sy = mix(mouse.sy, mouse.y, .1); });
+  };
+  { const g = document.createElement('canvas').getContext('webgl'), e = g?.getExtension('WEBGL_debug_renderer_info'), placa = g ? String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : '', pede = new URLSearchParams(location.search).get('leve'); g?.getExtension('WEBGL_lose_context')?.loseContext();
+    if (pede === 'sim' || pede !== 'nao' && (!g || /basic render|swiftshader|llvmpipe|softpipe|software/i.test(placa))) setTimeout(alivia, 0); else if (pede !== 'nao' && !parado) { let n = 0, ini = 0, ruins = 0; const olha = t => { if (leve) return; if (document.hidden) { ini = 0; } else if (!ini) { ini = t; n = 0; } else if (++n && t - ini > 2000) { ruins = n / (t - ini) * 1000 < 30 ? ruins + 1 : 0; ini = 0; if (ruins >= 2) return alivia(); } requestAnimationFrame(olha); }; setTimeout(() => requestAnimationFrame(olha), 3500); } }
 
   /* ---- brasas subindo na capa ---- */
   if (!parado) {
     const c = $('#brasas'), g = c.getContext('2d'); let on = true, L = 0, A = 0; const mede = () => { L = c.width = c.clientWidth; A = c.height = c.clientHeight; }; addEventListener('resize', mede); mede(); perto(c, v => { on = v; if (v) mede(); });
     const nasce = (p = {}, y) => Object.assign(p, { x: Math.random(), y: y ?? 1.04, v: .035 + Math.random() * .09, t: .8 + Math.random() * 2.1, f: Math.random() * 9, z: Math.random() }), P = Array.from({ length: movel ? 26 : 54 }, () => nasce({}, Math.random()));
-    quadros.add((dt, t) => { if (!on || !naInicio() || !L) return; g.clearRect(0, 0, L, A); g.globalCompositeOperation = 'lighter'; for (const p of P) { p.y -= p.v * dt; p.x += Math.sin(t * .8 + p.f) * .014 * dt; if (p.y < -.03) nasce(p); const x = p.x * L - mouse.sx * 26 * p.z, y = p.y * A, a = Math.min(1, (1.04 - p.y) * 5) * Math.min(1, p.y * 2.4) * (.55 + .45 * Math.sin(t * 3 + p.f * 3)), r = p.t * (1 + p.z); g.fillStyle = `rgba(255,70,30,${a * .16})`; g.beginPath(); g.arc(x, y, r * 4, 0, 7); g.fill(); g.fillStyle = `rgba(255,${150 + p.z * 70 | 0},100,${a})`; g.beginPath(); g.ellipse(x, y, r * .55, r, Math.sin(t + p.f) * .7, 0, 7); g.fill(); } });
+    quadros.add((dt, t) => { if (leve) { if (L) { g.clearRect(0, 0, L, A); L = 0; c.hidden = true; } return; } if (!on || !naInicio() || !L) return; g.clearRect(0, 0, L, A); g.globalCompositeOperation = 'lighter'; for (const p of P) { p.y -= p.v * dt; p.x += Math.sin(t * .8 + p.f) * .014 * dt; if (p.y < -.03) nasce(p); const x = p.x * L - mouse.sx * 26 * p.z, y = p.y * A, a = Math.min(1, (1.04 - p.y) * 5) * Math.min(1, p.y * 2.4) * (.55 + .45 * Math.sin(t * 3 + p.f * 3)), r = p.t * (1 + p.z); g.fillStyle = `rgba(255,70,30,${a * .16})`; g.beginPath(); g.arc(x, y, r * 4, 0, 7); g.fill(); g.fillStyle = `rgba(255,${150 + p.z * 70 | 0},100,${a})`; g.beginPath(); g.ellipse(x, y, r * .55, r, Math.sin(t + p.f) * .7, 0, 7); g.fill(); } });
   }
 
   /* ---- a serpente e as cartas voando (serpente.js) ---- */
@@ -48,7 +57,7 @@
     q.aberta = true; q.ocupada = false; m.focus({ preventScroll: true }); clearTimeout(q.volta); q.volta = setTimeout(function espera() { if ($('#d-carta').open) q.volta = setTimeout(espera, 3000); else fecha(q); }, 9000);
   };
   for (const q of vagas) { q.b.onclick = () => abre(q); q.b.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = q.b.getBoundingClientRect(); q.quer = 1; q.mx = (e.clientX - r.left) / r.width * 2 - 1; q.my = (e.clientY - r.top) / r.height * 2 - 1; }); q.b.addEventListener('pointerleave', () => { q.quer = 0; }); }
-  let carregou = false; perto(palco, async v => { vePac = v; if (v && !carregou && !semGl) { carregou = true; const p = PACOTES[0]; quadros.add(poePac); try { await P3.carregar({ arte: J + p.arte, relevo: J + p.relevo }); } catch (e) { console.warn(e); palco.classList.add('sem3d'); } } }, '400px'); new ResizeObserver(() => { if (carregou) P3.mede(); }).observe(palco); if (semGl) for (const q of vagas) q.b.style.backgroundImage = `url(${J}${q.p.arte})`;
+  let carregou = false; perto(palco, v => { vePac = v; }, '0px'); perto(palco, async v => { if (v && !carregou && !semGl) { carregou = true; const p = PACOTES[0]; quadros.add(poePac); try { await P3.carregar({ arte: J + p.arte, relevo: J + p.relevo }); const des = [...quadros].pop(); quadros.delete(des); let nq = 0; quadros.add((dt, t) => { if (leve && !vagas.some(q => q.ocupada || q.quer || q.sobre > .03) && ++nq % 4) return; if (vePac || nq % 30 === 0) des(dt, t); }); } catch (e) { console.warn(e); palco.classList.add('sem3d'); } } }, '400px'); new ResizeObserver(() => { if (carregou) P3.mede(); }).observe(palco); if (semGl) for (const q of vagas) q.b.style.backgroundImage = `url(${J}${q.p.arte})`;
 
   /* ---- vídeos: tocam sozinhos, sem som, só quando estão na tela ---- */
   const VID = ['#v-elias', '#v-luta'].map(s => { const v = $(s), o = { v, on: false }; perto(v, x => { o.on = x; toca(o); }, '0px'); return o; }), toca = o => { if (o.on && naInicio() && !parado) o.v.play().catch(() => { o.v.controls = true; }); else o.v.pause(); }; addEventListener('aba', () => VID.forEach(toca)); if (parado) for (const o of VID) o.v.controls = true;

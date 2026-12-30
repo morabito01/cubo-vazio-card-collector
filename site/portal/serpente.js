@@ -74,7 +74,7 @@ void main(){vec2 p=v*1.42;float d=max(abs(p.x)-1.,(abs(p.y)-1.)*1.4);vec2 q=max(
 
   /* ---- estado e quadro ---- */
   const est = { modo: 'gira', t: 0, giro: 0, olha: 0, boca: 0, brasa: 0, ling: -.2, mx: 0, my: 0, chama: false, ritmo: 1 }; let L = 0, A = 0, dentro = true, fluxo = 0, alvo = null;
-  const mede = () => { L = capa.clientWidth; A = capa.clientHeight; const d = App.dpr(App.movel ? 1.35 : 1.6), pq = L < 901; tela.width = L * d | 0; tela.height = A * d | 0; lugar.R = pq ? Math.min(L * .33, A * .19) : Math.min(A * .325, L * .205); lugar.cx = L * (pq ? .5 : .685); lugar.cy = pq ? 78 + lugar.R * 1.36 : A * .53; capa.style.setProperty('--fim', lugar.cy + lugar.R * 1.16 + 'px'); };
+  const mede = () => { L = capa.clientWidth; A = capa.clientHeight; const d = App.leve ? .62 : App.dpr(App.movel ? 1.35 : 1.6), pq = L < 901; tela.width = L * d | 0; tela.height = A * d | 0; lugar.R = pq ? Math.min(L * .33, A * .19) : Math.min(A * .325, L * .205); lugar.cx = L * (pq ? .5 : .685); lugar.cy = pq ? 78 + lugar.R * 1.36 : A * .53; capa.style.setProperty('--fim', lugar.cy + lugar.R * 1.16 + 'px'); };
   const passo = (dt, mouse) => {
     est.t += dt * (est.chama && est.modo === 'gira' ? 3.5 : 1); est.mx = mix(est.mx, mouse.sx, .1); est.my = mix(est.my, mouse.sy, .1); const m = est.modo, t = est.t, vai = n => { est.modo = n; est.t = 0; };
     if (m === 'gira') { const T = 8, k = lim(t / T), e = k < .18 ? k * k / .36 / .82 : k > .82 ? 1 - (1 - k) ** 2 / .36 / .82 : (k - .09) / .82; est.giro = -Math.PI * 2 * e; if (k >= 1) { est.giro = 0; vai('pausa'); } }
