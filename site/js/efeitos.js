@@ -377,7 +377,7 @@ App.efeitos = (() => {
   });
   registrar('helios-dragao', {
     prepara: () => App.dragao.prepara(),
-    sons: ['dragao-racha', 'dragao-portal', 'dragao-voo', 'dragao-rugido', 'dragao-engole', 'dragao-carta', 'vidro-quebra'],
+    sons: ['dragao-racha', 'dragao-portal', 'dragao-voo', 'dragao-rugido', 'dragao-engole', 'dragao-carta', 'vidro-quebra', 'helios-voz'],
     aura: `float n=fbm(vec2(q.x*2.1+sin(q.y*1.4+t)*.4,q.y*1.8+t*1.7)*1.8);float a=atan(dir.y,dir.x)+t*.35;float es=pow(max(cos(a*4.),0.),60.)*exp(-r*.20)+pow(max(cos(a*4.+3.1416),0.),90.)*exp(-r*.42)*.6;float pu=.82+.18*sin(t*2.4);
       return vec3(.52,.08,1.)*(exp(-d*(3.3-2.8*n))*1.15*pu+exp(-pow((d-1.05-.05*sin(t))/.022,2.))*.55+exp(-pow((d-1.3)/.012,2.))*.35)+vec3(.80,.55,1.)*(es*.75*smoothstep(0.,.3,d)+exp(-d*12.)*.75*pu);`,
     forca: 1.2, escuro: .82, brilho: 2.6, giro: { dur: .1, voltas: 0 }, carga: async () => { }, impacto() { },
@@ -390,7 +390,10 @@ App.efeitos = (() => {
       for (const [q, f, z] of [[3, 7, .62], [9, 10, .50], [26, 14, .40], [70, 19, .55]]) { App.fx('dragao-racha', .9, sorte(.85, 1.15)); V.trinca(q); V.empurra(R.x, R.y, f * .42 * u); V.brilhar(1); App.tremer(f, .3); poeira(12 + q / 3, R.x + sorte(-.6, .6) * R.l, R.y + sorte(-.6, .6) * R.a, 420); const g0 = F.forca; await App.animar(z, e => { V.brilhar(1 - .35 * e); F.forca = g0 + .3 * (1 - e); }, E.sai); }
       await G.prepara(); const tem = G.abre(R.x, R.y); App.animar(.8, e => { F.forca = .9 * (1 - e); F.escuro = M(.72, .88, e); });
       /* 2. o portal abre e a carta estoura */
-      App.fx('dragao-portal', 1); App.tremer(10, .8); await App.animar(.75, e => { S.portal = e; }, E.passa);
+      App.fx('dragao-portal', .8); App.tremer(10, .8);
+      /* o Helios grita o feitiço (só a voz, ele não aparece); no fim do grito a carta estoura e o dragão sai */
+      { const el = App.$('#nero-fala'); App.fx('helios-voz', 1); App.$('b', el).textContent = '闇の炎に抱かれて消えろ！！'; App.$('span', el).textContent = 'Seja abraçado pelas chamas das trevas... e desapareça!!'; el.classList.add('roxa', 'sobe'); App.esperar(2.9).then(async () => { el.classList.remove('sobe'); await App.esperar(.5); el.classList.remove('roxa'); }); }
+      await App.animar(1.55, (e, k) => { S.portal = e; V.brilhar(.65 + .35 * k); if (Math.random() < .12) App.tremer(4 + 10 * k, .22); if (Math.random() < .35) poeira(3, R.x + sorte(-.8, .8) * R.l, R.y + sorte(-.8, .8) * R.a, 500); }, E.passa);
       App.fx('vidro-quebra', .6, 1.15); V.explode(R.x, R.y, .62); App.clarao([.62, .25, 1.05], .7); App.tremer(20, .7); P.anel({ x: R.x, y: R.y, ate: H * .7, vida: 1, cor: roxo, larg: 40 * u }); poeira(110, R.x, R.y, 1100);
       if (tem) {
         /* 3. ele sai do portal e serpenteia em volta */
