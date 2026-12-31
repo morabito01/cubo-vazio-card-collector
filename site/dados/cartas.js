@@ -6,6 +6,7 @@
    foco      = opcional, com moldura 'app': parte da arte que não pode ser cortada, ex. '50% 20%'
    titulo, descricao = opcionais
    verso     = opcional: verso exclusivo, visto no álbum (na abertura todas usam o mesmo, para não estragar a surpresa)
+   tom       = opcional: cores do brilho em volta desta carta (cor, clara, escura); sem ele valem as da raridade
    efeito    = opcional: efeito exclusivo desta carta (js/efeitos.js); sem ele vale o da raridade */
 window.TAMANHO_CARTA = { largura: 63.5, altura: 88.9 };  // milímetros
 window.VERSO_PADRAO = 'img/verso.webp';
@@ -68,7 +69,7 @@ window.CARTAS = [
   { id: 'elias-incomum', nome: 'Elias', raridade: 'incomum', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/elias-incomum.webp' },
   { id: 'silas-lendaria', nome: 'Silas', raridade: 'lendaria', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/silas-lendaria.webp' },
   { id: 'nero-epica',  nome: 'Nero', titulo: 'O Elfo que Dança com as Lâminas', raridade: 'lendaria', colecao: 'crepusculo', moldura: 'propria', imagem: 'cartas/nero-lendaria.webp', verso: 'cartas/nero-lendaria-verso.webp' },  // era épica: o id antigo fica para ninguém perder as cópias
-  { id: 'nero-mitica', nome: 'Nero', titulo: 'O Deus das Lâminas', raridade: 'mitica', colecao: 'crepusculo', moldura: 'propria', imagem: 'cartas/nero-mitica.webp', efeito: 'nero-laminas' },
+  { id: 'nero-mitica', nome: 'Nero', titulo: 'O Deus das Lâminas', raridade: 'mitica', colecao: 'crepusculo', moldura: 'propria', imagem: 'cartas/nero-mitica.webp', efeito: 'nero-laminas', tom: { cor: '#2f8dff', clara: '#dcecff', escura: '#08245e' } },
   { id: 'alaric-lendaria', nome: 'Alaric', raridade: 'epica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/alaric-lendaria.webp' },  // era lendária: o id antigo fica para ninguém perder as cópias
   /* FÉRIAS DE VERÃO: edição especial, todas lendárias, com a animação da praia */
   { id: 'oli-verao', nome: 'Oli', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/oli-verao.webp', efeito: 'verao-praia' },

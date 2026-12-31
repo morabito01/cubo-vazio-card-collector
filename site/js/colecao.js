@@ -10,7 +10,7 @@ App.colecao = (() => {
       const l = App.todas.filter(c => (!CARTAS_FORA.includes(c) || A.tem(c.id)) && c.colecao === col.id && (filtro === 'todas' || c.raridade === filtro || c.colecao === filtro)).sort((a, b) => App.ordem(a.raridade) - App.ordem(b.raridade)); if (!l.length) return '';
       const s = document.createElement('section'); s.className = 'grupo'; cria('h2', '', s).textContent = col.nome; const g = cria('div', 'grade', s); g.style.setProperty('--n', Math.min(4, l.length));
       for (const c of l) {
-        const r = App.raridade(c.raridade), t = A.tem(c.id), b = cria('button', 'espaco' + (t ? '' : ' bloqueada'), g); b.type = 'button'; b.disabled = !t; App.corDe(b, r);
+        const r = App.tomDe(c), t = A.tem(c.id), b = cria('button', 'espaco' + (t ? '' : ' bloqueada'), g); b.type = 'button'; b.disabled = !t; App.corDe(b, r);
         const m = cria('span', 'mini', b); App.frente(c, m, 0, true); if (!t) cria('i', 'cadeado', m);
         const leg = cria('span', 'leg', b); cria('b', '', leg).textContent = t ? c.nome : 'Bloqueada'; cria('span', 'rar', leg).textContent = r.nome; if (t) { const q = cria('span', 'qtd', leg); const nc = A.copias(c.id); q.textContent = '×' + nc; q.title = nc === 1 ? '1 cópia' : nc + ' cópias'; }
         if (t) b.onclick = () => abre(c, m);
@@ -19,7 +19,7 @@ App.colecao = (() => {
   };
   const lugar = () => { const larga = innerWidth > 860, W = larga ? innerWidth - 400 : innerWidth, H = larga ? innerHeight - 60 : innerHeight - 300; return { l: Math.min(W * .78, H * .93 * App.PROP, 560), x: larga ? W / 2 + 20 : W / 2, y: larga ? innerHeight / 2 : 16 + H / 2 }; };
   async function abre(c, mini) {
-    if (aberta) return; origem = mini.closest('button'); const t = App.armazem.tem(c.id), r = App.raridade(c.raridade), q = mini.getBoundingClientRect(), L = lugar(), k = App.novaCarta(c, $('#cartas3d'), L.l, c.verso); aberta = k; k.solto = 0;
+    if (aberta) return; origem = mini.closest('button'); const t = App.armazem.tem(c.id), r = App.tomDe(c), q = mini.getBoundingClientRect(), L = lugar(), k = App.novaCarta(c, $('#cartas3d'), L.l, c.verso); aberta = k; k.solto = 0;
     Object.assign(k.s, { x: q.left + q.width / 2, y: q.top + q.height / 2, esc: q.width / L.l, giro: 180 }); k.pinta(); k.el.classList.add('revelada'); document.body.classList.add('com-detalhe');
     App.corDe(det, r); $('#d-nome').textContent = c.nome; $('#d-titulo').textContent = c.titulo || ''; $('#d-titulo').hidden = !c.titulo; $('#virar').textContent = 'Ver o verso'; $('#d-raridade').textContent = r.nome; $('#d-colecao').textContent = COLECOES.find(x => x.id === c.colecao)?.nome || ''; $('#d-copias').textContent = App.armazem.copias(c.id); $('#d-data').textContent = data(t.primeira); $('#d-id').textContent = c.id; $('#d-desc').textContent = c.descricao || ''; $('#d-desc').hidden = !c.descricao; det.hidden = false;
     F.ret = k.ret; F.aura = k.ef.indice; F.carga = 0; const e0 = F.escuro; F.tom = App.rgb(r.cor).map(v => v / 255); animar(.7, e => { F.tinge = .92 * e; F.escuro = mistura(e0, .66, e); F.forca = k.ef.forca * e; });

@@ -126,15 +126,26 @@ App.efeitos = (() => {
     continuo(c, dt) { reg.epica.continuo(c, dt); for (let n = espera(c, dt, 'm', .3); n--;) c.P.solta(1, () => { const p = c.P.contorno(c.ret, Math.random(), 0); return { x: p.x, y: p.y, tipo: 'estrela', tam: sorte(30, 80) * c.u, vida: .8, cor: c.clara }; }); }
   });
 
+  /* falas do Nero: gravações de um dublador japonês (créditos em dados/creditos.js). "boca" é o volume da fala, 25 vezes por segundo, para os lábios acompanharem */
+  const FALAS_NERO = [
+    { som: 'nero-voz-1', ja: '相手をしてやろう。', pt: 'Eu serei o seu adversário.', boca: '489996006977422004787756320' },
+    { som: 'nero-voz-2', ja: '少しは楽しませてもらえるのだろうな。', pt: 'Espero que você consiga me divertir, ao menos um pouco.', boca: '000000069823377980039958872355990262275356669998746443045533322022220' },
+    { som: 'nero-voz-3', ja: 'ま、こんなものか。', pt: 'Bem... é só isso.', boca: '29952200000000000000379644598488672322' }
+  ];
+  const falaNero = async (n, S, folga = .45) => {
+    const f = FALAS_NERO[n], el = App.$('#nero-fala'), dur = f.boca.length / 25; App.$('b', el).textContent = f.ja; App.$('span', el).textContent = f.pt; el.classList.add('sobe'); App.fx(f.som, 1);
+    await App.animar(dur, (e, k) => { const q = k * (f.boca.length - 1), i = q | 0, v = c => +(f.boca[c] || 0) / 9; S.boca = App.mistura(v(i), v(i + 1), q - i) * .95; }, App.E.linear); S.boca = 0; await App.esperar(folga); el.classList.remove('sobe');
+  };
+
   /* NERO, O DEUS DAS LÂMINAS: a tela azula, centenas de cortes quebram a tela inteira, o Nero em 3D aparece parado encarando, some num golpe, e a carta surge. */
   registrar('nero-laminas', {
-    sons: ['corte-1', 'corte-2', 'corte-3', 'vidro-trinca', 'vidro-quebra', 'nero-surge', 'nero-some'],
+    sons: ['corte-1', 'corte-2', 'corte-3', 'vidro-trinca', 'vidro-quebra', 'nero-surge', 'nero-some', 'nero-voz-1', 'nero-voz-2', 'nero-voz-3'],
     prepara: () => App.nero3d.prepara(),
     aura: `float n=fbm(vec2(q.x*2.2,q.y*2.+t*2.4)*1.8);float ra=pow(N(dir*13.+t*.5)*N(dir*31.-t*.45)*2.45,2.2);float pu=.85+.15*sin(t*2.7);
-      return vec3(1.,.045,.09)*(exp(-d*(2.7-2.1*n))*1.25*pu+ra*exp(-d*.42)*(1.25+k)+exp(-d*.5)*.12)+vec3(1.,.80,.78)*(exp(-d*10.)*.8*pu+ra*exp(-d*1.9)*.8);`,
+      return vec3(.07,.30,1.)*(exp(-d*(2.7-2.1*n))*1.25*pu+ra*exp(-d*.42)*(1.25+k)+exp(-d*.5)*.12)+vec3(.72,.88,1.)*(exp(-d*10.)*.8*pu+ra*exp(-d*1.9)*.8);`,
     forca: 1.25, escuro: .60, brilho: 2.2, giro: { dur: .1, voltas: 0 }, carga: async () => { }, impacto() { },
     async cinematica(c, api) {
-      const V = App.vidro, Z = App.nero3d, S = Z.est, M = App.mistura, E = App.E, P = c.P, F = c.F, W = innerWidth, H = innerHeight, D = Math.hypot(W, H), R = c.ret, u = c.u, el = c.el.style, azul = '#2f8dff', gelo = '#dff0ff', verm = '#ff1f35';
+      const V = App.vidro, Z = App.nero3d, S = Z.est, M = App.mistura, E = App.E, P = c.P, F = c.F, W = innerWidth, H = innerHeight, D = Math.hypot(W, H), R = c.ret, u = c.u, el = c.el.style, azul = '#2f8dff', gelo = '#dff0ff';
       const risco = (px, py, a, meia, larg, vida, cor = azul) => { const dx = Math.cos(a) * meia, dy = Math.sin(a) * meia, s = Math.random() < .5 ? 1 : -1; P.corte({ x0: px - dx * s, y0: py - dy * s, x1: px + dx * s, y1: py + dy * s, larg, vida, cor }); };
       const golpe = (gr, x, y, abre, larg, tremor, vol = .8) => {
         const a = gr * Math.PI / 180, px = x * W, py = y * H; if (vol) App.fx('corte-' + (1 + (Math.random() * 3 | 0)), vol, sorte(.88, 1.18)); V.corta(px, py, a, abre * u, abre * u * sorte(-1.7, 1.7)); risco(px, py, a, D, larg * u, .5); if (tremor) App.tremer(tremor, .24);
@@ -165,19 +176,22 @@ App.efeitos = (() => {
         /* o estouro da tela joga o vento contra ele; a roupa bate forte e vai assentando */
         S.vento = 1.15; await App.animar(.75, e => { S.vento = M(1.15, .95, e); }); App.fx('nero-surge', 1);
         const brasas = (q = .5) => { if (Math.random() < q) P.solta(1, () => ({ x: sorte(W), y: H + 8, vx: sorte(-16, 16) + 260 * S.vento * u, vy: -sorte(30, 120) * u, onda: 26 * u, vida: sorte(2, 4), tam: sorte(1.5, 5) * u, tipo: Math.random() < .3 ? 'caco' : 'ponto', gr: sorte(-3, 3), cor: Math.random() < .3 ? gelo : azul })); };
-        /* a luz sobe devagar; ele ergue o rosto e encara a tela */
-        await App.animar(1.7, (e, k) => { S.luz = e; S.fundo = M(.35, 1, e); S.vento = M(.95, .14, E.sai(k)); S.cab = M(.24, 0, E.vai(k)); S.cabZ = M(-.10, 0, E.vai(k)); S.inclina = M(.05, 0, E.vai(k)); S.giro = M(-.22, -.09, k); S.perto = M(0, .22, k); S.sobe = M(-.10, -.05, k); S.cabY = M(.10, 0, E.vai(k)); brasas(); }, E.sai);
-        await App.animar(2.5, (e, k) => { S.giro = M(-.09, .11, E.vai(k)); S.perto = M(.22, 1, E.vai(k)); S.sobe = M(-.05, 0, k); S.vento = .14 + .22 * Math.max(0, Math.sin(k * 7 - 1)); S.olho = 1 + 1.4 * Math.max(0, k - .6) / .4; brasas(); }, E.linear);
+        /* a luz sobe devagar; ele ergue o rosto, estende a mão e encara a tela */
+        await App.animar(2.0, (e, k) => { S.luz = e; S.fundo = M(.35, 1, e); S.vento = M(.95, .14, E.sai(k)); S.cab = M(.16, 0, E.vai(k)); S.cabZ = M(-.06, 0, E.vai(k)); S.giro = M(-.24, -.12, k); S.perto = M(0, .10, k); S.sobe = M(-.08, -.04, k); S.cabY = M(.08, 0, E.vai(k)); S.mao = E.vai(k); brasas(); }, E.sai);
+        /* a câmera anda sozinha enquanto ele fala: primeiro de corpo, depois fecha no rosto */
+        const camera = (dur, de, para) => App.animar(dur, (e, k) => { for (const c in para) S[c] = M(de[c], para[c], E.vai(k)); S.vento = .14 + .20 * Math.max(0, Math.sin(k * 7 - 1)); brasas(); }, E.linear);
+        const c1 = camera(2.0, { giro: -.12, perto: .10, sobe: -.04, olho: 1 }, { giro: .02, perto: .42, sobe: -.02, olho: 1.5 }); await falaNero(0, S, .55); await c1;
+        const c2 = camera(3.9, { giro: .02, perto: .42, sobe: -.02, olho: 1.5 }, { giro: .13, perto: 1, sobe: 0, olho: 2.3 }); await App.esperar(.25); await falaNero(1, S, .4); await c2;
         /* antes de sumir: um brilho corre por ele, o corpo se fecha para a frente e o vento volta */
-        await App.animar(.62, (e, k) => { S.brilho = k; S.inclina = .10 * e; S.cab = .13 * e; S.cabZ = -.06 * e; S.vento = M(.14, .9, k * k); S.olho = 2.4 + 1.2 * k; S.perto = 1 + .10 * e; brasas(1); }, E.vai); S.brilho = 0;
+        await App.animar(.62, (e, k) => { S.brilho = k; S.inclina = .10 * e; S.cab = .13 * e; S.cabZ = -.06 * e; S.vento = M(.14, .9, k * k); S.olho = 2.3 + 1.2 * k; S.mao = 1 + .8 * e; S.perto = 1 + .10 * e; brasas(1); }, E.vai); S.brilho = 0;
         App.fx('nero-some', 1); for (let i = 0; i < 9; i++) risco(W * .5 + sorte(-.12, .12) * W, H * (.08 + i * .105), -.40 + sorte(-.05, .05), D * .6, sorte(9, 24) * u, sorte(.3, .55), i % 3 ? azul : '#ffffff'); App.clarao([.12, .26, .55], .16); App.tremer(18, .5);
         await App.animar(.07, e => { S.raio = e * 1.2; }, E.linear); P.solta(110, i => ({ x: W / 2 + sorte(-.22, .22) * W, y: sorte(H), vx: (i % 2 ? 1 : -1) * sorte(300, 1500) * u, vy: (i % 2 ? -1 : 1) * sorte(120, 560) * u, ar: 2.2, vida: sorte(.4, 1.2), tam: i % 3 ? sorte(1.2, 3) : sorte(4, 10) * u, tipo: i % 3 ? 'faisca' : 'caco', gr: sorte(-9, 9), cor: i % 4 ? azul : gelo }));
-        await App.animar(.50, (e, k) => { S.some = k; S.vento = .9 + k; S.raio = 1.2 * (1 - k); }, E.linear); S.alfa = 0; await App.esperar(.38);
+        await App.animar(.50, (e, k) => { S.some = k; S.vento = .9 + k; S.raio = 1.2 * (1 - k); }, E.linear); S.alfa = 0; await App.esperar(.30); await falaNero(2, S, .15);
       } else await App.esperar(.9);
       /* a carta surge no lugar dele */
-      el.visibility = ''; App.fx('pacote-explode', .8, 1.1); App.som?.abaixa(1, .6); App.clarao([1.1, .50, .55], .85); App.tremer(24, .9); F.tom = [1, .10, .16]; F.tinge = .9; F.forca = 3; F.escuro = 1;
-      P.anel({ x: R.x, y: R.y, ate: D * .6, vida: 1.1, cor: verm, larg: 60 * u }); P.anel({ ret: R, ate: 280 * u, vida: 1.5, cor: gelo, larg: 20 * u, t: -.12 });
-      P.solta(190, i => { const a = sorte(TAU), v = sorte(200, 1400) * u, p = P.contorno(R, Math.random(), 2); return { x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ar: 1.9, g: 160, vida: sorte(.9, 2.4), tam: i % 2 ? sorte(1.2, 3) : sorte(4, 13) * u, tipo: i % 2 ? 'faisca' : 'caco', gr: sorte(-9, 9), cor: i % 4 ? verm : gelo }; });
+      el.visibility = ''; App.fx('pacote-explode', .8, 1.1); App.som?.abaixa(1, .6); App.clarao([.42, .72, 1.3], .85); App.tremer(24, .9); F.tom = [.10, .34, 1]; F.tinge = .9; F.forca = 3; F.escuro = 1;
+      P.anel({ x: R.x, y: R.y, ate: D * .6, vida: 1.1, cor: azul, larg: 60 * u }); P.anel({ ret: R, ate: 280 * u, vida: 1.5, cor: gelo, larg: 20 * u, t: -.12 });
+      P.solta(190, i => { const a = sorte(TAU), v = sorte(200, 1400) * u, p = P.contorno(R, Math.random(), 2); return { x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ar: 1.9, g: 160, vida: sorte(.9, 2.4), tam: i % 2 ? sorte(1.2, 3) : sorte(4, 13) * u, tipo: i % 2 ? 'faisca' : 'caco', gr: sorte(-9, 9), cor: i % 4 ? azul : gelo }; });
       App.animar(.55, e => { S.fundo = 1 - e; }, E.sai).then(() => Z.fecha()); App.animar(1.5, e => { F.forca = 3 - 1.75 * e; F.escuro = 1 - .4 * e; }); await App.animar(1.5, e => { el.setProperty('--zoom', 1.30 - .30 * e); }, E.saiForte);
     },
     continuo(c, dt) {

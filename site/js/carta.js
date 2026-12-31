@@ -1,7 +1,7 @@
 /* Monta a carta na tela (verso, frente, moldura e brilho) e controla posição, giro e efeitos em volta */
 App.PROP = TAMANHO_CARTA.largura / TAMANHO_CARTA.altura;
 App.novaCarta = (carta, camada, largura, verso = VERSO_PADRAO) => {
-  const { cria } = App, r = App.raridade(carta.raridade), ef = App.efeitos.de(carta), alt = largura / App.PROP;
+  const { cria } = App, r = App.tomDe(carta), ef = App.efeitos.de(carta), alt = largura / App.PROP;
   const el = cria('div', 'carta', camada); el.style.setProperty('--l', largura + 'px'); App.corDe(el, r);
   cria('i', 'halo', el); const giro = cria('div', 'giro', el), vs = cria('img', 'verso', giro); vs.src = verso; vs.alt = '';
   App.frente(carta, giro, ef.brilho);

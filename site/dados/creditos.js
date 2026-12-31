@@ -11,6 +11,7 @@ window.CREDITOS = [
   { som: 'Sopros de ar, batida e clique do menu', titulo: '100 CC0 SFX #2', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/100-cc0-sfx-2' },
   { som: 'Vidro e pedra quebrando', titulo: '75 CC0 breaking / falling / hit sfx', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx' },
   { som: 'Canhões e explosões', titulo: '25 CC0 bang / firework SFX', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/25-cc0-bang-firework-sfx' },
+  { som: 'Voz do Nero em japonês', titulo: 'BattleVoice (クール・孤高・ライバルタイプ)', autor: 'YouFulca (ユーフルカ)', licenca: 'uso livre em jogos', url: 'https://youfulca.com/2022/08/06/cool/' },
   { som: 'Sangue e líquidos', titulo: '40 CC0 water / splash / slime SFX', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/40-cc0-water-splash-slime-sfx' },
   { som: 'Lâminas', titulo: '20 Sword Sound Effects (Attacks and Clashes)', autor: 'StarNinjas', licenca: 'CC0', url: 'https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes' },
   { som: 'Golpes no ar', titulo: 'Swishes Sound Pack', autor: 'artisticdude', licenca: 'CC0', url: 'https://opengameart.org/content/swishes-sound-pack' },

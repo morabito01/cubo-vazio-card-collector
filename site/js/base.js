@@ -43,6 +43,8 @@ window.App = (() => {
     sorte: (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a),
     get agora() { return agora; }, manual: v => { manual = v; },
     raridade: id => RARIDADES.find(r => r.id === id),
+    /* cor da carta: a da raridade, a não ser que ela tenha um tom só dela (o Nero mítico é azul) */
+    tomDe: c => ({ ...App.raridade(c.raridade), ...c.tom }),
     carta: id => CARTAS.find(c => c.id === id) || CARTAS_FORA.find(c => c.id === id),
     /* edições especiais: ganham filtro próprio na coleção e linha própria no perfil */
     get edicoes() { return COLECOES.filter(c => c.evento && CARTAS.some(x => x.colecao === c.id)); },
