@@ -275,7 +275,7 @@ App.efeitos = (() => {
   /* ELIAS: fadinhas trazem purpurina, um livro roxo em 3D aparece, abre e folheia sozinho, o círculo de transmutação se desenha e tudo explode em roxo. */
   registrar('elias-grimorio', {
     prepara: () => App.elias.prepara(),
-    sons: ['elias-fadas', 'elias-livro', 'elias-abre', 'elias-paginas', 'elias-circulo', 'elias-explode'],
+    sons: ['elias-fadas', 'elias-voz-1', 'elias-voz-2', 'elias-livro', 'elias-abre', 'elias-paginas', 'elias-circulo', 'elias-explode'],
     aura: `float n=fbm(vec2(q.x*2.+t*.2,q.y*1.6+t*.9)*1.7);float a=atan(dir.y,dir.x);float es=pow(max(cos(a*4.+t*.3),0.),70.)*exp(-r*.24);float pu=.84+.16*sin(t*1.9);
       return vec3(.50,.10,1.)*(exp(-d*(3.4-2.9*n))*1.1*pu+exp(-pow((d-.95)/.018,2.))*.40)+vec3(1.,.72,.34)*(exp(-d*11.)*.75*pu+es*.55*smoothstep(0.,.3,d));`,
     forca: 1.2, escuro: .82, brilho: 2.8, giro: { dur: .1, voltas: 0 }, carga: async () => { }, impacto() { },
@@ -288,8 +288,10 @@ App.efeitos = (() => {
       /* 2. juntam-se na frente da carta e, da luz, o livro aparece */
       await App.animar(.85, e => { S.junta = e; S.halo = .9 * e * e; }, E.entra); App.fx('elias-livro', 1); App.tremer(6, .35); P.anel({ x: R.x, y: R.y, ate: D * .28, vida: .8, cor: roxo, larg: 18 * u }); sobe(60, 420);
       App.animar(1.6, e => { S.junta = 1 - e; }, calmo); await App.animar(1.5, (e, k) => { S.livro = Math.min(1, k * 1.15); S.ry = M(-2.1, -.38, E.sai(k)); S.rx = -.10; S.esc = M(.72, 1, E.sai(k)); S.halo = .9 - .35 * e; S.brilho = .5 * e; }, E.linear); S.livro = 1;
-      /* 3. flutua e vai acendendo em roxo */
-      await App.animar(1.25, (e, k) => { S.brilho = .5 + .9 * e + .15 * Math.sin(k * 22); S.halo = .55 + .7 * e; S.ry = M(-.38, .10, e); S.oy = 10 * u * Math.sin(k * 3.1); if (Math.random() < .6) sobe(2, 260); }, calmo);
+      /* 3. flutua e vai acendendo; a voz divina fala e o livro brilha junto com ela */
+      const leg = App.$('#nero-fala'), diz = (som, ja, pt) => { App.fx(som, 1); App.$('b', leg).textContent = ja; App.$('span', leg).textContent = pt; leg.classList.add('dourada', 'sobe'); }, VOZ = '5766899334744554335530569976544211';
+      diz('elias-voz-1', '癒しの光よ…', 'Ó luz que cura...'); dorme(2.3).then(() => leg.classList.remove('sobe'));
+      await App.animar(1.55, (e, k) => { S.brilho = .5 + .7 * e + .09 * (+VOZ[Math.min(33, k * 38 | 0)] || 0); S.halo = .55 + .7 * e; S.ry = M(-.38, .10, e); S.oy = 10 * u * Math.sin(k * 3.1); if (Math.random() < .6) sobe(2, 260); }, calmo);
       /* 4. abre */
       App.fx('elias-abre', 1); await App.animar(1.05, (e, k) => { S.abre = e; S.rx = M(-.10, -.52, e); S.ry = M(.10, 0, e); S.brilho = 1.4 - .4 * e; if (k > .35) sobe(3, 520); }, E.vai);
       /* 5. as páginas passam cada vez mais rápido; no meio, a noite roxa fecha e o círculo começa a se desenhar */
@@ -303,7 +305,8 @@ App.efeitos = (() => {
       P.solta(190, i => { const a = sorte(TAU), v = sorte(160, 1250) * u; return { x: R.x + Math.cos(a) * 24, y: R.y + Math.sin(a) * 24, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ar: 1.6, onda: 18, vida: sorte(1, 2.8), tam: i % 3 ? sorte(2, 7) * u : 2.2 * u, tipo: ['ponto', 'estrela', 'faisca'][i % 3], ...(i % 3 === 1 ? { tam: sorte(8, 26) * u } : {}), gr: sorte(-6, 6), cor: i % 5 === 0 ? ouro : i % 3 ? roxo : lilas }; });
       App.animar(1.9, (e, k) => { const q = Math.max(0, (k - .2) / .8); F.forca = 1.2 * Math.min(1, q * 2.5) + .7 * Math.sin(Math.PI * q); F.escuro = 1 - .18 * e; });
       App.animar(.7, e => { S.clarao = .92 * (1 - e) * (1 - e); }, E.sai); App.animar(1.5, e => { S.foge = e * e; }, E.linear); App.animar(1.7, (e, k) => { S.expl = Math.max(.001, k); }, E.linear); App.animar(2.4, (e, k) => { S.abreCeu = Math.max(.001, Math.min(1, k * 1.6)); }, E.linear).then(() => L.fecha());
-      const k = api.carta; await App.animar(1.6, e => { k.s.esc = M(.30, 1, e); k.pinta(); el.setProperty('--rz', M(-12, 0, e) + 'deg'); }, E.saiForte); el.setProperty('--rz', '0deg');
+      const fim = dorme(1.2).then(async () => { diz('elias-voz-2', '皆さん…無事ですか…？', 'Pessoal... estão todos bem?'); await dorme(2.5); leg.classList.remove('sobe'); await dorme(.4); leg.classList.remove('dourada'); });
+      const k = api.carta; await App.animar(1.6, e => { k.s.esc = M(.30, 1, e); k.pinta(); el.setProperty('--rz', M(-12, 0, e) + 'deg'); }, E.saiForte); el.setProperty('--rz', '0deg'); await fim;
     },
     continuo(c, dt) { /* purpurina roxa e dourada caindo em volta */
       const R = c.ret; for (let n = espera(c, dt, 'a', .05); n--;) c.P.solta(1, () => { const p = c.P.contorno(R, Math.random(), sorte(0, 60) * c.u); return { x: p.x, y: p.y, vx: p.nx * sorte(4, 26) * c.u, vy: sorte(-40, 30) * c.u, onda: 24 * c.u, vida: sorte(1.2, 2.6), tam: sorte(1.6, 5) * c.u, cor: Math.random() < .3 ? '#ffd27a' : Math.random() < .4 ? '#ecd0ff' : '#a23bff', alfa: .8 }; });
@@ -312,7 +315,7 @@ App.efeitos = (() => {
   });
   registrar('loki-trapaca', {
     prepara: () => App.loki.prepara(),
-    sons: ['abismo-fumaca', 'loki-cosmos', 'loki-olhos', 'risada', 'loki-correntes', 'loki-explode'],
+    sons: ['abismo-fumaca', 'loki-cosmos', 'loki-olhos', 'loki-voz-1', 'loki-voz-2', 'loki-correntes', 'loki-explode'],
     aura: `float n=fbm(vec2(q.x*2.1+t*.2,q.y*1.4+t*1.2)*1.8+fbm(q*2.2-t*.25)*1.9);float w=N(dir*8.+vec2(-t*.6,t*.5));float pu=.82+.18*sin(t*1.7);
       return vec3(.05,.80,.20)*(exp(-d*(3.5-3.1*n))*1.15*pu+pow(w,3.)*exp(-d*.8)*.95)+vec3(.72,1.,.62)*exp(-d*12.)*.65*pu+vec3(.0,.22,.16)*smoothstep(.45,.8,n)*exp(-d*.6)*.8;`,
     forca: 1.2, escuro: .84, brilho: 3.2, giro: { dur: .1, voltas: 0 }, carga: async () => { }, impacto() { },
@@ -327,9 +330,15 @@ App.efeitos = (() => {
       App.fx('loki-olhos', 1); await App.animar(.55, e => { S.olho = .14 * e; S.brilho = .5 * e; }, E.sai); await dorme(.28); App.tremer(9, .4); await App.animar(.3, e => { S.olho = M(.14, 1, e); S.brilho = M(.5, 1.3, e); S.chifre = M(.8, 1, e); }, E.saiForte); await App.animar(.65, e => { S.brilho = M(1.3, .25, e); poeira(1); }, E.sai);
       await App.animar(.09, e => { S.olho = 1 - .92 * e; }, E.linear); await App.animar(.15, e => { S.olho = .08 + .92 * e; }, E.sai); await dorme(.2);
       /* 4. e um sorriso embaixo deles */
-      App.fx('risada', .95, .86); await App.animar(.85, e => { S.riso = e; S.olho = 1 - .28 * e; S.treme = 1.2 * e; }, E.saiForte); await App.animar(.85, (e, k) => { S.treme = 2.2 * (1 - k); S.brilho = .25 + .25 * Math.abs(Math.sin(k * 19)); }, E.linear); S.treme = 0;
+      const leg = App.$('#nero-fala'), diz = (ja, pt) => { App.$('b', leg).textContent = ja; App.$('span', leg).textContent = pt; leg.classList.add('sobe'); }, fala = (b, extra) => App.animar(b.length / 25, (e, k) => { const q = k * (b.length - 1), i = q | 0; S.fala = M(+b[i] / 9, +(b[i + 1] || 0) / 9, q - i); S.brilho = .25 + .35 * S.fala; extra?.(k); }, E.linear); leg.classList.add('verde');
+      await App.animar(.6, e => { S.riso = e; S.olho = 1 - .28 * e; S.treme = 1.2 * e * (1 - e); }, E.saiForte);
+      /* a voz debocha: risadinha, a fala com a cabeça tombando de um lado para o outro, uma piscada e a gargalhada */
+      App.fx('loki-voz-1', 1); diz('フフフ…', 'Hu hu hu...'); dorme(1.2).then(() => diz('クズなりに、努力はしたようだな。', 'Pra um lixo... até que você se esforçou!'));
+      await fala('00000002650008511017610078520034785578999987789562000000229998993699996417997889778686310000', k => { S.tomba = .13 * Math.sin(k * 8.5) * Math.min(1, k * 5); S.olho = .72 + .20 * Math.max(0, Math.sin(k * 11)); if (Math.random() < .3) poeira(1); });
+      const t1 = S.tomba; await App.animar(.16, e => { S.pisca = .94 * e; S.tomba = M(t1, .10, e); }, E.sai); await dorme(.2); await App.animar(.18, e => { S.pisca = .94 * (1 - e); }, E.sai);
+      App.fx('loki-voz-2', 1); diz('ハッハッハッハッハ！', 'Ha ha ha ha ha!'); const gargalha = fala('00000000056857998169983499956999339992237941008601000', k => { S.tomba = (.10 + .05 * Math.sin(k * 40)) * (1 - k); S.treme = 2.6 * S.fala; S.olho = .55 + .2 * k; if (S.fala > .8 && Math.random() < .3) App.tremer(6, .15); }); await dorme(1.45);
       /* 5. correntes de todos os lados, cada vez mais */
-      App.fx('loki-correntes', 1); L.correntes(24, 1.7); let bate = 0; await App.animar(2, (e, k) => { if (k * 9 > bate) { bate++; App.tremer(3 + bate * 1.3, .16); } S.brilho = .4 + .4 * k; }, E.linear);
+      App.fx('loki-correntes', 1); L.correntes(24, 1.7); gargalha.then(() => { S.fala = S.treme = S.tomba = 0; leg.classList.remove('sobe'); dorme(.5).then(() => leg.classList.remove('verde')); }); let bate = 0; await App.animar(2, (e, k) => { if (k * 9 > bate) { bate++; App.tremer(3 + bate * 1.3, .16); } S.brilho = .4 + .4 * k; }, E.linear);
       await App.animar(.75, (e, k) => { L.aperta(e); S.brilho = .8 + 1.6 * e; S.luz = 1.1 * e; S.treme = 5 * e; if (Math.random() < .5) App.tremer(5 + 13 * k, .12); }, E.entra);
       /* 6. tudo explode e a carta aparece */
       App.fx('loki-explode', 1); L.explode(); el.visibility = ''; som?.abaixa(1, .9); App.tremer(38, 1.4); App.clarao([.45, 1.15, .55], .8); S.treme = S.olho = S.riso = 0;

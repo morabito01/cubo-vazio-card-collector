@@ -2,7 +2,7 @@
    Cosmos num shader; rosto e correntes em 2D, com os elos desenhados uma vez só. Tudo é criado só quando a carta vai sair. */
 App.loki = App.efeito3d('loki', ['loki', 'correntes'], () => {
   const { $, sorte } = App, TAU = Math.PI * 2, tela = $('#loki'), tc = $('#correntes'), g = tc.getContext('2d');
-  const est = { x: 0, y: 0, noite: 0, cosmo: 0, olho: 0, brilho: 0, riso: 0, treme: 0, chifre: 0, luz: 0, abre: 0 }; let gl = null, U = {}, ativo = false, t0 = 0, u = 1, dc = 1, elos = null, fios = [], cacos = [], aperto = 0;
+  const est = { x: 0, y: 0, noite: 0, cosmo: 0, olho: 0, brilho: 0, riso: 0, fala: 0, pisca: 0, tomba: 0, treme: 0, chifre: 0, luz: 0, abre: 0 }; let gl = null, U = {}, ativo = false, t0 = 0, u = 1, dc = 1, elos = null, fios = [], cacos = [], aperto = 0;
   const FS = `precision highp float;uniform vec2 uR,uC;uniform float uT,uU,uN,uK,uO,uB,uS,uH,uL,uA;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
@@ -71,7 +71,7 @@ void main(){
     g.save(); boca(); g.clip(); const q = g.createLinearGradient(-s, 0, s * 1.06, 0); q.addColorStop(0, '#0b4a20'); q.addColorStop(.2, '#7fdc93'); q.addColorStop(.42, '#f3fff0'); q.addColorStop(.66, '#f3fff0'); q.addColorStop(.86, '#7fdc93'); q.addColorStop(1, '#0b4a20'); g.fillStyle = q; g.fillRect(-1.2, -.7, 2.5, 1.4);
     /* dentes: divisões finas, mordida e caninos pontudos */
     const cols = [-.86, -.72, -.565, -.40, -.215, -.02, .18, .37, .545, .70, .835, .95]; g.lineCap = 'round'; g.strokeStyle = '#0d5b28'; for (const x of cols) { g.lineWidth = .013 + .010 * Math.abs(x); g.beginPath(); g.moveTo(...P(x * .985, topo(x) - .02)); g.lineTo(...P(x, meio(x))); g.stroke(); const x2 = x * .97 + .07; g.beginPath(); g.moveTo(...P(x2, meio(x2))); g.lineTo(...P(x2 * .95, base(x2) + .02)); g.stroke(); }
-    g.strokeStyle = '#04300f'; g.lineWidth = .026; g.beginPath(); for (let i = 0; i <= 60; i++) { const x = -1 + i / 60 * 2.05, d = c => Math.max(0, 1 - Math.abs(x - c) / .085), z = meio(x) + .15 * (d(-.485) + d(.46)) * .9; i ? g.lineTo(...P(x, z)) : g.moveTo(...P(x, z)); } g.stroke();
+    g.strokeStyle = est.fala > .05 ? '#021a08' : '#04300f'; g.lineWidth = .026 + .30 * est.fala; g.lineJoin = 'round'; g.beginPath(); for (let i = 0; i <= 60; i++) { const x = -1 + i / 60 * 2.05, d = c => Math.max(0, 1 - Math.abs(x - c) / .085), z = meio(x) + .15 * (d(-.485) + d(.46)) * .9; i ? g.lineTo(...P(x, z)) : g.moveTo(...P(x, z)); } g.stroke();
     g.lineWidth = .13; g.strokeStyle = '#03240d59'; g.beginPath(); g.moveTo(...P(-1, -.24)); C(-.55, .10, .42, .12, 1.06, -.40); g.stroke();
     if (br > 0) { g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(60,255,110,${Math.min(.3, br * .16)})`; g.fillRect(-1.2, -.7, 2.5, 1.4); g.globalCompositeOperation = 'source-over'; } g.restore();
     boca(); g.lineJoin = 'round'; g.lineWidth = .040; g.strokeStyle = '#000802'; g.stroke(); g.lineWidth = .018; g.strokeStyle = '#6dff8d'; g.stroke();
@@ -79,8 +79,8 @@ void main(){
   };
   const rosto = () => {
     const m = Math.min(innerWidth * 1.07, innerHeight * .92) * dc, x = est.jx * dc, y = est.jy * dc; g.lineJoin = 'round';
-    if (est.olho > .001) for (const l of [1, -1]) { const e = m * .16; g.globalAlpha = Math.min(1, est.olho * 5); g.setTransform(e * l, 0, 0, e, x + l * .205 * m, y - .075 * m); olho(Math.max(.02, est.olho), est.brilho); }
-    if (est.riso > .01) { const e = m * .25; g.globalAlpha = Math.min(1, est.riso * 6); g.setTransform(e, 0, 0, e, x, y + .215 * m); sorriso(est.riso, est.brilho); }
+    if (est.olho > .001) for (const l of [1, -1]) { const e = m * .16; g.globalAlpha = Math.min(1, est.olho * 5); { const c = Math.cos(est.tomba), s = Math.sin(est.tomba), ox = l * .205 * m, oy = -.075 * m; g.setTransform(e * l * c, e * l * s, -e * s, e * c, x + ox * c - oy * s, y + ox * s + oy * c); } olho(Math.max(.02, est.olho * (l > 0 ? 1 - est.pisca : 1 - .25 * est.fala)), est.brilho); }
+    if (est.riso > .01) { const e = m * .25; g.globalAlpha = Math.min(1, est.riso * 6); { const c = Math.cos(est.tomba), s = Math.sin(est.tomba), h = 1 + .42 * est.fala; g.setTransform(e * c, e * s, -e * s * h, e * c * h, x - .215 * m * s, y + .215 * m * c); } sorriso(est.riso, est.brilho); }
     g.globalAlpha = 1;
   };
   const pinta = (dt, t) => {
@@ -103,7 +103,7 @@ void main(){
   return {
     est, prepara() { liga(); elos ||= fazElos(); },
     abre(x, y) {
-      this.prepara(); Object.assign(est, { x, y, noite: 0, cosmo: 0, olho: 0, brilho: 0, riso: 0, treme: 0, chifre: 0, luz: 0, abre: 0 }); u = App.prefs.leve ? .5 : innerWidth < 700 ? 1 : .8; tela.width = Math.round(innerWidth * u); tela.height = Math.round(innerHeight * u); u = tela.height / innerHeight;
+      this.prepara(); Object.assign(est, { x, y, noite: 0, cosmo: 0, olho: 0, brilho: 0, riso: 0, fala: 0, pisca: 0, tomba: 0, treme: 0, chifre: 0, luz: 0, abre: 0 }); u = App.prefs.leve ? .5 : innerWidth < 700 ? 1 : .8; tela.width = Math.round(innerWidth * u); tela.height = Math.round(innerHeight * u); u = tela.height / innerHeight;
       dc = App.dpr(1.5); tc.width = innerWidth * dc; tc.height = innerHeight * dc; fios = []; cacos = []; aperto = 0; t0 = App.agora; ativo = true; App.quadros.add(desenha);
     },
     /* correntes cruzando a tela de ponta a ponta; as últimas passam mais perto e maiores */
