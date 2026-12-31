@@ -50,6 +50,9 @@ service cloud.firestore {
       allow delete: if eu() && (resource.data.de == request.auth.uid || resource.data.para == request.auth.uid);
     }
 
+    // quem tirou carta mítica ou de verão: todo jogador com conta lê ao vivo; só o servidor escreve
+    match /novidades/{x} { allow get: if eu(); }
+
     // nome de usuário: vale para quem pegou primeiro
     match /nomes/{n} {
       allow get: if eu();

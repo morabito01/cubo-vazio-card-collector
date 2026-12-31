@@ -1,5 +1,5 @@
 /* Dragão chinês em 3D: cabeça, mandíbula e patas esculpidas; o corpo é gerado a cada quadro ao longo de um caminho */
-App.dragao = (() => {
+App.dragao = App.efeito3d('dragao', ['dragao'], () => {
   const tela = App.$('#dragao'), est = { mergulho: 0, h: -3, boca: 0, encara: 0, portal: 0, brasa: 0, luz: 1, alfa: 1 };
   let gl = null, ativo = false, pg, pp, U, UP, malhas, bC, iC, nI, tab = [], comp = 1, t0 = 0, fov = .9, origem = [0, 0, -14.5], ASP = 1;
   const LUZ = `vec3 tom(vec3 c){c=1.-exp(-c*1.18);return pow(c,vec3(1./1.38));}`;
@@ -113,4 +113,4 @@ void main(){float r=length(v),a=atan(v.y,v.x);float A=a+uT*.35,B=a-uT*.55;float 
     },
     fecha() { ativo = false; App.quadros.delete(desenha); if (gl) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } }
   };
-})();
+});

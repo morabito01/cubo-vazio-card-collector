@@ -1,5 +1,5 @@
 /* A tela como vidro: fotografa o que está na tela, corta em pedaços, trinca e estilhaça em 3D */
-App.vidro = (() => {
+App.vidro = App.efeito3d('vidro', ['vidro'], () => {
   const tela = App.$('#vidro'), gl = tela.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true }), { sorte } = App;
   let suga = null, cacos = [], ativo = false, W = 1, H = 1, apaga = 0, solto = false, brilho = .5, camera = 0, prog, U = {}, buf, tex, tinta = [1, .82, .86], halo = [.9, .10, .16];
   if (gl) {
@@ -59,4 +59,4 @@ void main(){vec3 c=texture2D(uS,v.xy/uR).rgb;float g=dot(c,vec3(.3,.5,.2));c=mix
       const R = Math.hypot(W, H) / 2; solto = true; camera = 0; for (const c of cacos) { const dx = c.cx - x, dy = c.cy - y, d = Math.hypot(dx, dy) || 1, k = 1 - Math.min(1, d / R), q = R * forca; c.vx = dx / d * q * sorte(.5, 1.5) * (.6 + k); c.vy = dy / d * q * sorte(.5, 1.4) * (.6 + k) - q * .35; c.vz = q * sorte(-.3, 2.1) * (.4 + k); c.wx = sorte(-8, 8); c.wy = sorte(-8, 8); c.wz = sorte(-4, 4); c.espera = d / R * .10; }
     }
   };
-})();
+});

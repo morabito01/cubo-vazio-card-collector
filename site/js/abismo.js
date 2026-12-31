@@ -1,5 +1,5 @@
 /* Fumaça preta densa e buraco negro com distorção da luz, desenhados por cima da tela */
-App.abismo = (() => {
+App.abismo = App.efeito3d('abismo', ['abismo'], () => {
   const tela = App.$('#abismo'), gl = tela.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   const est = { x: 0, y: 0, fumaca: 0, buraco: 0, disco: 0, gira: 0, abre: 0, clarao: 0 }; let ativo = false, t0 = 0, U = {}, tex, u = 1;
   if (!gl) return { est, abre() { }, fecha() { } };
@@ -50,4 +50,4 @@ void main(){
     },
     fecha() { ativo = false; App.quadros.delete(desenha); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
   };
-})();
+});

@@ -1,6 +1,6 @@
 /* Abertura: a serpente entra, dá a volta, morde o próprio rabo; as runas acendem, o cubo vazio se forma, o nome aparece e tudo vira a logo do menu.
    A serpente é a própria logo (img/logo.webp) dobrada ao longo de um caminho: no fim cada ponto cai exatamente no lugar. */
-App.intro = (() => {
+App.intro = App.efeito3d('intro', ['intro'], () => {
   const { $, animar, mistura: M, E, sorte } = App, tela = $('#intro'), botao = $('#comecar'), P = App.particulas, TAU = Math.PI * 2, CX = 623, CY = 457, RM = 295, G = Math.PI / 180;
   const A0 = -77 * G, JUNTA = 235 * G, AF = 304 * G, U0 = 2700;   // rabo, começo da cabeça, fim da cabeça; comprimento do caminho de entrada
   const est = { resta: 0, viva: 1, runas: -1, fundo: 1, cobra: 0, cubo: 0, liso: 0, giro: 0, nome: 0, sub: 0, bote: 0, anel: 0, olho: 1, calor: 0 }, lugar = { x: 0, y: 0, s: 1 };
@@ -124,4 +124,4 @@ void main(){vec2 px=vec2(v.x*.5+.5,.5-v.y*.5)*uR,q=(px-uP.xy)/uP.z+vec2(4.,153.)
     corpo.classList.remove('em-intro', 'sai-intro'); if (App.conta.est.modo === 'espera') corpo.classList.add('em-login'); await App.esperar(.12); ativo = false; App.quadros.delete(desenha); removeEventListener('resize', mede); gl.clear(gl.COLOR_BUFFER_BIT);
   }
   return { roda, espera, est, lugar };
-})();
+});

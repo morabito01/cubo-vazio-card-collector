@@ -25,8 +25,20 @@ window.App = (() => {
   /* na versão oficial cada arquivo leva a versão no endereço (window.VERSOES): assim uma atualização no meio do jogo nunca mistura arquivo velho com novo */
   const versao = u => window.VERSOES?.[u] ? `${u}?v=${window.VERSOES[u]}` : u;
   const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = versao(src); s.onload = ok; s.onerror = no; document.head.append(s); });
+  /* EFEITOS 3D: celular e tablet só aguentam umas 8 telas WebGL ao mesmo tempo; passando disso, o aparelho apaga a mais antiga (o fundo) e ela fica branca.
+     Por isso cada efeito só cria a tela dele no primeiro uso, e solta3d() devolve as que não estão mais em cena. */
+  const vivos3d = new Map(), telas3d = new WeakMap(), pega = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (tipo, op) { const c = pega.call(this, tipo, op); if (c && /webgl/.test(tipo)) telas3d.set(this, c); return c; };
+  const efeito3d = (nome, telas, fabrica) => {
+    let obra = null; const solta = () => {
+      if (!obra) return; obra = null; vivos3d.delete(nome);
+      for (const id of telas) { const c = document.getElementById(id); if (!c) continue; telas3d.get(c)?.getExtension('WEBGL_lose_context')?.loseContext(); const n = c.cloneNode(false); n.width = n.height = 1; c.replaceWith(n); }
+    };
+    return new Proxy({}, { get: (_, k) => { if (!obra) { obra = fabrica(); vivos3d.set(nome, solta); } return obra[k]; }, has: () => true });
+  };
+  const solta3d = (menos = []) => { for (const [n, f] of [...vivos3d]) if (!menos.includes(n)) f(); };
   return {
-    script, versao, movel: matchMedia('(pointer:coarse)').matches, E, animar, mistura, rgb, $, cria, quadros, reduz, passo,
+    efeito3d, solta3d, script, versao, movel: matchMedia('(pointer:coarse)').matches, E, animar, mistura, rgb, $, cria, quadros, reduz, passo,
     esperar: s => animar(s, () => {}, E.linear),
     sorte: (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a),
     get agora() { return agora; }, manual: v => { manual = v; },

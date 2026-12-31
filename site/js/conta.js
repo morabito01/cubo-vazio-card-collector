@@ -27,7 +27,7 @@ App.conta = (() => {
       const p = s.exists ? s.data() : { cristais: 0, pacotes: {} }; App.armazem.presente(p); if (s.metadata.fromCache) return; const v = visto || { cristais: 0, pacotes: {} }, ganhos = [], dc = (p.cristais || 0) - (v.cristais || 0); if (dc > 0) ganhos.push(`${dc.toLocaleString('pt-BR')} cristais`);
       for (const q of PACOTES) { const n = (p.pacotes?.[q.id] || 0) - (v.pacotes?.[q.id] || 0); if (n > 0) ganhos.push(`${n}× ${q.nome}`); } if (ganhos.length) { aviso(`Você ganhou ${ganhos.join(' e ')}!`); App.fx('rara', .7); } visto = { cristais: p.cristais || 0, pacotes: { ...p.pacotes } }; try { localStorage.setItem(K, JSON.stringify(visto)); } catch { }
     }, () => { });
-    App.roleta.liga(db.doc(`data/users/${est.id}/roleta`), publica); App.exclusivo.liga(est.id, est.nome);
+    App.roleta.liga(db.doc(`data/users/${est.id}/roleta`), publica); App.exclusivo.liga(est.id, est.nome); App.novidades.liga(db, est.nome);
     App.perfil.liga({ id: est.id, nome: est.nome, db, criado: f.criado });
     pronto('conta');
   };

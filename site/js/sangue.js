@@ -1,5 +1,5 @@
 /* Frases de terror na tela e sangue escorrendo, que derrete o que estava embaixo e depois escoa */
-App.sangue = (() => {
+App.sangue = App.efeito3d('sangue', ['sangue'], () => {
   const tela = App.$('#sangue'), gl = tela.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }), pal = App.$('#frases'), { sorte } = App;
   const est = { cobre: 0, derrete: 0, escoa: 0 }; let ativo = false, t0 = 0, u = 1, U = {};
   /* modo: 'preto' (fundo preto, letra vermelha), 'vermelho' (o inverso) ou 'solto' (sem fundo) */
@@ -52,4 +52,4 @@ void main(){
     soltaFoto() { foto = 0; },
     fecha() { document.body.classList.remove('cinema'); ativo = false; App.quadros.delete(desenha); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); cala(); }
   };
-})();
+});

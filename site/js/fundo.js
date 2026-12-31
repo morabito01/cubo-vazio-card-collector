@@ -1,9 +1,9 @@
 /* Cenário (crepúsculo, eclipse, montanhas) e aura das cartas, desenhados na placa de vídeo */
 App.fundo = (() => {
   const tela = App.$('#fundo'), gl = tela.getContext('webgl', { antialias: false, alpha: false });
-  const est = { foco: [0, 0], eclipse: .3, escuro: 0, flash: [0, 0, 0], tom: [1, 1, 1], tinge: 0, ret: null, aura: 0, forca: 0, carga: 0 };
+  const est = { foco: [0, 0], eclipse: .3, escuro: 0, flash: [0, 0, 0], tom: [1, 1, 1], tinge: 0, ret: null, aura: 0, forca: 0, carga: 0, praia: 0 };
   if (!gl) return { est, mede() { }, liga() { } };
-  const auras = []; let prog, U = {}, escala = App.movel ? .5 : .6, lento = 0, vez = 0;
+  const auras = []; let prog, U = {}, escala = App.movel ? .5 : .6, lento = 0, vez = 0, caiu = false;
   const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FS = () => `precision highp float;
 uniform vec2 uR,uFoco;uniform float uT,uEcl,uEsc,uF,uK,uU;uniform vec4 uC;uniform vec3 uFl;uniform vec4 uTom;uniform int uA;uniform sampler2D uN;
@@ -36,6 +36,8 @@ void main(){
   c+=uFl;c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/170.;
   gl_FragColor=vec4(c,1.);}`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+  /* nunca fica branco: se o aparelho desligar esta tela, ela se esconde (fica o escuro de trás) e volta quando ele devolver */
+  tela.addEventListener('webglcontextlost', e => { e.preventDefault(); caiu = true; tela.style.visibility = 'hidden'; App.solta3d?.(['praia']); }); tela.addEventListener('webglcontextrestored', () => { caiu = false; liga(); tela.style.visibility = ''; });
   const liga = () => {
     prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS())); gl.linkProgram(prog); gl.useProgram(prog);
     for (const n of ['uR', 'uFoco', 'uT', 'uEcl', 'uEsc', 'uF', 'uK', 'uU', 'uC', 'uFl', 'uTom', 'uA', 'uN']) U[n] = gl.getUniformLocation(prog, n);
@@ -46,12 +48,12 @@ void main(){
   };
   const mede = () => { const u = App.dpr(1.5) * Math.min(escala, App.prefs.leve ? .4 : 1); tela.width = Math.round(innerWidth * u); tela.height = Math.round(innerHeight * u); tela.u = tela.height / innerHeight; };
   const desenha = (dt, t) => {
-    if (document.body.classList.contains('em-luta')) return;
+    if (caiu || document.body.classList.contains('em-luta')) return;
     /* no celular o cenário parado é refeito um quadro sim, um não: sobra placa de vídeo para as cartas */
     if (App.movel && dt && dt < .024 && !est.ret && !est.flash[0] && (vez ^= 1)) return;
     if (dt > (App.movel ? .026 : .034)) { if (++lento > 40 && escala > .3) { escala -= .12; lento = 0; mede(); } } else if (lento) lento -= .5;
     gl.viewport(0, 0, tela.width, tela.height); const r = est.ret || { x: 0, y: 0, l: 1, a: 1 };
-    gl.uniform2f(U.uR, innerWidth, innerHeight); gl.uniform2f(U.uFoco, ...est.foco); gl.uniform1f(U.uT, t); gl.uniform1f(U.uEcl, est.eclipse); gl.uniform1f(U.uEsc, est.escuro);
+    gl.uniform2f(U.uR, innerWidth, innerHeight); gl.uniform2f(U.uFoco, ...est.foco); gl.uniform1f(U.uT, t); gl.uniform1f(U.uEcl, est.eclipse); gl.uniform1f(U.uEsc, 1 - (1 - est.escuro) * (1 - est.praia));
     gl.uniform1f(U.uF, est.ret ? est.forca : 0); gl.uniform1f(U.uK, est.carga); gl.uniform1f(U.uU, tela.u); gl.uniform4f(U.uC, r.x, r.y, r.l, r.a); gl.uniform3f(U.uFl, ...est.flash); gl.uniform4f(U.uTom, ...est.tom, est.tinge); gl.uniform1i(U.uA, est.aura);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };

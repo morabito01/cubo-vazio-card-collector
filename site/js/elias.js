@@ -1,6 +1,6 @@
 /* Elias: fadinhas trazem purpurina, um livro roxo em 3D aparece na frente da carta, brilha, abre, folheia sozinho cada vez mais rápido,
    um círculo de transmutação se desenha em volta e tudo explode em roxo. Livro, capa, páginas, runas e fadas são desenhados aqui, só quando a carta vai sair. */
-App.elias = (() => {
+App.elias = App.efeito3d('elias', ['elias'], () => {
   const { $, sorte } = App, TAU = Math.PI * 2, tela = $('#elias'), LP = .72, ESP = .17;
   const est = {}, zero = { noite: 0, abreCeu: 0, fada: 0, junta: 0, livro: 0, abre: 0, vira: .05, ritmo: 0, brilho: 0, halo: 0, circ: 0, gira: 0, circG: 0, circE: 1, expl: 0, clarao: 0, rx: 0, ry: 0, rz: 0, oy: 0, esc: 1, treme: 0 };
   let gl = null, pg = {}, tex = [], bufV, ativo = false, t0 = 0, u = 1, fadas = [], brilhos = [], folhas = [], soltas = [], prox = 0, V = new Float32Array(9 * 9000), nv = 0, W = 1, H = 1;
@@ -170,4 +170,4 @@ void main(){vec2 p=vU.xy;float r=length(p);if(r>1.6)discard;vec3 c=vec3(0.);floa
     explode() { est.livro = est.circ = est.halo = est.ritmo = 0; folhas = []; const q = App.prefs.leve ? 14 : 30; for (let i = 0; i < q; i++) { const a = i / q * TAU + sorte(.3), v = sorte(380, 1350) * est.k; soltas.push({ x: Math.cos(a) * 30, y: Math.sin(a) * 30, z: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 120, vz: sorte(-200, 620) * est.k, a: sorte(TAU), b: sorte(TAU), c: sorte(TAU), ga: sorte(-7, 7), gb: sorte(-7, 7), gc: sorte(-5, 5), e: est.S * sorte(.26, .5), t: 0, v: sorte(1.2, 2.3) }); } },
     fecha() { ativo = false; App.quadros.delete(desenha); fadas = []; brilhos = []; folhas = []; soltas = []; if (gl) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } }
   };
-})();
+});

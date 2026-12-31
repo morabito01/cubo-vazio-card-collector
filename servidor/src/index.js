@@ -53,7 +53,24 @@ const giraExclusivo = async (env, eu, pago, sorte = acaso) => {
   for (let n = 1; n <= EXCLUSIVOS; n++) if (!l.some(x => x.n === n) && await salva([{ update: { name: `${base(env)}/exclusivos/${n}`, ...poe({ uid: eu.uid, nome: f.nome || '', quando: h }) }, currentDocument: { exists: false } }, marca])) return { ...situacao(await exclusivos(env)), ganhou: true, numero: n };
   return nada;
 };
-export const paraTeste = { giraExclusivo };
+/* ---- novidades: "Fulano tirou tal carta", ao vivo para todo mundo ----
+   novidades/ultimas  as últimas 20 (o jogo escuta este documento)     avisados/<uid>  até que carta a pessoa já foi anunciada
+   Só anuncia carta que está mesmo na coleção da pessoa e que chegou depois do último anúncio dela. */
+const ANUNCIA = /^[a-z0-9-]{2,34}-(verao|mitica)$/, NOVIDADES = 20;
+const anuncia = async (env, eu, ids) => {
+  ids = [...new Set((Array.isArray(ids) ? ids : []).filter(x => typeof x === 'string' && ANUNCIA.test(x)))].slice(0, 13); if (!ids.length) return { ok: false };
+  const caro = 'O servidor do jogo não respondeu. Tente de novo em instantes.', doc = async p => { const r = await banco(env, `${base(env)}/${p}`); if (r.status === 404) return null; if (!r.ok) throw new Falha(502, caro); return r.json(); };
+  const [f, col, av] = await Promise.all([le(env, 'jogadores/' + eu.uid), doc(`data/users/${eu.uid}/colecao`), le(env, 'avisados/' + eu.uid)]); if (!f?.nome || !col) return { ok: false };
+  const tem = col.fields?.cartas?.mapValue?.fields || {}, quando = id => { const u = tem[id]?.mapValue?.fields?.ultima; return u ? +(u.integerValue ?? u.doubleValue ?? 0) : 0; }, ate = av?.ate || 0, h = Date.now();
+  const novas = ids.filter(id => quando(id) > ate && Math.abs(h - quando(id)) < 864e5); if (!novas.length) return { ok: false };
+  const nome = `${base(env)}/novidades/ultimas`;
+  for (let i = 0; i < 5; i++) {
+    const d = await doc('novidades/ultimas'); let l = []; try { l = JSON.parse(tira(d || {}).lista) || []; } catch { } const t = Math.max(h, (l[0]?.t || 0) + 1);
+    const q = await banco(env, `${base(env)}:commit`, { writes: [{ update: { name: nome, ...poe({ lista: JSON.stringify([{ n: f.nome, c: novas, t }, ...l].slice(0, NOVIDADES)) }) }, currentDocument: d ? { updateTime: d.updateTime } : { exists: false } }, { update: { name: `${base(env)}/avisados/${eu.uid}`, ...poe({ ate: Math.max(...novas.map(quando)) }) } }] });
+    if (q.ok) return { ok: true }; const j = await q.json().catch(() => ({})); if (q.status !== 409 && !['ALREADY_EXISTS', 'FAILED_PRECONDITION', 'ABORTED'].includes(j.error?.status)) throw new Falha(502, caro); await new Promise(r => setTimeout(r, 60 + Math.random() * 200 * (i + 1)));
+  } return { ok: false };
+};
+export const paraTeste = { giraExclusivo, anuncia };
 
 /* ---- idade ---- */
 const anos = n => { const d = /^(\d{4})-(\d\d)-(\d\d)/.exec(n || ''); if (!d) return null; const h = new Date(), a = h.getUTCFullYear() - d[1], m = h.getUTCMonth() + 1 - d[2]; return m < 0 || m === 0 && h.getUTCDate() < +d[3] ? a - 1 : a; };
@@ -95,6 +112,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
     try {
       if (rota === 'POST /aviso/pix') { const c = await req.json().catch(() => ({})), id = String(u.searchParams.get('data.id') || c.data?.id || ''); if (!await assinado(env, req, id)) return diz({ erro: 'assinatura' }, 401); if ((c.type || u.searchParams.get('type')) === 'order') await confere(env, id); return diz({ ok: true }); }
+      if (rota === 'POST /novidade') { const eu = await quem(env, req), c = await req.json().catch(() => ({})); return diz(await anuncia(env, eu, c.cartas)); }
       if (rota === 'GET /exclusivo') { await quem(env, req); return diz(situacao(await exclusivos(env))); }
       if (rota === 'POST /exclusivo') { const eu = await quem(env, req), c = await req.json().catch(() => ({})); return diz(await giraExclusivo(env, eu, c.pago === true)); }
       if (rota === 'GET /idade') return diz(await idade(env, await pessoa(env, req)));

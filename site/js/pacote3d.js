@@ -49,13 +49,18 @@ void main(){
   if(uSome>0.){float b=n0-(uSome*1.5-.15);col+=(uVar>3.5?vec3(1.,.72,.20):uVar>2.5?vec3(.66,.22,1.):uVar>1.5?vec3(1.,.35,.75):mix(vec3(1.,.34,.10),vec3(.10,.45,1.),uVar))*exp(-b*24.)*2.2+vec3(1.,.85,.6)*exp(-b*80.)*2.;}
   vec3 puro=A.rgb*(.90+.10*dif)+L*.05;float quente=clamp(uLuz*.5+uSome*3.,0.,1.);col=mix(pow(1.-exp(-col*1.25),vec3(1./1.75)),puro+col*quente*.6,imp);gl_FragColor=vec4(col,1.);}`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
-  const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(pg)); gl.useProgram(pg);
-  const U = {}; for (const n of ['uR', 'uP', 'uG', 'uRasgo', 'uVoa', 'uTopo', 'uA', 'uB', 'uL', 'uT', 'uLuz', 'uSome', 'uBri', 'uVar']) U[n] = gl.getUniformLocation(pg, n);
+  let pg; const U = {};
   const malha = (y0, y1, nx, ny) => { const o = []; for (let j = 0; j < ny; j++)for (let i = 0; i < nx; i++) { const X = [i / nx, (i + 1) / nx], Y = [y0 + (y1 - y0) * j / ny, y0 + (y1 - y0) * (j + 1) / ny]; o.push(X[0], Y[0], X[0], Y[1], X[1], Y[0], X[1], Y[0], X[0], Y[1], X[1], Y[1]); } return o; };
   const m0 = malha(.085, 1, 28, 44), m1 = malha(0, .115, 44, 8), nb = m0.length / 2, nt = m1.length / 2;
+  const monta = () => {
+    pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(pg)); gl.useProgram(pg);
+    for (const n of ['uR', 'uP', 'uG', 'uRasgo', 'uVoa', 'uTopo', 'uA', 'uB', 'uL', 'uT', 'uLuz', 'uSome', 'uBri', 'uVar']) U[n] = gl.getUniformLocation(pg, n);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...m0, ...m1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pg, 0, 'a');
   gl.vertexAttribPointer(gl.getAttribLocation(pg, 'a'), 2, gl.FLOAT, false, 0, 0); gl.enable(gl.DEPTH_TEST);
-  const texs = {};
+  }; monta();
+  let caiu = false, pedidos = [];
+  let texs = {};
+  tela.addEventListener('webglcontextlost', e => { e.preventDefault(); caiu = true; tela.style.visibility = 'hidden'; App.solta3d?.(['praia']); }); tela.addEventListener('webglcontextrestored', async () => { monta(); texs = {}; for (const k in proprias) delete proprias[k]; posta = null; for (const [i, pac] of pedidos.entries()) { try { const q = await Promise.all([textura(pac.arte), textura(pac.relevo)]); if (i) proprias[pac.variante] = q; else { geral = q; gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1); } } catch { } } posta = null; caiu = false; tela.style.visibility = ''; });
   const textura = url => texs[url] ||= new Promise(async (ok, erro) => {
     if (location.protocol === 'file:' && !window.TEXTURAS_LOCAIS) await new Promise(r => { const s = document.createElement('script'); s.src = 'img/texturas-locais.js'; s.onload = s.onerror = r; document.head.append(s); });
     const i = new Image(); i.onerror = erro;
@@ -65,6 +70,7 @@ void main(){
   let limpo = false, geral = null, posta = null; const proprias = {};
   const mede = () => { const d = App.dpr(2); const [l, a] = area(); tela.width = l * d; tela.height = a * d; };
   const desenha = (dt, t) => {
+    if (caiu) return;
     const vis = [p4, p3, p2, p].filter(q => q.visivel && q.alt >= 2 && (q.variante < 4 || proprias[q.variante])); if (!vis.length) { if (!limpo) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); limpo = true; } return; }
     limpo = false; gl.viewport(0, 0, tela.width, tela.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     for (const p of vis) {
@@ -77,8 +83,9 @@ void main(){
   return {
     p, p2, p3, p4, PROP, RASGO, mede,
     /* embalagem com arte própria: até ela chegar, o pacote dessa variante fica escondido */
-    async propria(pac) { const q = await Promise.all([textura(pac.arte), textura(pac.relevo)]); proprias[pac.variante] = q; posta = null; }, tem: v => v < 4 || !!proprias[v],
+    async propria(pac) { pedidos.push(pac); const q = await Promise.all([textura(pac.arte), textura(pac.relevo)]); proprias[pac.variante] = q; posta = null; }, tem: v => v < 4 || !!proprias[v],
     async carregar(pac) {
+      pedidos.unshift(pac);
       const [a, b] = await Promise.all([textura(pac.arte), textura(pac.relevo)]);
       geral = [a, b]; gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
       mede(); p.visivel = true; App.quadros.add(desenha);

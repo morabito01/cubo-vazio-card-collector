@@ -1,5 +1,5 @@
 /* Nero em 3D: relevo esculpido sobre a arte da carta, com luz, câmera, respiração e cabeça que se move */
-App.nero3d = (() => {
+App.nero3d = App.efeito3d('nero3d', ['nero'], () => {
   const tela = App.$('#nero'), est = { luz: 0, olho: 0, fundo: 0, alfa: 1, some: 0, giro: 0, sobe: 0, perto: 0, cab: 0, cabY: 0, cabZ: 0, raio: 0, vento: 0, inclina: 0, brilho: 0, onda: 0, segue: 1 };
   let gl = null, pg, pf, U, UF, pecas = [], quadro, ativo = false, t0 = 0, carga = null, ASP = 1, pisca = 0, prox = 2.4; const olhar = { x: 0, y: 0 };
   const VS = `#version 300 es
@@ -127,4 +127,4 @@ void main(){vec2 q=v*vec2(uAsp,1.);
     },
     fecha() { ativo = false; App.quadros.delete(desenha); if (gl) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } }
   };
-})();
+});

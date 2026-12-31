@@ -1,6 +1,6 @@
 /* Loki: a noite fecha, um cosmos verde nasce, dois olhos e um sorriso aparecem no escuro e as correntes tomam a tela.
    Cosmos num shader; rosto e correntes em 2D, com os elos desenhados uma vez só. Tudo é criado só quando a carta vai sair. */
-App.loki = (() => {
+App.loki = App.efeito3d('loki', ['loki', 'correntes'], () => {
   const { $, sorte } = App, TAU = Math.PI * 2, tela = $('#loki'), tc = $('#correntes'), g = tc.getContext('2d');
   const est = { x: 0, y: 0, noite: 0, cosmo: 0, olho: 0, brilho: 0, riso: 0, treme: 0, chifre: 0, luz: 0, abre: 0 }; let gl = null, U = {}, ativo = false, t0 = 0, u = 1, dc = 1, elos = null, fios = [], cacos = [], aperto = 0;
   const FS = `precision highp float;uniform vec2 uR,uC;uniform float uT,uU,uN,uK,uO,uB,uS,uH,uL,uA;
@@ -118,4 +118,4 @@ void main(){
     },
     fecha() { ativo = false; App.quadros.delete(desenha); fios = []; cacos = []; if (gl) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, tc.width, tc.height); tc.width = tc.height = 1; }
   };
-})();
+});

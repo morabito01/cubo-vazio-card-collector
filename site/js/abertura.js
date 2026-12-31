@@ -63,7 +63,7 @@ App.abertura = (() => {
     /* um de cada vez: o sorteio do próximo já sabe do anterior e não repete enquanto faltar */ for (let i = 0; brindeB && i < brindeB.n; i++) { const ed = pacote.edicao && i === brindeB.n - 1 && !brindeB.l.some(x => x.b.edicao === pacote.edicao) ? pacote.edicao : undefined; let b = App.banners.sorteia(ed); if (brindeB.teste) for (let k = 0; k < 30 && brindeB.l.some(x => x.b.id === b.id); k++) b = App.banners.sorteia(ed); brindeB.l.push({ b, reg: brindeB.teste ? null : App.armazem.ganhaBanner(b.id) }); }
   }
   /* sem pacote, direto na carta: teste do ADM (não cobra, não grava) ou resultado de uma fusão */
-  let modo = null, brindeB = null;
+  let modo = null, brindeB = null, praiaAtras = false;
   const direto1 = (m, c) => { modo = { ...m, cena: document.body.dataset.cena, antes: App.teste }; App.teste = m.tipo === 'teste'; pula = false; RUBRO = BRASA[0]; auraPacote = auras[0]; fase = 'abrindo'; document.body.dataset.cena = 'abertura'; new Image().src = c.imagem; const ef = App.efeitos.de(c); App.fx.prepara(['carta-sobe', 'carta-tensao', 'carta-vira', ...(ef.sons || [])]); K.some = 1; viagem = 1; return ef.prepara?.(); };
   /* prêmio que já está na coleção: só a revelação */
   async function premio(id, reg) { const c = App.carta(id); if (fase !== 'casa' || !c) return; await direto1({ tipo: 'premio', id }, c); await revelar([c], [reg]); }
@@ -82,14 +82,14 @@ App.abertura = (() => {
     await revelar([c], [r.registro]);
   }
   async function vir(saem, registro) {
-    fase = 'vindo'; App.fx('pacote-chega', .7); App.fx.prepara(['pacote-tensao', 'pacote-rasga', 'pacote-explode', 'carta-sobe', 'carta-tensao', 'carta-vira', 'clique']); document.body.dataset.cena = 'abertura'; P.solta(26, () => ({ x: K.x + sorte(-1, 1) * K.alt * .3, y: K.y + K.alt * .5, vx: sorte(-90, 90), vy: -sorte(20, 160), ar: 1.5, vida: sorte(.8, 1.7), tam: sorte(3, 7), cor: RUBRO[Math.random() * 3 | 0] }));
+    fase = 'vindo'; if (praiaAtras = pacote.edicao === 'verao') App.praia.fundo(true); App.fx('pacote-chega', .7); App.fx.prepara(['pacote-tensao', 'pacote-rasga', 'pacote-explode', 'carta-sobe', 'carta-tensao', 'carta-vira', 'clique']); document.body.dataset.cena = 'abertura'; P.solta(26, () => ({ x: K.x + sorte(-1, 1) * K.alt * .3, y: K.y + K.alt * .5, vx: sorte(-90, 90), vy: -sorte(20, 160), ar: 1.5, vida: sorte(.8, 1.7), tam: sorte(3, 7), cor: RUBRO[Math.random() * 3 | 0] }));
     await animar(1.15, e => { viagem = e; F.escuro = .42 * e; giroX = -Math.sin(e * Math.PI) * 1.05; K.brilho = e * .25; }, E.vai);
     P.anel({ x: K.x, y: K.y + K.alt * .5, ate: K.alt * .75, achata: .22, vida: .9, cor: RUBRO[0], larg: 14 });
     fase = 'pronto'; await espera('Toque no pacote para abrir'); await abrir(saem, registro);
   }
   async function abrir(saem, registro) {
     fase = 'abrindo'; for (const c of saem) { new Image().src = c.imagem; if (c.moldura !== 'propria') new Image().src = App.raridade(c.raridade).moldura; }
-    F.ret = retPacote; F.aura = auraPacote; App.fx.prepara(saem.flatMap(c => App.efeitos.de(c).sons || [])); for (const c of saem) App.efeitos.de(c).prepara?.(); App.fx('pacote-tensao', .7);
+    F.ret = retPacote; F.aura = auraPacote; App.fx.prepara(saem.flatMap(c => App.efeitos.de(c).sons || [])); for (const c of App.movel ? saem.slice(0, 1) : saem) App.efeitos.de(c).prepara?.(); App.fx('pacote-tensao', .7);
     const L = () => K.alt * App.pacote3d.PROP, topo = () => K.y + (App.pacote3d.RASGO - .5) * K.alt;
     await animar(.85, (e, k) => { treme = k * k * 5; K.brilho = .25 + k * .75; F.forca = k * .5; F.escuro = .42 + k * .3; P.solta(2, () => { const a = sorte(Math.PI * 2), d = sorte(.6, 1) * K.alt; return { x: K.x + Math.cos(a) * d, y: K.y + Math.sin(a) * d, puxa: { x: K.x, y: topo() }, forca: 1300, vida: .9, tam: sorte(2, 5), cor: RUBRO[Math.random() * 4 | 0] }; }); }, E.linear);
     App.fx('pacote-rasga', .9); await animar(.72, e => { K.rasgo = e; K.luz = e * .55; treme = 2.5; const x = K.x + (e - .5) * L(), y = topo(); P.solta(6, () => ({ x, y, vx: sorte(-260, 160), vy: -sorte(40, 520), g: 700, ar: .8, vida: sorte(.4, 1), tam: sorte(1, 2.4), tipo: 'faisca', cor: RUBRO[1 + (Math.random() * 3 | 0)] })); P.solta(1, () => ({ x, y, tipo: 'estrela', tam: sorte(40, 90), vida: .25, cor: '#fff3e0' })); }, E.vai);
@@ -105,10 +105,11 @@ App.abertura = (() => {
   }
   /* Até a carta virar, tudo é igual para qualquer raridade: mesmo verso, mesma luz, mesmo tempo. */
   async function revelar(saem, registro) {
-    fase = 'carta'; const feitas = [], botaoPula = $('#pular'), direto = c => { principal = null; Object.assign(c.s, { giro: 180, ix: 0, iy: 0, alfa: 0 }); c.pinta(); c.el.classList.add('revelada'); feitas.push(c); };
+    fase = 'carta'; const naPraia = praiaAtras, feitas = [], botaoPula = $('#pular'), direto = c => { principal = null; Object.assign(c.s, { giro: 180, ix: 0, iy: 0, alfa: 0 }); c.pinta(); c.el.classList.add('revelada'); feitas.push(c); };
     botaoPula.onclick = () => { pula = true; botaoPula.hidden = true; if (aoTocar) aoTocar(); };
     for (let i = 0; i < saem.length; i++) {
       const c = App.novaCarta(saem[i], camada, tamanho()), ef = c.ef, cx = innerWidth / 2, cy = 44 + (innerHeight - 44 - pe()) / 2, st = c.el.style; c.solto = 0; c.ctx.indice = ef.indice; if (pula) { direto(c); continue; } botaoPula.hidden = i >= saem.length - 1;
+      /* no celular e no tablet, só o efeito desta carta fica ligado */ if (App.movel && i) { App.solta3d(['praia']); ef.prepara?.(); } if (naPraia) App.praia.fundo(true);
       Object.assign(c.s, i ? { x: cx, y: innerHeight * 1.2 + c.alt * .5, esc: .7 } : { x: K.x, y: K.y + K.alt * .02, esc: K.alt * .62 / c.alt }); c.pinta(); mostra($('#conta'), `Carta ${i + 1} de ${saem.length}`);
       if (!i) { await c.move({ y: K.y - K.alt * .16 }, .75, E.sai); F.forca = 0; }
       App.fx('carta-sobe', .55); F.ret = c.ret; F.aura = auraPacote; F.carga = 0; const e0 = F.escuro, g0 = F.tinge, sai = { ...c.s };
@@ -121,11 +122,11 @@ App.abertura = (() => {
       for (const v of ['--tx', '--ty']) st.setProperty(v, '0px');
       const tinge = dur => { const alvo = c.rar.id === 'comum' ? .85 : .92, t0 = F.tinge; F.tom = App.rgb(c.rar.cor).map(v => v / 255); animar(dur, e => { F.tinge = mistura(t0, alvo, e); }); };
       if (ef.cinematica) {
-        $('#conta').classList.remove('visivel'); document.body.classList.add('cinema'); await ef.cinematica(c.ctx, { carta: c, mostraFrente() { c.s.giro = 180; c.pinta(); c.el.classList.add('revelada'); } }); document.body.classList.remove('cinema'); ativas = [c]; P.protege([c.protecao]); animar(.6, e => { c.protecao.forca = e; });
+        $('#conta').classList.remove('visivel'); document.body.classList.add('cinema'); if (naPraia && saem[i].colecao !== 'verao') await App.praia.fundo(false); await ef.cinematica(c.ctx, { carta: c, mostraFrente() { c.s.giro = 180; c.pinta(); c.el.classList.add('revelada'); } }); document.body.classList.remove('cinema'); ativas = [c]; P.protege([c.protecao]); animar(.6, e => { c.protecao.forca = e; });
       } else {
         App.fx('carta-vira', .8); await animar(.85, (e, k) => { c.s.giro = 180 * e; st.setProperty('--zoom', mistura(.95, 1, k) + Math.sin(k * Math.PI) * .07); F.forca = .76 * (1 - Math.min(1, k * 1.4)); c.pinta(); }, E.vai);
         /* carta aberta: agora sim, o efeito da raridade */
-        F.aura = ef.indice; F.forca = 0; F.carga = 0; c.el.classList.add('revelada'); tinge(ef.giro.voltas ? .9 : .5);
+        F.aura = ef.indice; F.forca = 0; F.carga = 0; c.el.classList.add('revelada'); if (naPraia) App.praia.luz({ comum: .82, incomum: .66, epica: .5, lendaria: .5 }[c.rar.id] || .5); tinge(ef.giro.voltas ? .9 : .5);
         if (ef.sons?.[1]) App.fx(ef.sons[1], .9); await ef.carga(c.ctx); const g = ef.giro, z0 = parseFloat(st.getPropertyValue('--zoom')) || 1, f0 = F.forca, x0 = F.escuro; ef.impacto(c.ctx); if (ef.sons) App.fx(ef.sons[0], 1);
         if (F.forca <= ef.forca) { animar(.6, e => { F.forca = mistura(f0, ef.forca, e); }); if (!g.voltas) animar(.7, e => { F.escuro = mistura(x0, ef.escuro, e); }); }
         ativas = [c]; P.protege([c.protecao]); animar(g.voltas ? g.dur * .9 : .2, e => { c.protecao.forca = e; }, E.entra);
@@ -146,14 +147,16 @@ App.abertura = (() => {
     const h = m.w / App.PROP; return new Map(cs.map((c, i) => { const l = i / m.col | 0, n = Math.min(m.col, cs.length - l * m.col); return [c, { x: (i % m.col - (n - 1) / 2) * (m.w + gap), y: (l - (m.lin - 1) / 2) * (h + gap), alt: h }]; }));
   };
   async function resultado(cs, registro) {
+    App.solta3d(['praia']); if (praiaAtras) App.praia.fundo(true).then(() => App.praia.luz(.62));
+    if (!App.teste && modo?.tipo !== 'premio') App.novidades.conta(cs.map(c => c.carta.id));
     fase = 'fim'; mostra($('#conta'), modo?.tipo === 'teste' || origem?.teste ? 'Teste: não entra na coleção' : modo?.tipo === 'premio' ? 'Você ganhou na roleta' : modo ? 'Da fusão nasceu' : 'Você encontrou'); const base = innerWidth < 640 ? 300 : 250, pos = arruma(cs, Math.min(innerWidth - 40, 1240), innerHeight - base, innerWidth < 700 ? 14 : cs.length > 5 ? 24 : 34), oy = (innerHeight - base) / 2 + 92, melhor = cs.reduce((a, b) => App.ordem(b.carta.raridade) > App.ordem(a.carta.raridade) ? b : a);
     { const e0 = F.escuro, t0 = F.tom, t1 = App.rgb(melhor.rar.cor).map(v => v / 255); animar(.8, e => { F.escuro = mistura(e0, .72, e); F.tom = t1.map((v, j) => mistura(t0[j], v, e)); }); }
     await Promise.all(cs.map(async (c, i) => { const p = pos.get(c), al = { x: innerWidth / 2 + p.x, y: oy + p.y, esc: p.alt / c.alt }; Object.assign(c.s, { ...al, y: al.y + 90, esc: al.esc * .8, alfa: 0, incl: 0 }); c.pinta(); await esperar(.05 + i * (cs.length > 5 ? .09 : .16)); await c.move({ ...al, alfa: 1 }, .6, E.passa); c.el.classList.add('no-resultado'); if (registro[i].nova) { const n = App.cria('em', 'nova', c.el); n.textContent = 'Nova'; n.style.setProperty('--inv', 1 / al.esc); } }));
     F.ret = melhor.ret; F.aura = melhor.ef.indice; animar(.9, e => { F.forca = melhor.ef.forca * .75 * e; });
     cs.forEach(c => { c.ritmo = .5; c.ctx.u *= .7; c.protecao.forca = 1; }); ativas = [...cs].sort((a, b) => App.ordem(b.carta.raridade) - App.ordem(a.carta.raridade)).slice(0, 4); P.protege(cs.map(c => c.protecao));
-    const b = $('#continuar'), d = $('#denovo'), fim = $('#fim'); $('span', d).innerHTML = modo ? (modo.tipo === 'teste' ? 'Ver de novo' : 'Fundir de novo') : `Abrir outro ${App.loja.cristal}${App.loja.num(pacote.preco)}`; d.hidden = modo?.tipo === 'premio' ? true : modo ? modo.tipo === 'fusao' && !App.fusao.pode(modo.de) : origem?.teste ? false : pacote.exclusivo ? !App.armazem.gratis(pacote.id) : !App.teste && App.armazem.cristais < pacote.preco && !App.armazem.gratis(pacote.id); if (origem?.teste) $('span', d).textContent = 'Abrir outro de teste'; const gr = !modo && !origem?.teste && App.armazem.gratis(pacote.id); if (gr) $('span', d).textContent = `Abrir outro grátis ×${gr}`; d.classList.toggle('azul', !modo && pacote.variante === 1), d.classList.toggle('roxa', !modo && pacote.variante === 3); fim.classList.add('visivel'); b.disabled = d.disabled = false; b.focus({ preventScroll: true });
+    const b = $('#continuar'), d = $('#denovo'), fim = $('#fim'); $('span', d).innerHTML = modo ? (modo.tipo === 'teste' ? 'Ver de novo' : 'Fundir de novo') : `Abrir outro ${App.loja.cristal}${App.loja.num(pacote.preco)}`; d.hidden = modo?.tipo === 'premio' ? true : modo ? modo.tipo === 'fusao' && !App.fusao.pode(modo.de) : origem?.teste ? false : pacote.exclusivo ? !App.armazem.gratis(pacote.id) : !App.teste && App.armazem.cristais < pacote.preco && !App.armazem.gratis(pacote.id); if (origem?.teste) $('span', d).textContent = 'Abrir outro de teste'; const gr = !modo && !origem?.teste && App.armazem.gratis(pacote.id); if (gr) $('span', d).textContent = `Abrir outro grátis ×${gr}`; d.classList.toggle('azul', !modo && pacote.variante === 1), d.classList.toggle('roxa', !modo && pacote.variante === 3); d.classList.toggle('sol', !modo && pacote.variante === 4); fim.classList.add('visivel'); b.disabled = d.disabled = false; b.focus({ preventScroll: true });
     const outro = await new Promise(ok => { b.onclick = () => ok(false); d.onclick = () => ok(true); }); b.onclick = d.onclick = null; b.disabled = d.disabled = true; fim.classList.remove('visivel'); mostra($('#conta'), ''); ativas = []; P.protege([]);
-    animar(.45, e => { F.forca *= 1 - e; }); await Promise.all(cs.map((c, i) => esperar(i * .05).then(() => c.move({ y: c.s.y - 70, alfa: 0 }, .4, E.entra)))); cs.forEach(c => c.tira()); F.ret = null; F.forca = 0;
+    animar(.45, e => { F.forca *= 1 - e; }); await Promise.all(cs.map((c, i) => esperar(i * .05).then(() => c.move({ y: c.s.y - 70, alfa: 0 }, .4, E.entra)))); cs.forEach(c => c.tira()); F.ret = null; F.forca = 0; if (praiaAtras) { await App.praia.sai(); praiaAtras = false; } App.solta3d();
     volta(outro);
   }
   async function volta(outro) {

@@ -339,7 +339,7 @@ App.efeitos = (() => {
       const espuma = (q, x, y, v, larg = 30) => P.solta(q, i => { const a = -Math.PI / 2 + sorte(-1.25, 1.25), z = sorte(.25, 1) * v * u; return { x: x + sorte(-larg, larg) * u, y, vx: Math.cos(a) * z, vy: Math.sin(a) * z, g: 900 * u, ar: .7, vida: sorte(.6, 1.6), tam: i % 3 ? sorte(3, 10) * u : sorte(1.5, 3) * u, tipo: i % 3 ? 'ponto' : 'faisca', cor: mar[i % 4 === 3 ? 2 : i % 2] }; });
       /* 1. uma onda sobe e cobre tudo */
       Q.abre(); P.limpa(); som?.abaixa(.08, 1.2); App.fx('praia-onda', 1); App.tremer(5, 1.3); await App.animar(1.45, e => { S.onda = A(-.2, 1.32, e); }, suave);
-      el.visibility = 'hidden'; F.aura = c.indice; F.forca = 0; F.tom = [1, .78, .34]; F.tinge = .8; F.escuro = 1; S.dia = 1; S.palmas = .001; S.sol = .35;
+      el.visibility = 'hidden'; F.aura = c.indice; F.forca = 0; F.tom = [1, .78, .34]; F.tinge = .8; F.escuro = 1; S.br = 1; S.dia = 1; S.palmas = .001; S.sol = .35;
       /* 2. ela recua e a praia está lá: sol, coqueiros, gaivotas */
       App.fx('praia-musica', .95); App.fx('praia-volta', .7); App.animar(1.7, e => { S.palmas = Math.max(.001, e); }, E.saiForte); App.animar(2.6, e => { S.sol = A(.35, 1, e); }, E.sai); App.animar(3.6, e => { S.bola = e; }, E.sai); await App.animar(1.7, e => { S.volta = Math.min(1, e * 4); S.onda = A(1.32, -.3, e); }, suave);
       App.fx('praia-gaivota', .75); await dorme(.75);
@@ -354,7 +354,7 @@ App.efeitos = (() => {
       P.solta(190, i => { const a = sorte(TAU), v = sorte(220, 1350) * u, p = P.contorno(R, Math.random(), 2); return { x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 260 * u, g: 760 * u, ar: 1.3, vida: sorte(.9, 2.3), tam: i % 3 ? sorte(3, 11) * u : sorte(1.4, 3) * u, tipo: i % 3 ? 'ponto' : 'faisca', cor: mar[i % 4] }; });
       F.forca = 1.4; App.animar(1.2, e => { F.forca = 1.4 - .3 * e; }); await dorme(2.1);
       /* 5. outra onda lava a praia e fica só a carta */
-      som?.abaixa(1, 2.4); App.fx('praia-onda', .75, 1.12); S.volta = 0; await App.animar(1.15, e => { S.onda = A(-.2, 1.32, e); }, suave); S.dia = 0; S.palmas = 0; F.escuro = .66; F.forca = 1.1; App.fx('praia-volta', .6); await App.animar(1.35, e => { S.volta = Math.min(1, e * 4); S.onda = A(1.32, -.3, e); }, suave); Q.fecha();
+      som?.abaixa(1, 2.4); App.fx('praia-onda', .75, 1.12); S.volta = 0; await App.animar(1.15, e => { S.onda = A(-.2, 1.32, e); }, suave); if (Q.fica) S.br = .8; else { S.dia = 0; S.palmas = 0; } F.escuro = .66; F.forca = 1.1; App.fx('praia-volta', .6); await App.animar(1.35, e => { S.volta = Math.min(1, e * 4); S.onda = A(1.32, -.3, e); }, suave); Q.fecha();
     },
     continuo(c, dt) { /* respingos, brilhos de sol e bolhas subindo */
       const R = c.ret; for (let n = espera(c, dt, 'a', .10); n--;) c.P.solta(1, () => { const p = c.P.contorno(R, Math.random(), sorte(2, 40) * c.u); return { x: p.x, y: p.y, vx: p.nx * sorte(8, 40) * c.u, vy: -sorte(20, 80) * c.u, onda: 20 * c.u, vida: sorte(1.2, 2.6), tam: sorte(2, 7) * c.u, cor: mar[Math.random() * 4 | 0], alfa: .8 }; });

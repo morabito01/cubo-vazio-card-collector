@@ -1,16 +1,16 @@
 /* Férias de verão: uma onda cobre a tela, recua e deixa uma praia ensolarada; a carta chega surfando.
    Céu, mar e areia num shader; coqueiros, gaivotas, bola e prancha em 2D; a onda que cobre a tela fica por cima da carta, em outra camada. */
-App.praia = (() => {
-  const { sorte } = App, TAU = Math.PI * 2, M = (a, b, k) => a + (b - a) * k, nova = (id, antes) => { const c = document.createElement('canvas'); c.id = id; c.setAttribute('aria-hidden', 'true'); antes.before(c); return c; };
-  const cartas = App.$('#cartas3d'), cena = nova('praia', cartas), t2 = nova('praia-2d', cartas), onda = nova('praia-onda', App.$('#particulas')), g = t2.getContext('2d');
-  const est = { dia: 0, sol: 0, onda: -.3, volta: 0, palmas: 0, prancha: 0, px: 0, py: 0, pa: 0, crista: 0, bola: -1 };
-  let A = null, B = null, ativo = false, t0 = 0, u = 1, dc = 1, folha = null, gaivotas = [];
+App.praia = App.efeito3d('praia', ['praia', 'praia-2d', 'praia-onda'], () => {
+  const { sorte } = App, TAU = Math.PI * 2, M = (a, b, k) => a + (b - a) * k, nova = (id, antes) => { const v = document.getElementById(id); if (v) return v; const c = document.createElement('canvas'); c.id = id; c.setAttribute('aria-hidden', 'true'); antes.before(c); return c; };
+  const atras = App.$('#fundo'), F = App.fundo.est, cena = nova('praia', atras), t2 = nova('praia-2d', atras), onda = nova('praia-onda', App.$('#particulas')), g = t2.getContext('2d');
+  const est = { dia: 0, sol: 0, onda: -.3, volta: 0, palmas: 0, prancha: 0, px: 0, py: 0, pa: 0, crista: 0, bola: -1, br: 1 };
+  let A = null, B = null, ativo = false, t0 = 0, u = 1, dc = 1, folha = null, gaivotas = [], fica = false, espera = 0, eu = 0;
   const RUIDO = `precision highp float;uniform vec2 uR;uniform float uT,uU;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
 float renda(vec2 p){float a=abs(n(p)-.5)*2.,b=abs(n(p*2.1+5.)-.5)*2.;return pow(1.-min(a,1.),5.)*.75+pow(1.-min(b,1.),6.)*.55;}`;
-  const CENA = RUIDO + `uniform float uDia,uSol;
+  const CENA = RUIDO + `uniform float uDia,uSol,uBr;
 void main(){vec2 p=vec2(gl_FragCoord.x,uR.y*uU-gl_FragCoord.y)/uU;float m=min(uR.x,uR.y),hz=uR.y*.47,x=p.x/m,y=p.y/m;vec2 sc=vec2(uR.x*.76,M_SOL);vec3 c;
   float dS=length(p-sc)/m;
   if(p.y<hz){float k=p.y/hz;c=mix(vec3(.05,.40,.86),vec3(.50,.84,.98),pow(k,1.15));c=mix(c,vec3(1.,.90,.70),pow(k,7.)*.62);
@@ -26,7 +26,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uR.y*uU-gl_FragCoord.y)/uU;float m=min(uR
       float es=smoothstep(.020,.004,e+.010*n(vec2(x*18.,uT*.6)));c=mix(c,vec3(1.),es);c=mix(c,vec3(1.),renda(vec2(x*12.,e*30.+uT*.3))*smoothstep(.06,.0,e)*.7);c+=vec3(1.,.95,.8)*pow(h(floor(p*.5)),260.)*.8;}
   }
   float an=atan(p.y-sc.y,p.x-sc.x);float ra=pow(n(vec2(an*5.+uT*.05,1.))*n(vec2(an*11.-uT*.07,4.))*2.2,2.);
-  c+=uSol*(vec3(1.,.93,.70)*exp(-dS*dS*160.)*2.4+vec3(1.,.82,.48)*exp(-dS*5.2)*.62+vec3(1.,.88,.60)*ra*exp(-dS*1.35)*.42);c=1.-exp(-c*1.55);c=pow(c,vec3(1.18))*1.10;gl_FragColor=vec4(c,1.)*uDia;}`.replace('M_SOL', 'mix(hz*1.05,hz*.30,uSol)');
+  c+=uSol*(vec3(1.,.93,.70)*exp(-dS*dS*160.)*2.4+vec3(1.,.82,.48)*exp(-dS*5.2)*.62+vec3(1.,.88,.60)*ra*exp(-dS*1.35)*.42);c=1.-exp(-c*1.55);c=pow(c,vec3(1.18))*1.10;gl_FragColor=vec4(c*uBr,1.)*uDia;}`.replace('M_SOL', 'mix(hz*1.05,hz*.30,uSol)');
   const ONDA = RUIDO + `uniform float uO,uV;
 void main(){vec2 p=vec2(gl_FragCoord.x,uR.y*uU-gl_FragCoord.y)/uU;float m=min(uR.x,uR.y),x=p.x/m,y=p.y/m,H=uR.y/m;
   float f=H*(1.-uO)+.050*sin(x*3.1+uT*1.5)+.030*sin(x*7.3-uT*2.3)+(fbm(vec2(x*3.,uT*.7))-.5)*.17,d=y-f;
@@ -74,15 +74,25 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uR.y*uU-gl_FragCoord.y)/uU;float m=min(uR
       const f = (1 - k) * 380 * e; coqueiro(-60 * e - f, H * 1.02, W * (W < 700 ? .10 : .115) - f, H * .20, e * 1.02, -1, t); coqueiro(W + 90 * e + f, H * .86, W * (W < 700 ? .97 : .93) + f, H * .13, e * .84, 1, t + 2); g.globalAlpha = 1;
     }
     crista(est.px, est.py + 90 * e, e * .82, est.crista, t); prancha(est.px, est.py, e * .92, est.pa, est.prancha);
+    if (est.br < .99) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 1 - est.br; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   };
-  const desenha = (dt, t) => { if (!ativo) return; if (A && est.dia > .003) { A.pinta({ uT: t - t0, uDia: est.dia, uSol: est.sol }); A.suja = 1; } else if (A?.suja) { A.limpa(); A.suja = 0; } if (B && est.onda > -.22) { B.pinta({ uT: t - t0, uO: est.onda, uV: est.volta }); B.suja = 1; } else if (B?.suja) { B.limpa(); B.suja = 0; } pinta(t); };
+  /* de fundo, sem carta de verão em cena, 30 quadros por segundo bastam (15 no modo leve): sobra placa de vídeo para as cartas */
+  const desenha = (dt, t) => { if (!ativo) return; F.praia = est.dia; espera += dt; if (fica && est.onda < -.22 && est.prancha < .01 && est.crista < .01 && espera < (App.prefs.leve ? 1 / 16 : 1 / 32)) return; espera = 0; if (A && est.dia > .003) { A.pinta({ uT: t - t0, uDia: est.dia, uSol: est.sol, uBr: est.br }); A.suja = 1; } else if (A?.suja) { A.limpa(); A.suja = 0; } if (B && est.onda > -.22) { B.pinta({ uT: t - t0, uO: est.onda, uV: est.volta }); B.suja = 1; } else if (B?.suja) { B.limpa(); B.suja = 0; } pinta(t); };
   return {
-    est, prepara() { A ||= placa(cena, CENA, ['uDia', 'uSol']); B ||= placa(onda, ONDA, ['uO', 'uV']); folha ||= fazFolha(); },
+    est, prepara() { A ||= placa(cena, CENA, ['uDia', 'uSol', 'uBr']); B ||= placa(onda, ONDA, ['uO', 'uV']); folha ||= fazFolha(); },
+    get fica() { return fica; },
+    /* cenário atrás das cartas enquanto o pacote de verão está sendo aberto */
+    async fundo(liga) {
+      const vez = ++eu; if (liga) { if (!fica) { fica = true; this.abre(); } const d0 = est.dia; App.animar(1.8, e => { if (vez === eu) { est.palmas = Math.max(est.palmas, e); est.sol = Math.max(est.sol, e); est.br = App.mistura(est.br, 1, e); } }, App.E.sai); if (est.bola < 0) App.animar(3.4, e => { est.bola = e; }, App.E.sai); await App.animar(1.1, e => { if (vez === eu) est.dia = App.mistura(d0, 1, e); }); return; }
+      if (!fica) return; const d0 = est.dia; await App.animar(.7, e => { if (vez === eu) { est.dia = d0 * (1 - e); est.palmas = Math.min(est.palmas, 1 - e); } }); if (vez === eu) { est.dia = est.palmas = 0; }
+    },
+    luz(v, dur = .6) { const b0 = est.br; if (fica) App.animar(dur, e => { est.br = App.mistura(b0, v, e); }); },
+    async sai() { if (!fica) return; await this.fundo(false); fica = false; this.fecha(); },
     abre() {
-      this.prepara(); Object.assign(est, { dia: 0, sol: 0, onda: -.3, volta: 0, palmas: 0, prancha: 0, crista: 0, bola: -1 }); u = App.prefs.leve ? .45 : innerWidth < 700 ? .9 : .75; dc = App.dpr(App.prefs.leve ? 1 : 1.5);
+      if (fica && ativo) return; this.prepara(); Object.assign(est, { dia: 0, sol: 0, onda: -.3, volta: 0, palmas: 0, prancha: 0, crista: 0, bola: -1, br: 1 }); document.body.classList.add('na-praia'); u = App.prefs.leve ? .45 : innerWidth < 700 ? .8 : App.movel ? .6 : .75; dc = App.dpr(App.prefs.leve ? 1 : 1.5);
       for (const c of [cena, onda]) { c.width = Math.round(innerWidth * u); c.height = Math.round(innerHeight * u); } t2.width = innerWidth * dc; t2.height = innerHeight * dc; t0 = App.agora; ativo = true; App.quadros.add(desenha);
       gaivotas = Array.from({ length: 5 }, (_, i) => ({ x: i * .21, y: .10 + i * 37 % 5 * .055, v: .055 + i * .012, f: i * 1.9, b: 1 + i % 3 * .16, e: .55 + i % 3 * .28 }));
     },
-    fecha() { ativo = false; App.quadros.delete(desenha); A?.limpa(); B?.limpa(); for (const c of [cena, onda, t2]) c.width = c.height = 1; }
+    fecha() { if (fica) return; ativo = false; F.praia = 0; document.body.classList.remove('na-praia'); App.quadros.delete(desenha); A?.limpa(); B?.limpa(); for (const c of [cena, onda, t2]) c.width = c.height = 1; }
   };
-})();
+});
