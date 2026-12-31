@@ -1,10 +1,10 @@
 /* O pacotinho em 3D: embalagem com relevo metálico, rasgo, luz saindo e desintegração em brasas */
 App.pacote3d = (() => {
   const tela = App.$('#pacote'), gl = tela.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
-  const p = { x: 0, y: 0, alt: 0, rx: 0, ry: 0, rz: 0, luzX: 0, luzY: 0, rasgo: 0, voa: 0, luz: 0, some: 0, brilho: 0, visivel: false, variante: 0 }, p2 = { ...p }, p3 = { ...p };
+  const p = { x: 0, y: 0, alt: 0, rx: 0, ry: 0, rz: 0, luzX: 0, luzY: 0, rasgo: 0, voa: 0, luz: 0, some: 0, brilho: 0, visivel: false, variante: 0 }, p2 = { ...p }, p3 = { ...p }, p4 = { ...p };
   /* no site os pacotes ficam dentro de um quadro (App.area3d); no jogo, na tela toda */
   const PROP = 1024 / 1600, RASGO = .098, area = () => App.area3d ? App.area3d() : [innerWidth, innerHeight];
-  if (!gl) return { p, p2, p3, PROP, RASGO, carregar: async pac => { document.querySelectorAll('.vitrine').forEach(v => { v.style.background = `url(${pac.arte}) center/100% 100%`; }); }, mede() { } };
+  if (!gl) return { p, p2, p3, p4, PROP, RASGO, carregar: async pac => { document.querySelectorAll('.vitrine').forEach(v => { v.style.background = `url(${v.closest('.v4') || v.closest('.com-evento') ? 'img/pacote-verao.webp' : pac.arte}) center/100% 100%`; }); }, mede() { } };
   const VS = `attribute vec2 a;varying vec2 v;varying float vD;uniform vec2 uR;uniform vec3 uP,uG;uniform float uRasgo,uVoa;uniform int uTopo;
 float bojo(vec2 u){vec2 b=abs(u*2.-1.);return pow(max(1.-pow(b.x,2.6),0.),.7)*pow(max(1.-pow(min(b.y/.87,1.),3.2),0.),.62)*.115;}
 void main(){v=a;float L=uP.z*${PROP};vec3 q=vec3((a.x-.5)*L,(a.y-.5)*uP.z,bojo(a)*L);
@@ -42,10 +42,11 @@ void main(){
   float dR=abs(v.y-dente),vivo=rasg*(1.-uVoa*.6);col+=vec3(1.,.82,.55)*vivo*(exp(-dR*150.)*2.4+exp(-dR*34.)*.55)*step(.001,uRasgo);
   if(uTopo==0)col+=(vec3(1.,.72,.42)*exp(-(v.y-dente)*(16.-uLuz*6.))*1.6+vec3(1.,.30,.16)*.35)*uLuz*uLuz;
   col+=uBri*(vec3(1.,.16,.12)*.10+met*vec3(1.,.35,.25)*.35);
-  if(uVar>2.5)col=mix(vec3(col.r*.60+col.b*.25,col.g*.55+col.b*.12,col.r*1.02+col.b*.35),col,imp);
+  if(uVar>3.5){vec3 pr=.5+.5*cos(6.2832*(v.x*.6+v.y*.5+R.x*.5-R.y*.35+uT*.06+vec3(0.,.33,.67)));vec3 fo=pow(A.rgb,vec3(2.3))*(.55+.62*dif)*1.3+L*(.03+.24*A.rgb*A.rgb)+pr*(.012+.10*fr+.10*pow(max(L.r,0.),1.5))+vec3(1.,.95,.8)*gl*.8+fa*vec3(.30,.28,.20)+vec3(1.,.8,.4)*uBri*.12;fo+=vec3(1.,.82,.55)*vivo*(exp(-dR*150.)*2.4+exp(-dR*34.)*.55)*step(.001,uRasgo);if(uTopo==0)fo+=(vec3(1.,.86,.45)*exp(-(v.y-dente)*(16.-uLuz*6.))*1.6+vec3(1.,.70,.25)*.35)*uLuz*uLuz;col=mix(fo,col*vec3(1.12,1.,.72)*1.15,met);imp=0.;}
+  else if(uVar>2.5)col=mix(vec3(col.r*.60+col.b*.25,col.g*.55+col.b*.12,col.r*1.02+col.b*.35),col,imp);
   else if(uVar>1.5){float lu=dot(col,vec3(.42,.38,.20));vec3 pr=.5+.5*cos(6.2832*(v.x*.75+v.y*.55+R.x*.55-R.y*.35+uT*.07+vec3(0.,.33,.67)));vec3 ho=lu*(.35+1.5*pr)+pr*pr*(.05+.16*fr+.22*pow(max(L.r,0.),1.5))*(.35+dif);col=mix(ho+met*(pr*.30+vec3(1.,.95,.9)*.16)*lu*1.6+gem*pr*.35,col,imp);}
   else if(uVar>.5)col=mix(col.bgr*vec3(.62,.92,1.12),col,imp);
-  if(uSome>0.){float b=n0-(uSome*1.5-.15);col+=(uVar>2.5?vec3(.66,.22,1.):uVar>1.5?vec3(1.,.35,.75):mix(vec3(1.,.34,.10),vec3(.10,.45,1.),uVar))*exp(-b*24.)*2.2+vec3(1.,.85,.6)*exp(-b*80.)*2.;}
+  if(uSome>0.){float b=n0-(uSome*1.5-.15);col+=(uVar>3.5?vec3(1.,.72,.20):uVar>2.5?vec3(.66,.22,1.):uVar>1.5?vec3(1.,.35,.75):mix(vec3(1.,.34,.10),vec3(.10,.45,1.),uVar))*exp(-b*24.)*2.2+vec3(1.,.85,.6)*exp(-b*80.)*2.;}
   vec3 puro=A.rgb*(.90+.10*dif)+L*.05;float quente=clamp(uLuz*.5+uSome*3.,0.,1.);col=mix(pow(1.-exp(-col*1.25),vec3(1./1.75)),puro+col*quente*.6,imp);gl_FragColor=vec4(col,1.);}`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
   const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(pg)); gl.useProgram(pg);
@@ -58,26 +59,28 @@ void main(){
   const textura = url => texs[url] ||= new Promise(async (ok, erro) => {
     if (location.protocol === 'file:' && !window.TEXTURAS_LOCAIS) await new Promise(r => { const s = document.createElement('script'); s.src = 'img/texturas-locais.js'; s.onload = s.onerror = r; document.head.append(s); });
     const i = new Image(); i.onerror = erro;
-    i.onload = () => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); const c = document.createElement('canvas'); c.width = 1024; c.height = 2048; c.getContext('2d').drawImage(i, 0, 0, 1024, 2048); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); const af = gl.getExtension('EXT_texture_filter_anisotropic'); if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, 4); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); ok(t); };
+    i.onload = () => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); const c = document.createElement('canvas'); c.width = 1024; c.height = 2048; c.getContext('2d').drawImage(i, 0, 0, 1024, 2048); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); const af = gl.getExtension('EXT_texture_filter_anisotropic'); if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, 4); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); posta = null; ok(t); };
     i.src = window.TEXTURAS_LOCAIS?.[url] || url;
   });
-  let limpo = false;
+  let limpo = false, geral = null, posta = null; const proprias = {};
   const mede = () => { const d = App.dpr(2); const [l, a] = area(); tela.width = l * d; tela.height = a * d; };
   const desenha = (dt, t) => {
-    const vis = [p3, p2, p].filter(q => q.visivel && q.alt >= 2); if (!vis.length) { if (!limpo) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); limpo = true; } return; }
+    const vis = [p4, p3, p2, p].filter(q => q.visivel && q.alt >= 2 && (q.variante < 4 || proprias[q.variante])); if (!vis.length) { if (!limpo) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); limpo = true; } return; }
     limpo = false; gl.viewport(0, 0, tela.width, tela.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     for (const p of vis) {
-      gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniform1f(U.uVar, p.variante);
+      gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniform1f(U.uVar, p.variante); const q = proprias[p.variante] || geral; if (q !== posta) { posta = q; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, q[0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, q[1]); }
       gl.uniform2f(U.uR, ...area()); gl.uniform3f(U.uP, p.x, p.y, p.alt); gl.uniform3f(U.uG, p.rx, p.ry, p.rz); gl.uniform2f(U.uL, p.luzX, p.luzY); gl.uniform1f(U.uT, t);
       gl.uniform1f(U.uRasgo, p.rasgo); gl.uniform1f(U.uVoa, p.voa); gl.uniform1f(U.uLuz, p.luz); gl.uniform1f(U.uSome, p.some); gl.uniform1f(U.uBri, p.brilho);
       gl.uniform1i(U.uTopo, 0); gl.drawArrays(gl.TRIANGLES, 0, nb); if (p.voa < 1) { gl.uniform1i(U.uTopo, 1); gl.drawArrays(gl.TRIANGLES, nb, nt); }
     }
   };
   return {
-    p, p2, p3, PROP, RASGO, mede,
+    p, p2, p3, p4, PROP, RASGO, mede,
+    /* embalagem com arte própria: até ela chegar, o pacote dessa variante fica escondido */
+    async propria(pac) { const q = await Promise.all([textura(pac.arte), textura(pac.relevo)]); proprias[pac.variante] = q; posta = null; }, tem: v => v < 4 || !!proprias[v],
     async carregar(pac) {
       const [a, b] = await Promise.all([textura(pac.arte), textura(pac.relevo)]);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, b); gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
+      geral = [a, b]; gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
       mede(); p.visivel = true; App.quadros.add(desenha);
     }
   };

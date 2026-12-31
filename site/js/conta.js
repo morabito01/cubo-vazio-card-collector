@@ -15,6 +15,8 @@ App.conta = (() => {
   /* ficha pública para o ADM: atualiza quando a coleção muda */
   const resumo = () => { const d = App.armazem.dados; return { gasto: d.gasto, usados: d.usados, pacotes: d.pacotes, fusoes: d.fusoes, cartas: CARTAS.filter(c => App.armazem.tem(c.id)).length, roleta: App.armazem.sorte }; };
   const publica = () => { clearTimeout(relogio); relogio = setTimeout(async () => { const r = resumo(); if (!ficha || JSON.stringify(r) === ficha.ultimo) return; try { await db.doc('jogadores/' + est.id).update(r); ficha.ultimo = JSON.stringify(r); } catch { } }, 900); };
+  /* o servidor da roleta confere os cristais gastos na ficha: aqui ela é gravada na hora */
+  const publicaJa = async () => { clearTimeout(relogio); const r = resumo(); await db.doc('jogadores/' + est.id).update(r); if (ficha) ficha.ultimo = JSON.stringify(r); };
   const conecta = async f => {
     Object.assign(est, { nome: f.nome, email: f.email || '' });
     await App.armazem.usa({ chave: 'cubo-vazio-cartas:' + est.id, herda: est.adm ? 'cubo-vazio-cartas' : null, base: f.base, doc: db.doc(`data/users/${est.id}/colecao`) });
@@ -25,7 +27,7 @@ App.conta = (() => {
       const p = s.exists ? s.data() : { cristais: 0, pacotes: {} }; App.armazem.presente(p); if (s.metadata.fromCache) return; const v = visto || { cristais: 0, pacotes: {} }, ganhos = [], dc = (p.cristais || 0) - (v.cristais || 0); if (dc > 0) ganhos.push(`${dc.toLocaleString('pt-BR')} cristais`);
       for (const q of PACOTES) { const n = (p.pacotes?.[q.id] || 0) - (v.pacotes?.[q.id] || 0); if (n > 0) ganhos.push(`${n}× ${q.nome}`); } if (ganhos.length) { aviso(`Você ganhou ${ganhos.join(' e ')}!`); App.fx('rara', .7); } visto = { cristais: p.cristais || 0, pacotes: { ...p.pacotes } }; try { localStorage.setItem(K, JSON.stringify(visto)); } catch { }
     }, () => { });
-    App.roleta.liga(db.doc(`data/users/${est.id}/roleta`), publica);
+    App.roleta.liga(db.doc(`data/users/${est.id}/roleta`), publica); App.exclusivo.liga(est.id, est.nome);
     App.perfil.liga({ id: est.id, nome: est.nome, db, criado: f.criado });
     pronto('conta');
   };
@@ -61,5 +63,5 @@ App.conta = (() => {
   const entra = async () => { if (est.modo !== 'espera') return est; corpo.classList.add('em-login'); tela.hidden = false; if (!form.hidden) ($('#l-email').readOnly ? $('#l-nome') : $('#l-email')).focus(); return pronta; };
   /* espera todos os arquivos do jogo: com o servidor rápido, a conta chegava antes de a roleta existir */
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', procura); else setTimeout(procura);
-  return { est, pronta, entra, get db() { return db; } };
+  return { publicaJa, est, pronta, entra, get db() { return db; } };
 })();

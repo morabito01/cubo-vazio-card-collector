@@ -31,7 +31,10 @@ window.App = (() => {
     sorte: (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a),
     get agora() { return agora; }, manual: v => { manual = v; },
     raridade: id => RARIDADES.find(r => r.id === id),
-    carta: id => CARTAS.find(c => c.id === id),
+    carta: id => CARTAS.find(c => c.id === id) || CARTAS_FORA.find(c => c.id === id),
+    /* edições especiais: ganham filtro próprio na coleção e linha própria no perfil */
+    get edicoes() { return COLECOES.filter(c => c.evento && CARTAS.some(x => x.colecao === c.id)); },
+    get todas() { return [...CARTAS, ...CARTAS_FORA]; },
     ordem: id => RARIDADES.findIndex(r => r.id === id)
   };
 })();

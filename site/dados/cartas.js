@@ -11,7 +11,9 @@ window.TAMANHO_CARTA = { largura: 63.5, altura: 88.9 };  // milímetros
 window.VERSO_PADRAO = 'img/verso.webp';
 
 window.COLECOES = [
-  { id: 'crepusculo', nome: 'O Crepúsculo dos Deuses' }
+  { id: 'crepusculo', nome: 'O Crepúsculo dos Deuses' },
+  { id: 'verao', nome: 'Férias de Verão', cor: '#35d6e0', clara: '#c9fbff', escura: '#0b4a5c', evento: true },
+  { id: 'exclusivo', nome: 'Exclusivo da Roleta' }
 ];
 
 window.CARTAS = [
@@ -65,5 +67,42 @@ window.CARTAS = [
   { id: 'alaric-oni-lendaria', nome: 'Alaric', raridade: 'lendaria', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/alaric-oni-lendaria.webp' },
   { id: 'nero-epica',  nome: 'Nero', titulo: 'O Elfo que Dança com as Lâminas', raridade: 'lendaria', colecao: 'crepusculo', moldura: 'propria', imagem: 'cartas/nero-lendaria.webp', verso: 'cartas/nero-lendaria-verso.webp' },  // era épica: o id antigo fica para ninguém perder as cópias
   { id: 'nero-mitica', nome: 'Nero', titulo: 'O Deus das Lâminas', raridade: 'mitica', colecao: 'crepusculo', moldura: 'propria', imagem: 'cartas/nero-mitica.webp', efeito: 'nero-laminas' },
-  { id: 'alaric-lendaria', nome: 'Alaric', raridade: 'epica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/alaric-lendaria.webp' }  // era lendária: o id antigo fica para ninguém perder as cópias
+  { id: 'alaric-lendaria', nome: 'Alaric', raridade: 'epica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/alaric-lendaria.webp' },  // era lendária: o id antigo fica para ninguém perder as cópias
+  /* FÉRIAS DE VERÃO: edição especial, todas lendárias, com a animação da praia */
+  { id: 'oli-verao', nome: 'Oli', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/oli-verao.webp', efeito: 'verao-praia' },
+  { id: 'marcus-verao', nome: 'Marcus', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/marcus-verao.webp', efeito: 'verao-praia' },
+  { id: 'tenebre-verao', nome: 'Tenebre', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/tenebre-verao.webp', efeito: 'verao-praia' },
+  { id: 'breda-verao', nome: 'Breda', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/breda-verao.webp', efeito: 'verao-praia' },
+  { id: 'materazzi-verao', nome: 'Materazzi', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/materazzi-verao.webp', efeito: 'verao-praia' },
+  { id: 'kael-verao', nome: 'Kael', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/kael-verao.webp', efeito: 'verao-praia' },
+  { id: 'dubig-verao', nome: 'Dubig', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/dubig-verao.webp', efeito: 'verao-praia' },
+  { id: 'skye-verao', nome: 'Skye', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/skye-verao.webp', efeito: 'verao-praia' },
+  { id: 'lohan-verao', nome: 'Lohan', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/lohan-verao.webp', efeito: 'verao-praia' },
+  { id: 'loki-verao', nome: 'Loki', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/loki-verao.webp', efeito: 'verao-praia' },
+  { id: 'russo-verao', nome: 'Russo', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/russo-verao.webp', efeito: 'verao-praia' },
+  { id: 'kai-verao', nome: 'Kai', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/kai-verao.webp', efeito: 'verao-praia' },
+  { id: 'silver-guerreiro-verao', nome: 'Silver Guerreiro', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/silver-guerreiro-verao.webp', efeito: 'verao-praia' },
+  { id: 'finn-verao', nome: 'Finn', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/finn-verao.webp', efeito: 'verao-praia' },
+  { id: 'shinigami-verao', nome: 'Shinigami', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/shinigami-verao.webp', efeito: 'verao-praia' },
+  { id: 'helios-verao', nome: 'Helios', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/helios-verao.webp', efeito: 'verao-praia' },
+  { id: 'alaric-verao', nome: 'Alaric', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/alaric-verao.webp', efeito: 'verao-praia' },
+  { id: 'amaru-verao', nome: 'Amaru', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/amaru-verao.webp', efeito: 'verao-praia' },
+  { id: 'bel-verao', nome: 'Bel', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/bel-verao.webp', efeito: 'verao-praia' },
+  { id: 'pan-verao', nome: 'Pan', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/pan-verao.webp', efeito: 'verao-praia' },
+  { id: 'iggy-verao', nome: 'Iggy', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/iggy-verao.webp', efeito: 'verao-praia' },
+  { id: 'kaito-verao', nome: 'Kaito', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/kaito-verao.webp', efeito: 'verao-praia' },
+  { id: 'lili-verao', nome: 'Lili', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/lili-verao.webp', efeito: 'verao-praia' },
+  { id: 'natty-verao', nome: 'Natty', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/natty-verao.webp', efeito: 'verao-praia' },
+  { id: 'nero-verao', nome: 'Nero', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/nero-verao.webp', efeito: 'verao-praia' },
+  { id: 'atreus-verao', nome: 'Atreus', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/atreus-verao.webp', efeito: 'verao-praia' },
+  { id: 'samurai-verao', nome: 'Samurai', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/samurai-verao.webp', efeito: 'verao-praia' },
+  { id: 'paulo-vector-verao', nome: 'Paulo Vector', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/paulo-vector-verao.webp', efeito: 'verao-praia' },
+  { id: 'white-verao', nome: 'White', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/white-verao.webp', efeito: 'verao-praia' },
+  { id: 'elias-anjo-verao', nome: 'Elias', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/elias-anjo-verao.webp', efeito: 'verao-praia' },
+  { id: 'silas-verao', nome: 'Silas', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/silas-verao.webp', efeito: 'verao-praia' },
+  { id: 'elias-verao', nome: 'Elias', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/elias-verao.webp', efeito: 'verao-praia' }
+];
+/* Card exclusivo da roleta: não sai em pacote nem em fusão e não conta no total do álbum; só aparece para quem ganhou */
+window.CARTAS_FORA = [
+  { id: 'card-exclusivo', nome: 'Card Exclusivo', raridade: 'exclusiva', colecao: 'exclusivo', moldura: 'propria', imagem: 'cartas/card-exclusivo.webp', efeito: 'mitica' }
 ];

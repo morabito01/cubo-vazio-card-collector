@@ -326,6 +326,41 @@ App.efeitos = (() => {
       for (let n = espera(c, dt, 'k', .32); n--;) c.P.solta(1, () => { const p = c.P.contorno(R, Math.random(), sorte(20, 170) * c.u); return { x: p.x, y: p.y, vida: sorte(.6, 1.2), tam: sorte(9, 24) * c.u, tipo: 'estrela', cor: Math.random() < .3 ? '#e6b84a' : '#a8ffb0', alfa: .85 }; });
     }
   });
+  /* FÉRIAS DE VERÃO: a onda cobre a tela, a praia aparece e a carta chega surfando (js/praia.js) */
+  const mar = ['#ffffff', '#bff6ff', '#2fd0dc', '#ffd66b'];
+  registrar('verao-praia', {
+    prepara: () => App.praia.prepara(),
+    sons: ['praia-onda', 'praia-volta', 'praia-musica', 'praia-gaivota', 'praia-surfe', 'praia-splash'],
+    aura: `float a=atan(dir.y,dir.x);float ra=pow(max(sin(a*9.+t*.35),0.),3.)*(.55+.45*N(dir*5.+t*.3));float n=fbm(vec2(q.x*2.4+t*.35,q.y*2.4-t*.5)*1.6);float on=.5+.5*sin(d*9.-t*2.6+n*4.);
+      return vec3(1.,.68,.22)*(ra*exp(-d*.75)*.75+exp(-d*2.2)*.55)+vec3(.05,.72,.84)*on*exp(-d*1.25)*smoothstep(.35,.75,n)*1.1+vec3(1.,.95,.80)*exp(-d*11.)*.75;`,
+    forca: 1.1, escuro: .66, brilho: 2.6, giro: { dur: .1, voltas: 0 }, carga: async () => { }, impacto() { },
+    async cinematica(c, api) {
+      const Q = App.praia, S = Q.est, P = c.P, F = c.F, R = c.ret, u = c.u, el = c.el.style, som = App.som, A = App.mistura, E = App.E, W = innerWidth, H = innerHeight, k = api.carta, cx = k.s.x, cy = k.s.y, dorme = App.esperar, suave = v => v * v * (3 - 2 * v);
+      const espuma = (q, x, y, v, larg = 30) => P.solta(q, i => { const a = -Math.PI / 2 + sorte(-1.25, 1.25), z = sorte(.25, 1) * v * u; return { x: x + sorte(-larg, larg) * u, y, vx: Math.cos(a) * z, vy: Math.sin(a) * z, g: 900 * u, ar: .7, vida: sorte(.6, 1.6), tam: i % 3 ? sorte(3, 10) * u : sorte(1.5, 3) * u, tipo: i % 3 ? 'ponto' : 'faisca', cor: mar[i % 4 === 3 ? 2 : i % 2] }; });
+      /* 1. uma onda sobe e cobre tudo */
+      Q.abre(); P.limpa(); som?.abaixa(.08, 1.2); App.fx('praia-onda', 1); App.tremer(5, 1.3); await App.animar(1.45, e => { S.onda = A(-.2, 1.32, e); }, suave);
+      el.visibility = 'hidden'; F.aura = c.indice; F.forca = 0; F.tom = [1, .78, .34]; F.tinge = .8; F.escuro = 1; S.dia = 1; S.palmas = .001; S.sol = .35;
+      /* 2. ela recua e a praia está lá: sol, coqueiros, gaivotas */
+      App.fx('praia-musica', .95); App.fx('praia-volta', .7); App.animar(1.7, e => { S.palmas = Math.max(.001, e); }, E.saiForte); App.animar(2.6, e => { S.sol = A(.35, 1, e); }, E.sai); App.animar(3.6, e => { S.bola = e; }, E.sai); await App.animar(1.7, e => { S.volta = Math.min(1, e * 4); S.onda = A(1.32, -.3, e); }, suave);
+      App.fx('praia-gaivota', .75); await dorme(.75);
+      /* 3. a carta vem surfando, ainda de costas */
+      App.fx('praia-surfe', .9); el.visibility = ''; k.s.giro = 0; const e1 = Math.min(1, W / 900), mar0 = H * .66; let ult = 0;
+      await App.animar(2.15, (e, q) => { const x = A(-W * .22 - k.larg * .4, cx, e), bal = Math.sin(q * 9) * (1 - q), y = A(mar0, cy + k.alt * .10, e * e) + bal * 26 * u - Math.sin(q * Math.PI) * 40 * u, esc = A(.34, .62, e); Object.assign(k.s, { x, y, esc, incl: 12 * Math.cos(q * 7) * (1 - q * .6) - 5, giro: Math.sin(q * 6) * 22 }); k.pinta(); S.px = x; S.py = y + k.alt * esc * .53; S.pa = -.10 + .13 * Math.cos(q * 7); S.prancha = Math.min(1, q * 6); S.crista = Math.min(1, q * 4) * (.75 + .25 * e); if (q > ult) { ult = q + .018; espuma(4, S.px - 210 * u * e1, S.py + 34 * u, 520); espuma(2, S.px + 250 * u * e1, S.py - 40 * u, 380); } }, k => 1 - (1 - k) ** 1.9);
+      /* 4. salta da prancha, gira no ar e se mostra num esguicho */
+      const s0 = { ...k.s }, px = S.px, py = S.py, pa = S.pa; App.fx('carta-sobe', .6); App.animar(1.2, e => { S.px = px + e * W * .95; S.py = py + e * e * H * .12; S.pa = pa + e * .5; S.crista = Math.max(0, 1 - e * 1.1); S.prancha = 1 - Math.max(0, e - .7) / .3; }, E.entra).then(() => { S.prancha = S.crista = 0; });
+      await App.animar(.95, (e, q) => { Object.assign(k.s, { x: A(s0.x, cx, e), y: A(s0.y, cy, e) - Math.sin(q * Math.PI) * H * .13, esc: A(s0.esc, 1, e), incl: A(s0.incl, 0, e), giro: A(s0.giro, 540, e) }); k.pinta(); }, E.vai);
+      k.s.giro = 180; k.pinta(); api.mostraFrente(); App.fx('praia-splash', 1); App.tremer(20, .9); App.clarao([1.1, 1, .72], .8);
+      P.anel({ x: cx, y: cy, ate: Math.hypot(W, H) * .5, vida: 1.1, cor: '#bff6ff', larg: 46 * u }); P.anel({ x: cx, y: cy, ate: H * .42, vida: 1.3, cor: '#ffd66b', larg: 14 * u, t: -.1 });
+      P.solta(190, i => { const a = sorte(TAU), v = sorte(220, 1350) * u, p = P.contorno(R, Math.random(), 2); return { x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 260 * u, g: 760 * u, ar: 1.3, vida: sorte(.9, 2.3), tam: i % 3 ? sorte(3, 11) * u : sorte(1.4, 3) * u, tipo: i % 3 ? 'ponto' : 'faisca', cor: mar[i % 4] }; });
+      F.forca = 1.4; App.animar(1.2, e => { F.forca = 1.4 - .3 * e; }); await dorme(2.1);
+      /* 5. outra onda lava a praia e fica só a carta */
+      som?.abaixa(1, 2.4); App.fx('praia-onda', .75, 1.12); S.volta = 0; await App.animar(1.15, e => { S.onda = A(-.2, 1.32, e); }, suave); S.dia = 0; S.palmas = 0; F.escuro = .66; F.forca = 1.1; App.fx('praia-volta', .6); await App.animar(1.35, e => { S.volta = Math.min(1, e * 4); S.onda = A(1.32, -.3, e); }, suave); Q.fecha();
+    },
+    continuo(c, dt) { /* respingos, brilhos de sol e bolhas subindo */
+      const R = c.ret; for (let n = espera(c, dt, 'a', .10); n--;) c.P.solta(1, () => { const p = c.P.contorno(R, Math.random(), sorte(2, 40) * c.u); return { x: p.x, y: p.y, vx: p.nx * sorte(8, 40) * c.u, vy: -sorte(20, 80) * c.u, onda: 20 * c.u, vida: sorte(1.2, 2.6), tam: sorte(2, 7) * c.u, cor: mar[Math.random() * 4 | 0], alfa: .8 }; });
+      for (let n = espera(c, dt, 's', .38); n--;) c.P.solta(1, () => { const p = c.P.contorno(R, Math.random(), 0); return { x: p.x, y: p.y, tipo: 'estrela', tam: sorte(24, 66) * c.u, vida: sorte(.5, .9), cor: '#ffe9a8' }; });
+    }
+  });
   registrar('helios-dragao', {
     prepara: () => App.dragao.prepara(),
     sons: ['dragao-racha', 'dragao-portal', 'dragao-voo', 'dragao-rugido', 'dragao-engole', 'dragao-carta', 'vidro-quebra'],

@@ -1,0 +1,19 @@
+/* Testa o card exclusivo com um Firestore de mentira. Rode com: node teste-exclusivo.js */
+import { generateKeyPairSync } from 'node:crypto'; import servidor, { paraTeste } from './src/index.js';
+const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 }), k = privateKey.export({ type: 'pkcs8', format: 'pem' });
+const env = { ABERTO: 'nao', SITE: 'https://site.teste/', FIREBASE_PROJETO: 'p', FIREBASE_API_KEY: 'k', FIREBASE_CONTA_SERVICO: JSON.stringify({ client_email: 'a@b', private_key: k, project_id: 'p' }) };
+let docs = {}, v = 0; const J = (o, s = 200) => Response.json(o, { status: s }), espera = () => new Promise(r => setTimeout(r, Math.random() * 4));
+globalThis.fetch = async (url, o = {}) => { await espera(); url = String(url); if (url.includes('oauth2')) return J({ access_token: 't', expires_in: 3600 }); const c = o.body && JSON.parse(o.body);
+  if (url.includes('identitytoolkit')) return c.idToken.startsWith('ok-') ? J({ users: [{ localId: c.idToken.slice(3), email: 'x@y' }] }) : J({}, 400);
+  if (url.endsWith(':commit')) { for (const w of c.writes) { const n = w.update.name.split('/documents/')[1], d = docs[n], q = w.currentDocument || {}; if (q.exists === false && d || q.updateTime && d?.updateTime !== q.updateTime) return J({ error: { status: d ? 'ALREADY_EXISTS' : 'FAILED_PRECONDITION' } }, 409); } for (const w of c.writes) docs[w.update.name.split('/documents/')[1]] = { fields: w.update.fields, updateTime: 'v' + ++v }; return J({}); }
+  const n = url.split('/documents/')[1]; return docs[n] ? J({ name: n, ...docs[n] }) : J({ error: { status: 'NOT_FOUND' } }, 404); };
+let falhas = 0; const ok = (t, c, x) => { if (!c) { falhas++; console.log('FALHOU', t, JSON.stringify(x)); } else console.log('ok', t); };
+const ficha = (u, g) => { docs['jogadores/' + u] = { fields: { nome: { stringValue: u }, gasto: { integerValue: String(g) } }, updateTime: 'v' + ++v }; }, eu = uid => ({ uid }), g = (u, pago, s) => paraTeste.giraExclusivo(env, eu(u), pago, () => s), conta = p => Object.keys(docs).filter(x => x.startsWith(p)).length;
+const pede = async (m, quem) => { const x = await servidor.fetch(new Request('https://a.b/exclusivo', { method: m, headers: quem ? { Authorization: 'Bearer ok-' + quem } : {}, body: m === 'POST' ? '{}' : undefined }), env); return [x.status, await x.json()]; };
+let r = await pede('GET'); ok('sem entrar não vê', r[0] === 401, r); r = await pede('GET', 'ana'); ok('restam 2 (mesmo com a recarga fechada)', r[0] === 200 && r[1].restam === 2, r);
+ok('sem ficha não ganha', !(await g('ana', false, 0)).ganhou); ficha('ana', 0); ok('sorte ruim não ganha', !(await g('ana', false, .5)).ganhou); ok('segundo grátis no mesmo dia não conta', !(await g('ana', false, 0)).ganhou);
+ok('comprado sem pagar não conta', !(await g('ana', true, 0)).ganhou); ficha('ana', 499); ok('499 não basta', !(await g('ana', true, 0)).ganhou); ficha('ana', 500); r = await g('ana', true, 0); ok('pagou 500 e teve sorte: ganha', r.ganhou && r.restam === 1, r); ok('não gira duas vezes com o mesmo pagamento', !(await g('ana', true, 0)).ganhou);
+for (let i = 0; i < 30; i++) ficha('j' + i, 0); const l = await Promise.all(Array.from({ length: 30 }, (_, i) => g('j' + i, false, 0))); ok('30 sortudos ao mesmo tempo: só 1 leva o último', l.filter(x => x.ganhou).length === 1 && conta('exclusivos/') === 2, l.filter(x => x.ganhou));
+ficha('fim', 0); r = await g('fim', false, 0); ok('esgotado: ninguém mais ganha', !r.ganhou && r.restam === 0, r); docs = {}; ficha('a', 0);
+await Promise.all(Array.from({ length: 12 }, () => g('a', false, 0).catch(() => { }))); ok('12 pedidos juntos da mesma pessoa: no máximo 1', conta('exclusivos/') === 1, conta('exclusivos/'));
+let n = 0; for (let i = 0; i < 300000; i++) if (crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 < .01) n++; ok('chance de 1%', Math.abs(n / 3000 - 1) < .08, n / 3000); process.exit(falhas ? 1 : 0);

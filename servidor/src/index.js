@@ -30,9 +30,30 @@ const credita = async (env, registro, uid, cristais, dados) => {
   if (r.ok) return true; const j = await r.json().catch(() => ({})); if (r.status === 409 || ['ALREADY_EXISTS', 'FAILED_PRECONDITION'].includes(j.error?.status)) return false; throw new Falha(502, 'O crédito não foi salvo. Ele será tentado de novo.');
 };
 /* quem está pedindo: o próprio Firebase confere o crachá da pessoa */
-const pessoa = async (env, req) => { const t = (req.headers.get('Authorization') || '').replace(/^Bearer /, ''); if (!t) throw new Falha(401, 'Entre na sua conta primeiro.'); const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + env.FIREBASE_API_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: t }) }), u = r.ok && (await r.json()).users?.[0]; if (!u || u.disabled) throw new Falha(401, 'Sua entrada venceu. Saia da conta e entre de novo.'); await liberado(env, t); return { uid: u.localId, email: u.email }; };
+const quem = async (env, req) => { const t = (req.headers.get('Authorization') || '').replace(/^Bearer /, ''); if (!t) throw new Falha(401, 'Entre na sua conta primeiro.'); const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + env.FIREBASE_API_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: t }) }), u = r.ok && (await r.json()).users?.[0]; if (!u || u.disabled) throw new Falha(401, 'Sua entrada venceu. Saia da conta e entre de novo.'); return { uid: u.localId, email: u.email, t }; };
+const pessoa = async (env, req) => { const eu = await quem(env, req); await liberado(env, eu.t); return eu; };
 /* enquanto ABERTO não for "sim", só o ADM usa: com chaves de teste, qualquer um ganharia cristal de graça. Quem diz se é o ADM são as regras do banco (só ele lê adm/) */
 const liberado = async (env, t) => { if (env.ABERTO === 'sim') return; const r = await fetch(`${DB}${base(env)}/adm/dono`, { headers: { Authorization: 'Bearer ' + t } }); if (!r.ok && r.status !== 404) throw new Falha(403, 'A recarga ainda não abriu.', 'fechada'); };
+
+/* ---- card exclusivo da roleta: só existem EXCLUSIVOS no jogo inteiro, e quem sorteia é o servidor ----
+   exclusivos/<n>   quem ganhou o card número n; só pode ser criado uma vez, então nunca passa do total
+   sorteios/<uid>   último giro grátis e quanto a pessoa já tinha gasto no último giro comprado */
+const EXCLUSIVOS = 2, EXCLUSIVO_CHANCE = .01, GIRO_PRECO = 500, DIA = 864e5;
+const exclusivos = async env => (await Promise.all(Array.from({ length: EXCLUSIVOS }, (_, i) => le(env, 'exclusivos/' + (i + 1))))).map((d, i) => d && { n: i + 1, id: d.uid, nome: d.nome, quando: d.quando }).filter(Boolean);
+const situacao = l => ({ total: EXCLUSIVOS, restam: EXCLUSIVOS - l.length, ganhadores: l });
+const acaso = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+const giraExclusivo = async (env, eu, pago, sorte = acaso) => {
+  const l = await exclusivos(env), nada = { ...situacao(l), ganhou: false }; if (l.length >= EXCLUSIVOS) return nada;
+  const f = await le(env, 'jogadores/' + eu.uid); if (!f) return nada; const nome = `${base(env)}/sorteios/${eu.uid}`, r = await banco(env, nome), antes = r.status === 404 ? null : r.ok ? await r.json() : (() => { throw new Falha(502, 'O servidor do jogo não respondeu. Tente de novo em instantes.'); })(), s = antes ? tira(antes) : {}, h = Date.now(), gasto = +f.gasto || 0;
+  /* grátis: um a cada 24 h, contado aqui. Comprado: os cristais gastos na ficha (que só sobem) têm que ter subido o preço de um giro desde o último */
+  if (pago ? gasto < (s.gasto ?? 0) + GIRO_PRECO : h - (s.gratis || 0) < DIA - 6e4) return nada;
+  const novo = { gratis: pago ? s.gratis || 0 : h, gasto: pago ? gasto : s.gasto ?? gasto, vezes: (s.vezes || 0) + 1 }, marca = { update: { name: nome, ...poe(novo) }, currentDocument: antes ? { updateTime: antes.updateTime } : { exists: false } };
+  const salva = async w => { const q = await banco(env, `${base(env)}:commit`, { writes: w }); if (q.ok) return true; const j = await q.json().catch(() => ({})); if (q.status === 409 || ['ALREADY_EXISTS', 'FAILED_PRECONDITION', 'ABORTED'].includes(j.error?.status)) return false; throw new Falha(502, 'O servidor do jogo não respondeu. Tente de novo em instantes.'); };
+  if (sorte() >= EXCLUSIVO_CHANCE) { await salva([marca]); return nada; }
+  for (let n = 1; n <= EXCLUSIVOS; n++) if (!l.some(x => x.n === n) && await salva([{ update: { name: `${base(env)}/exclusivos/${n}`, ...poe({ uid: eu.uid, nome: f.nome || '', quando: h }) }, currentDocument: { exists: false } }, marca])) return { ...situacao(await exclusivos(env)), ganhou: true, numero: n };
+  return nada;
+};
+export const paraTeste = { giraExclusivo };
 
 /* ---- idade ---- */
 const anos = n => { const d = /^(\d{4})-(\d\d)-(\d\d)/.exec(n || ''); if (!d) return null; const h = new Date(), a = h.getUTCFullYear() - d[1], m = h.getUTCMonth() + 1 - d[2]; return m < 0 || m === 0 && h.getUTCDate() < +d[3] ? a - 1 : a; };
@@ -74,6 +95,8 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
     try {
       if (rota === 'POST /aviso/pix') { const c = await req.json().catch(() => ({})), id = String(u.searchParams.get('data.id') || c.data?.id || ''); if (!await assinado(env, req, id)) return diz({ erro: 'assinatura' }, 401); if ((c.type || u.searchParams.get('type')) === 'order') await confere(env, id); return diz({ ok: true }); }
+      if (rota === 'GET /exclusivo') { await quem(env, req); return diz(situacao(await exclusivos(env))); }
+      if (rota === 'POST /exclusivo') { const eu = await quem(env, req), c = await req.json().catch(() => ({})); return diz(await giraExclusivo(env, eu, c.pago === true)); }
       if (rota === 'GET /idade') return diz(await idade(env, await pessoa(env, req)));
       if (rota === 'POST /idade') return diz(await comecaIdade(env, await pessoa(env, req)));
       if (rota === 'POST /pedido') { const eu = await pessoa(env, req), c = await req.json().catch(() => ({})); return diz(await cria(env, eu, c.valor)); }

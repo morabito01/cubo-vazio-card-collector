@@ -84,5 +84,5 @@
       diz.textContent = `Coleção trazida: ${novas} cartas novas no álbum. Abrindo de novo…`; setTimeout(() => location.reload(), 1600);
     };
   }));
-  window.LOGIN_PROPRIO = { entrou };
+  window.LOGIN_PROPRIO = { entrou, selo: async () => eu?.getIdToken() };
 })();

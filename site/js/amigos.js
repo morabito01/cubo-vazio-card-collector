@@ -15,7 +15,7 @@ App.amigos = (() => {
   const conf = p => ({ nome: String(p.nome || 'Sem nome').slice(0, 16), foto: /^carta:[a-z0-9-]{2,40}$/.test(p.foto) || /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(p.foto) ? p.foto : '', banner: BANNERS.some(b => b.id === p.banner) ? p.banner : BANNER_INICIAL, carta: App.carta(p.carta) && p.album?.[p.carta] ? p.carta : '', album: Object.fromEntries(Object.entries(p.album || {}).filter(([id, n]) => App.carta(id) && n > 0).map(([id, n]) => [id, Math.floor(+n)])), pacotes: Math.max(0, +p.pacotes || 0), banners: Math.min(BANNERS.length, Math.max(0, +p.banners || 0)), desde: +p.desde || 0, visto: +p.visto || 0, adm: p.adm === true });
   const perfil = async (id, novo) => {
     if (exemplo) { const p = GENTE()[id]; return p ? conf({ ...p, banners: 7 }) : null; } const c = cache.get(id); if (c && !novo && Date.now() - c.t < 12e4) return c.p;
-    const s = await db.doc('perfis/' + id).get(), p = s.exists ? conf(s.data()) : null; cache.set(id, { p, t: Date.now() }); return p;
+    const s = await db.doc('perfis/' + id).get(), p = s.exists ? conf(s.data()) : null; if (p?.album[EXCLUSIVO.carta] && !await App.exclusivo.dono(id)) { delete p.album[EXCLUSIVO.carta]; if (p.carta === EXCLUSIVO.carta) p.carta = ''; } cache.set(id, { p, t: Date.now() }); return p;
   };
   const guarda = () => { try { localStorage.setItem(K(), JSON.stringify([...laços])); } catch { } avisa(); };
   const liga = (banco, id, deVerdade) => {

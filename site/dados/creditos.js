@@ -19,5 +19,8 @@ window.CREDITOS = [
   { som: 'Brilho das cartas raras e das fadas do Elias', titulo: 'Magic Words + Healing Sound Effect', autor: 'Spring Spring', licenca: 'CC0', url: 'https://opengameart.org/content/magic-words-healing-sound-effect' },
   { som: 'Fumaça sombria', titulo: 'Dark Ambiences', autor: 'Ogrebane', licenca: 'CC0', url: 'https://opengameart.org/content/dark-ambiences' },
   { som: 'Tensão do susto', titulo: 'Horror SFX', autor: 'TinyWorlds', licenca: 'CC0', url: 'https://opengameart.org/content/horror-sfx' },
+  { som: 'Ondas da praia', titulo: 'Beach Ocean Waves', autor: 'jasinski', licenca: 'CC0', url: 'https://opengameart.org/content/beach-ocean-waves' },
+  { som: 'Gaivotas', titulo: 'Solo Seagull Sound Effects', autor: 'OpenGameArt', licenca: 'CC0', url: 'https://opengameart.org/content/solo-seagull-sound-effects' },
+  { som: 'Música da praia', titulo: 'Vintage Hawaii', autor: 'Tarush Singhal', licenca: 'CC0', url: 'https://opengameart.org/content/vintage-hawaii' },
   { som: 'Cartas e embalagem', titulo: 'Casino Audio', autor: 'Kenney', licenca: 'CC0', url: 'https://kenney.nl/assets/casino-audio' }
 ];

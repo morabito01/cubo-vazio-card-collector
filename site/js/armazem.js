@@ -34,6 +34,10 @@ App.armazem = (() => {
     roleta(p) { sorte = { cristais: n0(p?.cristais), pacotes: { ...p?.pacotes } }; avisa(); }, get sorte() { return sorte; },
     /* paga (ou usa um pacote ganho) e guarda as cartas, tudo de uma vez; devolve quais são novas */
     receber(ids, preco = 0, pacote) { if (pacote && gratis(pacote)) dados.usados[pacote] = n0(dados.usados[pacote]) + 1; else dados.gasto = n0(dados.gasto) + preco; dados.pacotes++; const r = guarda(ids); salva(); avisa(); return r; },
+    /* giro comprado da roleta */
+    cobra(n) { if (this.cristais < n) return false; dados.gasto = n0(dados.gasto) + n; salva(); avisa(); return true; },
+    /* prêmio que o servidor diz que é da pessoa: fica com exatamente essa quantidade (ou mais, nunca menos) */
+    premio(id, n) { const c = dados.cartas[id], falta = n - (c?.copias || 0); if (falta < 1) return null; const [r] = guarda(Array(falta).fill(id)).slice(-1); salva(); avisa(); return { ...r, nova: !c }; },
     /* banners do perfil: o primeiro todo mundo tem */
     temBanner: id => id === BANNER_INICIAL || n0(dados.banners?.[id]) > 0,
     ganhaBanner(id) { const nova = !this.temBanner(id); (dados.banners ||= {})[id] = n0(dados.banners[id]) + 1; salva(); avisa(); return { id, nova, copias: dados.banners[id] + (id === BANNER_INICIAL ? 1 : 0) }; },

@@ -9,5 +9,10 @@ window.BANNERS = [
   ['aurora', 'Aurora Boreal', 'incomum'], ['tempestade', 'Tempestade', 'incomum'], ['cristais', 'Caverna de Cristais', 'incomum'], ['cerejeira', 'Cerejeira ao Luar', 'incomum'], ['lava', 'Rio de Lava', 'incomum'], ['mata', 'Mata Encantada', 'incomum'],
   ['gelo', 'Coração de Gelo', 'incomum'], ['pantano', 'Pântano Tóxico', 'incomum'], ['cidade', 'Cidade Noturna', 'incomum'], ['fundo', 'Fundo do Mar', 'incomum'],
   ['eclipse', 'Eclipse Rubro', 'epica'], ['portal', 'Portal Arcano', 'epica'], ['galaxia', 'Galáxia Espiral', 'epica'], ['fenix', 'Asas da Fênix', 'epica'], ['espadas', 'Campo das Mil Espadas', 'epica'], ['torii', 'Lua de Sangue', 'epica'], ['dragao', 'Olho do Dragão', 'epica'], ['correntes', 'Correntes do Submundo', 'epica'],
-  ['nero', 'Nero, Lâminas Azuis', 'lendaria'], ['alaric', 'Alaric, Riso do Demônio', 'lendaria'], ['loki', 'Loki, Chama da Trapaça', 'lendaria'], ['elias', 'Elias, Luz Dourada', 'lendaria'], ['helios', 'Helios, Magia de Iron', 'lendaria'], ['shinigami', 'Shinigami, Última Lua', 'lendaria']
-].map(([id, nome, raridade]) => ({ id, nome, raridade }));
+  ['nero', 'Nero, Lâminas Azuis', 'lendaria'], ['alaric', 'Alaric, Riso do Demônio', 'lendaria'], ['loki', 'Loki, Chama da Trapaça', 'lendaria'], ['elias', 'Elias, Luz Dourada', 'lendaria'], ['helios', 'Helios, Magia de Iron', 'lendaria'], ['shinigami', 'Shinigami, Última Lua', 'lendaria'],
+  /* edição Férias de Verão */
+  ['verao-areia', 'Espuma na Areia', 'comum', 'verao'], ['verao-coqueiros', 'Sombra dos Coqueiros', 'comum', 'verao'], ['verao-boia', 'Dia de Piscina', 'comum', 'verao'],
+  ['verao-por', 'Pôr do Sol Tropical', 'incomum', 'verao'], ['verao-recife', 'Recife de Corais', 'incomum', 'verao'], ['verao-luau', 'Luau na Fogueira', 'incomum', 'verao'],
+  ['verao-onda', 'Dentro da Onda', 'epica', 'verao'], ['verao-fogos', 'Fogos na Praia', 'epica', 'verao'],
+  ['verao-nero', 'Nero, Maré em Chamas', 'lendaria', 'verao'], ['verao-finn', 'Finn, Dragão do Mar', 'lendaria', 'verao']
+].map(([id, nome, raridade, edicao]) => ({ id, nome, raridade, edicao }));
