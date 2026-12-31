@@ -25,3 +25,6 @@ window.FUSAO = 50;
 
 /* Evento do menu inicial: o pacote e três cartas desta coleção em destaque. Para tirar o evento do menu, deixe EVENTO = null. */
 window.EVENTO = { colecao: 'verao', pacote: 'verao' };
+
+/* Convite do Discord: tocar em qualquer valor da recarga, no jogo e no site, abre este endereço. Vazio = os valores ficam só à mostra. Nada é vendido. */
+window.DISCORD = 'https://discord.gg/bqEEzgxUep';

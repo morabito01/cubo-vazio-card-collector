@@ -35,7 +35,8 @@ service cloud.firestore {
       allow delete: if adm();
     }
     function perfilOk(p) {
-      return p.keys().hasOnly(['nome', 'foto', 'banner', 'carta', 'album', 'pacotes', 'banners', 'desde', 'visto', 'adm'])
+      return p.keys().hasOnly(['nome', 'foto', 'banner', 'carta', 'album', 'pacotes', 'banners', 'desde', 'visto', 'adm', 'emblemas'])
+        && p.get('emblemas', []) is list && p.get('emblemas', []).size() <= 12
         && nomeOk(p.nome) && p.foto is string && p.foto.size() <= 30000 && (p.foto == '' || p.foto.matches('carta:[a-z0-9-]{2,40}') || p.foto.matches('data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+'))
         && p.banner is string && p.banner.size() <= 40 && p.carta is string && p.carta.size() <= 40 && p.album is map && p.album.size() <= 400
         && p.pacotes is number && p.banners is number && p.desde is number && p.visto is number && (p.adm == false || adm());
@@ -52,6 +53,9 @@ service cloud.firestore {
 
     // quem tirou carta mítica ou de verão: todo jogador com conta lê ao vivo; só o servidor escreve
     match /novidades/{x} { allow get: if eu(); }
+
+    // selo de verificado: todo jogador com conta vê; só o ADM dá ou tira
+    match /verificados/{id} { allow get: if eu(); allow list, write: if adm(); }
 
     // nome de usuário: vale para quem pegou primeiro
     match /nomes/{n} {

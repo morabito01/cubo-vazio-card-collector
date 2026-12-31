@@ -17,4 +17,9 @@
     const b = cria('li', 'recarga especial', lista), i = cria('img', '', b), r = App.raridade(p.garantia[0]).nome.toLowerCase(); i.src = `img/roleta-${p.id}.webp`; i.alt = ''; const t = cria('div', '', b); cria('span', 'quanto', t).textContent = p.nome;
     cria('span', 'mais', t).textContent = `${p.cartasPorPacote} cartas, com 1 ${r} garantida`; cria('span', 'valor', b).textContent = p.reais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
+  /* a recarga leva para o Discord da comunidade; aqui não se paga nada */
+  if (/^https:\/\/discord\.(gg|com\/invite)\/[\w-]+$/.test(window.DISCORD || '')) {
+    for (const b of lista.children) { const a = cria('a', 'leva', b); a.href = DISCORD; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `${$('.quanto', b).textContent}: abrir o nosso Discord`); a.onclick = () => App.fx('clique', .5); }
+    $('#r-discord').hidden = false; $('#r-discord a').href = DISCORD; $('#precos .breve').textContent = 'Nada está à venda, e você joga de graça. Toque em qualquer valor para entrar no nosso Discord.';
+  }
 }

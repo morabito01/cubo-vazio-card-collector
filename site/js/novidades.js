@@ -20,7 +20,7 @@ App.novidades = (() => {
   /* nada do que chega entra na tela sem conferir */
   const mostra = q => { const c = (Array.isArray(q?.c) ? q.c : []).filter(id => typeof id === 'string' && vale(id)); if (!c.length || !App.prefs.avisos) return; fila.push({ n: String(q.n || 'Alguém').slice(0, 16), c, em: Date.now() }); if (fila.length > 6) fila.shift(); anda(); };
   return {
-    mostra,
+    mostra, ocupado,
     /* chamada quando a pessoa termina de revelar as cartas (assim o aviso nunca estraga a surpresa) */
     async conta(ids) {
       ids = ids.filter(vale); if (!ids.length) return; if (!window.LOGIN_PROPRIO) { mostra({ n: meu || 'Você', c: ids }); return; }

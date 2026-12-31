@@ -1,7 +1,7 @@
 /* Perfil: foto, banner, carta favorita em destaque, números, coleção e amigos. O mesmo desenho serve para o próprio perfil e para o dos outros. */
 App.perfil = (() => {
-  const { $, cria } = App, A = App.armazem, num = n => n.toLocaleString('pt-BR'), vazio = () => ({ foto: '', banner: BANNER_INICIAL, carta: '', desde: 0 });
-  let meu = vazio(), db = null, doc = null, chave = null, nome = '', visto = null, ultimo = '', relogio = 0, vez = 0, som = '';
+  const { $, cria } = App, A = App.armazem, num = n => n.toLocaleString('pt-BR'), vazio = () => ({ foto: '', banner: BANNER_INICIAL, carta: '', desde: 0, emblemas: [] });
+  let meu = vazio(), db = null, doc = null, chave = null, nome = '', visto = null, ultimo = '', relogio = 0, vez = 0, som = '', selo = false, confere = false;
   const usadas = RARIDADES.filter(r => CARTAS.some(c => c.raridade === r.id)), eu = () => App.conta.est;
   const placa = (t, pai, a, cor = '') => { const b = cria('button', 'placa menor ' + cor, pai); b.type = 'button'; cria('span', '', b).textContent = t; b.onclick = () => a(b); return b; }, elo = (t, pai, a) => { const b = cria('button', 'elo', pai); b.type = 'button'; b.textContent = t; b.onclick = () => a(b); return b; };
   /* ---- foto ---- */
@@ -9,26 +9,30 @@ App.perfil = (() => {
     el.classList.add('foto'); el.replaceChildren(); const c = p.foto.startsWith('carta:') && App.carta(p.foto.slice(6)); if (c) { const i = cria('i', '', el); i.style.backgroundImage = `url("${App.versao(c.imagem)}")`; } else if (p.foto.startsWith('data:')) { const i = cria('img', '', el); i.src = p.foto; i.alt = ''; } else cria('b', '', el).textContent = (p.nome || '?')[0].toUpperCase();
   };
   /* ---- salvar ---- */
-  const ficha = () => ({ nome, foto: meu.foto, banner: meu.banner, carta: A.tem(meu.carta) ? meu.carta : '', album: Object.fromEntries(App.todas.filter(c => A.tem(c.id)).map(c => [c.id, A.copias(c.id)])), pacotes: A.dados.pacotes || 0, banners: BANNERS.filter(b => A.temBanner(b.id)).length, desde: meu.desde || Date.now(), adm: !!eu().adm });
+  const ficha = () => ({ nome, foto: meu.foto, banner: meu.banner, carta: A.tem(meu.carta) ? meu.carta : '', album: Object.fromEntries(App.todas.filter(c => A.tem(c.id)).map(c => [c.id, A.copias(c.id)])), pacotes: A.dados.pacotes || 0, banners: BANNERS.filter(b => A.temBanner(b.id)).length, desde: meu.desde || Date.now(), adm: !!eu().adm, emblemas: App.emblemas.limpa(meu.emblemas) });
   const manda = () => { clearTimeout(relogio); relogio = setTimeout(async () => { if (!doc) return; const f = ficha(), s = JSON.stringify(f); if (s === ultimo) return; try { await doc.set({ ...f, visto: Date.now() }); ultimo = s; } catch { } }, 1200); };
   const salva = () => { try { localStorage.setItem(chave, JSON.stringify(meu)); } catch { } cabeca(); manda(); if (!visto && document.body.dataset.cena === 'perfil') topo(); };
   const cabeca = () => { poeFoto($('#eu i'), { ...meu, nome }); $('#eu').setAttribute('aria-label', 'Meu perfil'); };
+  /* completou uma categoria: o emblema fica guardado para sempre */
+  const ganha = () => { if (!confere) return; meu.emblemas = App.emblemas.limpa(meu.emblemas); const n = App.emblemas.completos(A.tem).filter(id => !meu.emblemas.includes(id)); if (!n.length) return; meu.emblemas.push(...n); salva(); App.emblemas.novo(n); };
   /* chamado quando a pessoa entra: com conta, vale o que está guardado nela */
   const liga = async o => {
+    confere = selo = false;
     nome = o.nome || 'Visitante'; db = o.db; chave = 'cubo-vazio-perfil:' + (o.id || 'visitante'); meu = vazio(); ultimo = ''; doc = null; try { Object.assign(meu, JSON.parse(localStorage.getItem(chave))); } catch { }
     if (typeof meu.foto !== 'string') meu.foto = ''; meu.desde ||= o.criado || Date.now(); cabeca(); const verdade = !!(db && window.LOGIN_PROPRIO);
-    App.amigos.liga(db, o.id || 'visitante', verdade); if (!db) return;
+    App.amigos.liga(db, o.id || 'visitante', verdade); if (!db) { confere = true; ganha(); return; }
+    db.doc('verificados/' + o.id).onSnapshot(s => { const v = s.exists; if (v === selo) return; selo = v; const K = 'cubo-vazio-verificado:' + o.id; let ja = ''; try { ja = localStorage.getItem(K); v ? localStorage.setItem(K, 1) : localStorage.removeItem(K); } catch { } if (v && !ja) { App.aviso('Seu perfil agora é verificado!'); App.fx('rara', .7); } if (!visto && document.body.dataset.cena === 'perfil') topo(); }, () => { });
     const d = db.doc(verdade ? 'perfis/' + o.id : `data/users/${o.id}/perfil`);
-    try { const s = await d.get(); if (s.exists) { const c = App.amigos.conf({ ...s.data(), album: { ...s.data().album } }); Object.assign(meu, { foto: c.foto, banner: c.banner, carta: String(s.data().carta || ''), desde: c.desde || meu.desde }); } doc = d; salva(); if (new URLSearchParams(location.search).has('foto')) { history.replaceState(null, '', location.pathname + '#perfil'); setTimeout(() => { App.vai('perfil'); $('#p-foto-menu').showModal(); }, 900); } } catch { }
+    try { const s = await d.get(); if (s.exists) { const c = App.amigos.conf({ ...s.data(), album: { ...s.data().album } }); Object.assign(meu, { foto: c.foto, banner: c.banner, carta: String(s.data().carta || ''), desde: c.desde || meu.desde, emblemas: [...new Set([...meu.emblemas || [], ...c.emblemas])] }); } doc = d; salva(); confere = true; ganha(); if (new URLSearchParams(location.search).has('foto')) { history.replaceState(null, '', location.pathname + '#perfil'); setTimeout(() => { App.vai('perfil'); $('#p-foto-menu').showModal(); }, 900); } } catch { }
   };
   /* voltou para o jogo: se a foto foi trocada em outro aparelho (ou no navegador), vale a nova */
   document.addEventListener('visibilitychange', async () => { if (document.hidden || !doc) return; const d = doc, antes = meu.foto; try { const s = await d.get(); if (!s.exists || d !== doc || meu.foto !== antes) return; const c = App.amigos.conf({ ...s.data(), album: {} }); if (c.foto !== meu.foto) { meu.foto = c.foto; salva(); App.aviso('Foto do perfil atualizada!'); } } catch { } });
-  A.aoSalvar(() => manda()); A.ouvir(() => { if (doc) manda(); });
+  A.aoSalvar(() => manda()); A.ouvir(() => { if (doc) manda(); ganha(); });
   /* ---- tela ---- */
   const quando = t => { if (!t) return ''; const h = (Date.now() - t) / 36e5; return h < 1 ? 'Jogou agora há pouco' : h < 24 ? `Jogou há ${h | 0} h` : h < 48 ? 'Jogou ontem' : `Jogou há ${h / 24 | 0} dias`; };
-  const dono = () => visto ? visto.p : { ...ficha(), carta: A.tem(meu.carta) ? meu.carta : '' };
+  const dono = () => visto ? visto.p : { ...ficha(), verificado: selo };
   const topo = () => {
-    const p = dono(), b = App.banners.poe($('#p-banner'), p.banner, true); poeFoto($('#p-foto'), p); $('#p-foto').disabled = !!visto; $('#p-foto').setAttribute('aria-label', visto ? 'Foto de ' + p.nome : 'Trocar minha foto'); $('#p-nome').textContent = p.nome; $('#p-adm').hidden = !p.adm;
+    const p = dono(), b = App.banners.poe($('#p-banner'), p.banner, true); poeFoto($('#p-foto'), p); $('#p-foto').disabled = !!visto; $('#p-foto').setAttribute('aria-label', visto ? 'Foto de ' + p.nome : 'Trocar minha foto'); $('#p-nome').textContent = p.nome; App.emblemas.poe($('#p-emblemas'), p, true); const q = $('.p-quem'); q.style.setProperty('--l', p.nome.length); q.style.setProperty('--r', (p.verificado ? 40 : 0) + (p.adm ? 62 : 0) + 'px');
     $('#p-diz').textContent = [p.desde ? 'No jogo desde ' + new Date(p.desde).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : '', visto ? quando(p.visto) : ''].filter(Boolean).join('. '); $('#p-qual').textContent = `Banner: ${b.nome}`;
     const a = $('#p-acoes'); a.replaceChildren();
     if (!visto) { placa('Trocar banner', a, () => escolheBanner()); placa('Trocar foto', a, () => { App.fx('clique', .5); $('#p-foto-menu').showModal(); }, 'azul'); }
@@ -50,7 +54,7 @@ App.perfil = (() => {
   });
   const numeros = () => {
     const p = dono(), n = CARTAS.filter(c => p.album[c.id]).length, d = $('#p-numeros'); d.replaceChildren(); const x = (v, t) => { const q = cria('div', '', d); cria('b', '', q).textContent = v; cria('span', '', q).textContent = t; }; x(`${n}/${CARTAS.length}`, 'cartas diferentes'); x(num(Object.values(p.album).reduce((s, v) => s + v, 0)), 'cartas no total'); x(num(p.pacotes), p.pacotes === 1 ? 'pacote aberto' : 'pacotes abertos'); x(`${Math.max(1, p.banners)}/${BANNERS.length}`, 'banners');
-    const u = $('#p-raridades'); u.replaceChildren(); for (const r of [...usadas, ...App.edicoes]) { const l = CARTAS.filter(c => c.raridade === r.id || c.colecao === r.id), t = l.filter(c => p.album[c.id]).length, i = cria('li', '', u); App.corDe(i, r); cria('b', '', i).textContent = r.nome; cria('i', '', i).style.setProperty('--p', t / l.length); cria('span', '', i).textContent = `${t}/${l.length}`; }
+    const u = $('#p-raridades'); u.replaceChildren(); for (const r of [...usadas, ...App.edicoes]) { const l = App.emblemas.cartas(r.id), t = l.filter(c => p.album[c.id]).length, i = cria('li', '', u); App.corDe(i, r); if (App.emblemas.L.some(e => e.id === r.id)) App.emblemas.img(r.id, i).className = p.emblemas.includes(r.id) ? 'tem' : 'falta'; else cria('em', '', i); cria('b', '', i).textContent = r.nome; cria('i', '', i).style.setProperty('--p', t / l.length); cria('span', '', i).textContent = `${t}/${l.length}`; }
   };
   const colecao = () => {
     const p = dono(), g = $('#p-album'), l = App.todas.filter(c => p.album[c.id]).sort((a, b) => App.ordem(b.raridade) - App.ordem(a.raridade)); $('#t-p-album').textContent = visto ? `Coleção de ${p.nome}` : 'Minha coleção'; g.replaceChildren(); if (!l.length) { cria('p', 'nada', g).textContent = visto ? 'Nenhuma carta ainda.' : 'Nenhuma carta ainda. Abra um pacote para começar.'; return; }
@@ -65,7 +69,7 @@ App.perfil = (() => {
     for (const t of [['recebido', 'Pedidos para você'], ['amigo', 'Amigos'], ['enviado', 'Pedidos enviados']]) { const q = ps.filter(x => x.e === t[0]); if (!q.length) continue; cria('h3', '', cx).textContent = `${t[1]} (${q.length})`; for (const x of q) pessoa(x, cx); }
   };
   const pessoa = ({ id, e, p }, pai) => {
-    const el = cria('div', 'pessoa', pai), b = cria('button', 'ver', el), n = p || { nome: 'Jogador', foto: '', banner: BANNER_INICIAL }; b.type = 'button'; App.banners.poe(cria('span', '', b), n.banner); poeFoto(cria('span', '', b), n); const t = cria('span', 'txt', b); cria('b', '', t).textContent = n.nome; cria('small', '', t).textContent = p ? `${Object.keys(p.album).length} de ${CARTAS.length} cartas. ${quando(p.visto)}` : 'Ainda não abriu a versão nova do jogo'; b.disabled = !p; b.onclick = () => ver(id);
+    const el = cria('div', 'pessoa', pai), b = cria('button', 'ver', el), n = p || { nome: 'Jogador', foto: '', banner: BANNER_INICIAL }; b.type = 'button'; App.banners.poe(cria('span', '', b), n.banner); poeFoto(cria('span', '', b), n); const t = cria('span', 'txt', b); cria('b', '', t).textContent = n.nome; App.emblemas.poe(cria('span', '', $('b', t)), n); cria('small', '', t).textContent = p ? `${Object.keys(p.album).length} de ${CARTAS.length} cartas. ${quando(p.visto)}` : 'Ainda não abriu a versão nova do jogo'; b.disabled = !p; b.onclick = () => ver(id);
     const faz = f => async k => { k.disabled = true; try { await f(id); } catch { k.disabled = false; App.aviso('Não deu certo agora. Tente de novo.'); } }; if (e === 'recebido') { const a = cria('div', 'faz', el), x = (t, f) => { const k = cria('button', 'mini-placa', a); k.type = 'button'; k.textContent = t; k.onclick = () => faz(f)(k); }; x('Aceitar', App.amigos.aceita); x('Recusar', App.amigos.tira); }
   };
   App.amigos.ouvir(() => { amigos(); if (visto && document.body.dataset.cena === 'perfil') topo(); });
