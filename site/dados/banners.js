@@ -14,5 +14,7 @@ window.BANNERS = [
   ['verao-areia', 'Espuma na Areia', 'comum', 'verao'], ['verao-coqueiros', 'Sombra dos Coqueiros', 'comum', 'verao'], ['verao-boia', 'Dia de Piscina', 'comum', 'verao'],
   ['verao-por', 'Pôr do Sol Tropical', 'incomum', 'verao'], ['verao-recife', 'Recife de Corais', 'incomum', 'verao'], ['verao-luau', 'Luau na Fogueira', 'incomum', 'verao'],
   ['verao-onda', 'Dentro da Onda', 'epica', 'verao'], ['verao-fogos', 'Fogos na Praia', 'epica', 'verao'],
-  ['verao-nero', 'Nero, Maré em Chamas', 'lendaria', 'verao'], ['verao-finn', 'Finn, Dragão do Mar', 'lendaria', 'verao']
-].map(([id, nome, raridade, edicao]) => ({ id, nome, raridade, edicao }));
+  ['verao-nero', 'Nero, Maré em Chamas', 'lendaria', 'verao'], ['verao-finn', 'Finn, Dragão do Mar', 'lendaria', 'verao'],
+  /* exclusivos: não saem em pacote; é de quem tem a carta (último campo) e vai junto com ela */
+  ['vaelthar', 'Vaelthar, Lamento na Chuva', 'exclusiva', undefined, 'vaelthar']
+].map(([id, nome, raridade, edicao, carta]) => ({ id, nome, raridade, edicao, carta }));

@@ -10,5 +10,5 @@ window.RARIDADES = [
   { id: 'epica',    nome: 'Épica',    cor: '#a441ff', clara: '#ecd0ff', escura: '#3d0c78', peso: 8, efeito: 'epica', moldura: 'img/molduras/epica.webp' },
   { id: 'lendaria', nome: 'Lendária', cor: '#ffb81f', clara: '#fff3c4', escura: '#7a4300', peso: 1.7, efeito: 'lendaria', moldura: 'img/molduras/lendaria.webp' },
   { id: 'mitica',   nome: 'Mítica',   cor: '#ff3b52', clara: '#ffe3ea', escura: '#6b0016', peso: 0.3, efeito: 'mitica', moldura: 'img/molduras/mitica.webp' },
-  { id: 'exclusiva', nome: 'Exclusiva', cor: '#c9ccd6', clara: '#ffffff', escura: '#15161c', peso: 0, efeito: 'mitica', moldura: 'img/molduras/mitica.webp' }  // só o card exclusivo da roleta
+  { id: 'exclusiva', nome: 'Exclusiva', cor: '#c9ccd6', clara: '#ffffff', escura: '#15161c', peso: 0, efeito: 'exclusiva', moldura: 'img/molduras/exclusiva.webp' }  // só o card exclusivo da roleta
 ];

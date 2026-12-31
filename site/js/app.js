@@ -17,7 +17,7 @@
   const toca = App.prefs.entrada && !destino && !alvo; if (toca) App.intro.espera(); else corpo.classList.add('em-login');
   App.pacote3d.carregar(PACOTES[0]).then(() => { for (const p of PACOTES) if (p.variante > 3) App.pacote3d.propria?.(p).catch(() => { }); }).catch(() => { }).then(async () => {
     if (toca) { await App.intro.roda(true); App.solta3d(); } const eu = await App.conta.entra(); corpo.classList.remove('em-login'); if (destino) vai(destino); corpo.classList.add('pronto'); setTimeout(() => { App.nero3d.baixa(); App.dragao.prepara(); }, 6000); await App.abertura.chega(F.escuro);
-    if (alvo && eu.adm) { const ops = CARTAS.filter(c => c.raridade === alvo || c.id === alvo); if (ops.length) App.abertura.teste(ops[Math.random() * ops.length | 0].id); }
+    if (alvo && eu.adm) { const ops = App.todas.filter(c => c.raridade === alvo || c.id === alvo); if (ops.length) App.abertura.teste(ops[Math.random() * ops.length | 0].id); }
   });
   $('#rever').onclick = async () => { vai('inicio'); await App.intro.roda(false); App.solta3d(); };
   new Image().src = VERSO_PADRAO; for (const f of ['Creepster', 'Nosifer', 'Pacifico']) document.fonts?.load(`40px ${f}`).catch(() => { });

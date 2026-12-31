@@ -66,7 +66,7 @@ App.abertura = (() => {
   let modo = null, brindeB = null, praiaAtras = false;
   const direto1 = (m, c) => { modo = { ...m, cena: document.body.dataset.cena, antes: App.teste }; App.teste = m.tipo === 'teste' || m.tipo === 'video'; pula = false; RUBRO = BRASA[0]; auraPacote = auras[0]; fase = 'abrindo'; document.body.dataset.cena = 'abertura'; new Image().src = c.imagem; const ef = App.efeitos.de(c); App.fx.prepara(['carta-sobe', 'carta-tensao', 'carta-vira', ...(ef.sons || [])]); K.some = 1; viagem = 1; return ef.prepara?.(); };
   /* prêmio que já está na coleção: só a revelação */
-  async function premio(id, reg) { const c = App.carta(id); if (fase !== 'casa' || !c) return; await direto1({ tipo: 'premio', id }, c); await revelar([c], [reg]); }
+  async function premio(id, reg, texto) { const c = App.carta(id); if (fase !== 'casa' || !c) return; await direto1({ tipo: 'premio', id, texto }, c); await revelar([c], [reg]); }
   async function teste(id) { const c = App.carta(id); if (fase !== 'casa' || !c) return; await direto1({ tipo: 'teste', id }, c); await revelar([c], [{ id, nova: false, copias: 0 }]); }
   /* rever a animação de uma carta que a pessoa já tem: não grava nada e volta para a coleção */
   async function ver(id, aoVoltar) { const c = App.carta(id); if (fase !== 'casa' || modo || !c || !App.armazem.tem(id)) return; await direto1({ tipo: 'video', id, aoVoltar }, c); await revelar([c], [{ id, nova: false, copias: 0 }]); }
@@ -152,7 +152,7 @@ App.abertura = (() => {
   async function resultado(cs, registro) {
     App.solta3d(['praia']); if (praiaAtras) App.praia.fundo(true).then(() => App.praia.luz(.62));
     if (!App.teste && modo?.tipo !== 'premio') App.novidades.conta(cs.map(c => c.carta.id));
-    fase = 'fim'; mostra($('#conta'), modo?.tipo === 'teste' || origem?.teste ? 'Teste: não entra na coleção' : modo?.tipo === 'premio' ? 'Você ganhou na roleta' : modo ? 'Da fusão nasceu' : 'Você encontrou'); const base = innerWidth < 640 ? 300 : 250, pos = arruma(cs, Math.min(innerWidth - 40, 1240), innerHeight - base, innerWidth < 700 ? 14 : cs.length > 5 ? 24 : 34), oy = (innerHeight - base) / 2 + 92, melhor = cs.reduce((a, b) => App.ordem(b.carta.raridade) > App.ordem(a.carta.raridade) ? b : a);
+    fase = 'fim'; mostra($('#conta'), modo?.tipo === 'teste' || origem?.teste ? 'Teste: não entra na coleção' : modo?.tipo === 'premio' ? modo.texto || 'Você ganhou na roleta' : modo ? 'Da fusão nasceu' : 'Você encontrou'); const base = innerWidth < 640 ? 300 : 250, pos = arruma(cs, Math.min(innerWidth - 40, 1240), innerHeight - base, innerWidth < 700 ? 14 : cs.length > 5 ? 24 : 34), oy = (innerHeight - base) / 2 + 92, melhor = cs.reduce((a, b) => App.ordem(b.carta.raridade) > App.ordem(a.carta.raridade) ? b : a);
     { const e0 = F.escuro, t0 = F.tom, t1 = App.rgb(melhor.rar.cor).map(v => v / 255); animar(.8, e => { F.escuro = mistura(e0, .72, e); F.tom = t1.map((v, j) => mistura(t0[j], v, e)); }); }
     await Promise.all(cs.map(async (c, i) => { const p = pos.get(c), al = { x: innerWidth / 2 + p.x, y: oy + p.y, esc: p.alt / c.alt }; Object.assign(c.s, { ...al, y: al.y + 90, esc: al.esc * .8, alfa: 0, incl: 0 }); c.pinta(); await esperar(.05 + i * (cs.length > 5 ? .09 : .16)); await c.move({ ...al, alfa: 1 }, .6, E.passa); c.el.classList.add('no-resultado'); if (registro[i].nova) { const n = App.cria('em', 'nova', c.el); n.textContent = 'Nova'; n.style.setProperty('--inv', 1 / al.esc); } }));
     F.ret = melhor.ret; F.aura = melhor.ef.indice; animar(.9, e => { F.forca = melhor.ef.forca * .75 * e; });

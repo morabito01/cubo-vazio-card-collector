@@ -1,0 +1,35 @@
+/* Cartas exclusivas (secretas): toda carta com "secreta: true" em dados/cartas.js nasce na coleção do ADM, e ele manda para quem quiser.
+   Quem tem o quê fica em presentes/<id>.exclusivas, que só o ADM escreve. A parte do ADM não é gravada: é o que sobra das unidades da carta
+   depois de descontar o que está com os outros. Assim a troca é uma gravação só: a carta nunca some no meio nem fica nos dois lugares. */
+App.segredo = (() => {
+  const { $, cria } = App, A = App.armazem, L = () => CARTAS_FORA.filter(c => c.secreta), n0 = x => Math.max(0, Math.floor(+x) || 0), nomeDe = c => [c.nome, c.titulo].filter(Boolean).join(', ');
+  let db = null, eu = null, adm = false, donos = new Map(), gente = new Map(), pintaAdm = () => { }; const fila = []; let indo = false;
+  const sobra = c => n0(c.unidades ?? 1) - [...donos].reduce((s, [id, e]) => s + (id === eu ? 0 : n0(e[c.id]?.n)), 0), pode = id => adm && L().some(c => c.id === id) && sobra(App.carta(id)) > 0;
+  /* carta que acabou de chegar: a revelação roda sozinha quando a pessoa não estiver no meio de outra coisa */
+  const mostra = async (id, texto) => { fila.push([id, texto]); if (indo) return; indo = true; while (fila.length) { if (App.novidades.ocupado() || App.abertura.fase !== 'casa' || !document.body.classList.contains('pronto')) { await new Promise(ok => setTimeout(ok, 700)); continue; } const [c, t] = fila.shift(); if (A.tem(c)) await App.abertura.premio(c, { id: c, nova: true, copias: 1 }, t); await new Promise(ok => setTimeout(ok, 900)); } indo = false; };
+  const chega = (m, texto) => { const K = 'cubo-vazio-exclusivas:' + eu; let v = null; try { v = JSON.parse(localStorage.getItem(K)); } catch { } const novas = Object.keys(m).filter(id => m[id].n && !(v?.[id] >= m[id].quando)); A.posse(m); if (v || novas.length < 3) for (const id of novas) mostra(id, texto); v ||= {}; for (const id of novas) v[id] = m[id].quando; try { localStorage.setItem(K, JSON.stringify(v)); } catch { } };
+  App.conta.pronta.then(e => {
+    if (e.modo !== 'conta') return; db = App.conta.db; eu = e.id; adm = e.adm;
+    if (!adm) { db.doc('presentes/' + eu).onSnapshot(s => { if (s.metadata.fromCache) return; const x = s.exists && s.data().exclusivas || {}, m = {}; for (const c of L()) if (n0(x[c.id]?.n)) m[c.id] = { n: n0(x[c.id].n), quando: +x[c.id].quando || 1 }; chega(m, 'Você recebeu uma carta exclusiva!'); }, () => { }); return; }
+    db.collection('presentes').onSnapshot(s => { if (s.metadata.fromCache) return; donos = new Map(s.docs.map(d => [d.id, d.data().exclusivas || {}])); const m = {}; for (const c of L()) if (sobra(c) > 0) m[c.id] = { n: sobra(c), quando: 1 }; chega(m, 'Carta exclusiva nova na sua coleção!'); pintaAdm(); }, () => { });
+    db.collection('jogadores').onSnapshot(s => { gente = new Map(s.docs.map(d => [d.id, String(d.data().nome || 'Sem nome')])); pintaAdm(); }, () => { }); painel();
+  });
+  /* uma gravação só, na ficha de presentes da outra pessoa */
+  const muda = async (id, para, q) => { const c = App.carta(id); if (!adm || !para || para === eu || q > 0 && sobra(c) < 1) throw Error('não pode'); const r = db.doc('presentes/' + para), s = await r.get(); if (s.metadata.fromCache) throw Error('sem conexão'); const p = s.exists ? JSON.parse(JSON.stringify(s.data())) : { cristais: 0, pacotes: {} }, x = p.exclusivas ||= {}, n = n0(x[id]?.n) + q; if (n < 0) throw Error('não tem'); if (n) x[id] = { n, quando: q > 0 ? Date.now() : x[id].quando }; else delete x[id]; p.quando = Date.now(); await r.set(p); };
+  /* ---- mandar para alguém ---- */
+  const d = cria('dialog', 'janela', $('#p-grande').parentNode); d.id = 'mandar-carta'; d.setAttribute('aria-labelledby', 't-mandar'); d.innerHTML = '<h2 id="t-mandar"></h2><p></p><input type="search" placeholder="Procurar jogador" aria-label="Procurar jogador" autocomplete="off"><div class="quem" role="listbox" aria-label="Jogadores"></div><p class="diz" role="status"></p><button class="placa menor vai" type="button"><span></span></button><form method="dialog"><button class="elo">Cancelar</button></form>';
+  const busca = $('input', d), quem = $('.quem', d), diz = $('.diz', d), vai = $('.vai', d); let carta = null, alvo = null;
+  const pinta = () => {
+    const t = busca.value.trim().toLowerCase(), l = [...gente].filter(([id, n]) => id !== eu && n.toLowerCase().includes(t)).sort((a, b) => a[1].localeCompare(b[1])); quem.replaceChildren();
+    for (const [id, n] of l.slice(0, 60)) { const b = cria('button', '', quem); b.type = 'button'; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', id === alvo); b.textContent = n; b.onclick = () => { alvo = id; App.fx('clique', .5); pinta(); }; } if (!l.length) cria('p', '', quem).textContent = gente.size < 2 ? 'Ainda não há outros jogadores com conta.' : 'Ninguém com esse nome.';
+    vai.hidden = !alvo; $('span', vai).textContent = alvo ? 'Mandar para ' + gente.get(alvo) : ''; diz.textContent = alvo ? `${carta.nome} sai da sua coleção e vai para a de ${gente.get(alvo)}.` : '';
+  };
+  const manda = id => { if (!pode(id)) return; carta = App.carta(id); alvo = null; busca.value = ''; $('h2', d).textContent = 'Mandar ' + carta.nome; $('p', d).textContent = 'Escolha quem vai receber esta carta exclusiva.'; App.fx('clique', .5); pinta(); d.showModal(); };
+  busca.oninput = pinta; vai.onclick = async () => { const c = carta, a = alvo, n = gente.get(a); vai.disabled = true; diz.textContent = 'Mandando…'; try { await muda(c.id, a, 1); d.close(); App.colecao.fecha(); App.fx('pacote-chega', .9); App.aviso(`${c.nome} agora é de ${n}!`); } catch { diz.textContent = 'Não consegui mandar agora. A carta continua com você. Tente de novo.'; } vai.disabled = false; };
+  /* ---- painel do ADM: onde está cada carta exclusiva ---- */
+  const painel = () => {
+    const s = $('#t-adm-jogadores'), h = document.createElement('h2'), cx = document.createElement('div'); h.textContent = 'Cartas exclusivas'; h.id = 't-exclusivas'; cx.id = 'exclusivas'; s.before(h, cx);
+    pintaAdm = () => { cx.replaceChildren(); if (!L().length) cria('p', 'info', cx).textContent = 'Nenhuma carta exclusiva ainda.'; for (const c of L()) { const linha = (com, t, f) => { const p = cria('div', 'linha-ex', cx), x = cria('span', '', p); cria('b', '', x).textContent = nomeDe(c); cria('small', '', x).textContent = com; const b = cria('button', 'mini-placa', p); b.type = 'button'; b.textContent = t; b.onclick = () => f(b); }; const n = sobra(c); if (n > 0) linha(n > 1 ? `Com você, ${n} cópias` : 'Com você', 'Mandar para alguém', () => manda(c.id)); for (const [id, e] of donos) if (id !== eu && n0(e[c.id]?.n)) linha('Com ' + (gente.get(id) || 'jogador'), 'Pegar de volta', async b => { if (!b.dataset.certeza) { b.dataset.certeza = 1; b.textContent = 'Toque de novo para confirmar'; return; } b.disabled = true; try { await muda(c.id, id, -1); App.aviso(`${c.nome} voltou para a sua coleção.`); } catch { b.disabled = false; b.textContent = 'Não deu certo. Tente de novo'; } }); } }; pintaAdm();
+  };
+  return { pode, manda };
+})();

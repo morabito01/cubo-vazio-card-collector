@@ -14,7 +14,8 @@ window.VERSO_PADRAO = 'img/verso.webp';
 window.COLECOES = [
   { id: 'crepusculo', nome: 'O Crepúsculo dos Deuses' },
   { id: 'verao', nome: 'Férias de Verão', cor: '#35d6e0', clara: '#c9fbff', escura: '#0b4a5c', evento: true },
-  { id: 'exclusivo', nome: 'Exclusivo da Roleta' }
+  { id: 'exclusivo', nome: 'Exclusivo da Roleta' },
+  { id: 'secretas', nome: 'Cartas Exclusivas' }
 ];
 
 window.CARTAS = [
@@ -106,6 +107,8 @@ window.CARTAS = [
   { id: 'elias-verao', nome: 'Elias', titulo: 'Férias de Verão', raridade: 'lendaria', colecao: 'verao', moldura: 'propria', imagem: 'cartas/elias-verao.webp', efeito: 'verao-praia' }
 ];
 /* Card exclusivo da roleta: não sai em pacote nem em fusão e não conta no total do álbum; só aparece para quem ganhou */
+/* secreta: true = carta exclusiva feita pelo ADM: nasce na coleção dele, que manda para quem quiser. unidades = quantas existem (sem isso, só 1) */
 window.CARTAS_FORA = [
+  { id: 'vaelthar', nome: 'Vaelthar', raridade: 'exclusiva', colecao: 'secretas', secreta: true, imagem: 'cartas/vaelthar.webp', foco: '60% 0%', efeito: 'vaelthar-tempestade', tom: { cor: '#8f5bff', clara: '#efe9ff', escura: '#1c0b48' } },
   { id: 'card-exclusivo', nome: 'Card Exclusivo', raridade: 'exclusiva', colecao: 'exclusivo', moldura: 'propria', imagem: 'cartas/card-exclusivo.webp', efeito: 'mitica' }
 ];
