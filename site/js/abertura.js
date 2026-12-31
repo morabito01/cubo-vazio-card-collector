@@ -64,10 +64,12 @@ App.abertura = (() => {
   }
   /* sem pacote, direto na carta: teste do ADM (não cobra, não grava) ou resultado de uma fusão */
   let modo = null, brindeB = null, praiaAtras = false;
-  const direto1 = (m, c) => { modo = { ...m, cena: document.body.dataset.cena, antes: App.teste }; App.teste = m.tipo === 'teste'; pula = false; RUBRO = BRASA[0]; auraPacote = auras[0]; fase = 'abrindo'; document.body.dataset.cena = 'abertura'; new Image().src = c.imagem; const ef = App.efeitos.de(c); App.fx.prepara(['carta-sobe', 'carta-tensao', 'carta-vira', ...(ef.sons || [])]); K.some = 1; viagem = 1; return ef.prepara?.(); };
+  const direto1 = (m, c) => { modo = { ...m, cena: document.body.dataset.cena, antes: App.teste }; App.teste = m.tipo === 'teste' || m.tipo === 'video'; pula = false; RUBRO = BRASA[0]; auraPacote = auras[0]; fase = 'abrindo'; document.body.dataset.cena = 'abertura'; new Image().src = c.imagem; const ef = App.efeitos.de(c); App.fx.prepara(['carta-sobe', 'carta-tensao', 'carta-vira', ...(ef.sons || [])]); K.some = 1; viagem = 1; return ef.prepara?.(); };
   /* prêmio que já está na coleção: só a revelação */
   async function premio(id, reg) { const c = App.carta(id); if (fase !== 'casa' || !c) return; await direto1({ tipo: 'premio', id }, c); await revelar([c], [reg]); }
   async function teste(id) { const c = App.carta(id); if (fase !== 'casa' || !c) return; await direto1({ tipo: 'teste', id }, c); await revelar([c], [{ id, nova: false, copias: 0 }]); }
+  /* rever a animação de uma carta que a pessoa já tem: não grava nada e volta para a coleção */
+  async function ver(id, aoVoltar) { const c = App.carta(id); if (fase !== 'casa' || modo || !c || !App.armazem.tem(id)) return; await direto1({ tipo: 'video', id, aoVoltar }, c); await revelar([c], [{ id, nova: false, copias: 0 }]); }
   async function funde(de) {
     const p = App.fusao.passo(de); if (fase !== 'casa' || !p || !App.fusao.pode(de)) return; const ops = CARTAS.filter(c => c.raridade === p.para.id), c = ops[Math.random() * ops.length | 0], r = App.armazem.fundir(de, FUSAO, c.id); if (!r) return;
     App.fx.prepara(['epica-carga', 'pacote-explode', 'carta-vira']); const pronto = direto1({ tipo: 'fusao', de }, c), cx = innerWidth / 2, cy = innerHeight * .46, R0 = Math.hypot(innerWidth, innerHeight) * .62, L = Math.min(innerWidth * .17, innerHeight * .15, 120), n = App.prefs.leve ? 20 : 50, cor = p.de.cor, corP = p.para.cor, centroR = { x: cx, y: cy };
@@ -110,12 +112,12 @@ App.abertura = (() => {
     for (let i = 0; i < saem.length; i++) {
       const c = App.novaCarta(saem[i], camada, tamanho()), ef = c.ef, cx = innerWidth / 2, cy = 44 + (innerHeight - 44 - pe()) / 2, st = c.el.style; c.solto = 0; c.ctx.indice = ef.indice; if (pula) { direto(c); continue; } botaoPula.hidden = i >= saem.length - 1;
       /* no celular e no tablet, só o efeito desta carta fica ligado */ if (App.movel && i) { App.solta3d(['praia']); ef.prepara?.(); } if (naPraia) App.praia.fundo(true);
-      Object.assign(c.s, i ? { x: cx, y: innerHeight * 1.2 + c.alt * .5, esc: .7 } : { x: K.x, y: K.y + K.alt * .02, esc: K.alt * .62 / c.alt }); c.pinta(); mostra($('#conta'), `Carta ${i + 1} de ${saem.length}`);
+      Object.assign(c.s, i ? { x: cx, y: innerHeight * 1.2 + c.alt * .5, esc: .7 } : { x: K.x, y: K.y + K.alt * .02, esc: K.alt * .62 / c.alt }); c.pinta(); mostra($('#conta'), modo?.tipo === 'video' ? '' : `Carta ${i + 1} de ${saem.length}`);
       if (!i) { await c.move({ y: K.y - K.alt * .16 }, .75, E.sai); F.forca = 0; }
       App.fx('carta-sobe', .55); F.ret = c.ret; F.aura = auraPacote; F.carga = 0; const e0 = F.escuro, g0 = F.tinge, sai = { ...c.s };
       await animar(1.05, e => { F.forca = .26 * e; F.escuro = mistura(e0, .52, e); F.tinge = g0 * (1 - e); c.s.x = mistura(sai.x, cx, e); c.s.y = mistura(sai.y, cy, e); c.s.esc = mistura(sai.esc, 1, e); c.s.incl = Math.sin(e * Math.PI) * 5; c.pinta(); }, E.saiForte);
       c.s.incl = 0; principal = c; animar(.4, e => { c.solto = e; });
-      await espera('Toque para revelar', 'Revelar a carta');
+      if (modo?.tipo === 'video') await esperar(.35); else await espera('Toque para revelar', 'Revelar a carta');
       if (pula) { principal = null; await c.move({ y: cy - 60, alfa: 0, esc: .8, ix: 0, iy: 0 }, .25, E.entra); direto(c); continue; }
       principal = null; c.s.ix = c.s.iy = 0; c.pinta();
       App.fx('carta-tensao', .7); await animar(.6, (e, k) => { const a = k * k * 5; st.setProperty('--tx', sorte(-a, a) + 'px'); st.setProperty('--ty', sorte(-a, a) + 'px'); st.setProperty('--zoom', 1 - .05 * k); F.forca = .26 + .5 * k; P.solta(1, () => { const p = P.contorno(c.ret, Math.random(), sorte(20, 130)); return { x: p.x, y: p.y, puxa: c.ret, forca: 500, vida: .6, tam: sorte(2, 5), cor: RUBRO[Math.random() * 4 | 0] }; }); }, E.linear);
@@ -133,12 +135,13 @@ App.abertura = (() => {
         await animar(g.dur, (e, k) => { c.s.giro = 180 + 360 * g.voltas * e; c.s.y = cy - Math.sin(k * Math.PI) * (g.salto || 0); st.setProperty('--zoom', mistura(z0, 1, Math.min(1, k * 2.2)) * (1 + Math.sin(k * Math.PI) * .05)); c.pinta(); }, E.saiForte);
       }
       c.s.giro = 180; c.s.y = cy; st.setProperty('--zoom', 1); c.pinta(); F.carga = 0;
-      const reg = registro[i], quem = [c.carta.nome, c.carta.titulo].filter(Boolean).join(', '); App.corDe(legenda, c.rar); $('b', legenda).textContent = c.rar.nome; $('span', legenda).textContent = `${App.teste ? 'Teste' : reg.nova ? 'Carta nova' : 'Cópia ' + reg.copias}: ${quem}`; legenda.classList.add('visivel');
+      const reg = registro[i], quem = [c.carta.nome, c.carta.titulo].filter(Boolean).join(', '); App.corDe(legenda, c.rar); $('b', legenda).textContent = c.rar.nome; $('span', legenda).textContent = modo?.tipo === 'video' ? quem : `${App.teste ? 'Teste' : reg.nova ? 'Carta nova' : 'Cópia ' + reg.copias}: ${quem}`; legenda.classList.add('visivel');
       principal = c; c.solto = 0; animar(.6, e => { c.solto = e; });
-      await esperar(.25); await espera(i < saem.length - 1 && !pula ? 'Toque para a próxima carta' : 'Toque para ver o resultado', 'Continuar');
+      await esperar(.25); await espera(modo?.tipo === 'video' ? 'Toque para voltar à coleção' : i < saem.length - 1 && !pula ? 'Toque para a próxima carta' : 'Toque para ver o resultado', 'Continuar');
       principal = null; ativas = []; legenda.classList.remove('visivel'); P.protege([]); const fo = F.forca, to = F.tinge; animar(.45, e => { F.forca = fo * (1 - e); if (i < saem.length - 1) F.tinge = to * (1 - e); });
       await c.move({ x: -c.larg, alfa: 0, esc: .7, incl: -9, ix: 0, iy: 0 }, .45, E.entra); feitas.push(c);
     }
+    if (modo?.tipo === 'video') { feitas.forEach(c => c.tira()); F.ret = null; F.forca = 0; App.solta3d(); await volta(false); return; }
     botaoPula.hidden = true; if (brindeB && !modo) { const q = brindeB; brindeB = null; mostra($('#conta'), ''); for (const [i, x] of q.l.entries()) await App.perfil.revela(x.b, x.reg, q.teste, i + 1, q.l.length); } await resultado(feitas, registro);
   }
   /* todas do mesmo tamanho, na maior grade que couber */
@@ -160,12 +163,12 @@ App.abertura = (() => {
     volta(outro);
   }
   async function volta(outro) {
-    const q = modo; if (q) { modo = null; App.teste = q.antes; Object.assign(K, { rasgo: 0, voa: 0, luz: 0, some: 0, brilho: 0 }); viagem = 0; surge = 0; fase = 'casa'; const e0 = F.escuro; document.body.dataset.cena = q.cena; App.vai(q.cena); if (outro) { q.tipo === 'teste' ? teste(q.id) : funde(q.de); return; } await chega(e0); return; }
+    const q = modo; if (q) { modo = null; App.teste = q.antes; Object.assign(K, { rasgo: 0, voa: 0, luz: 0, some: 0, brilho: 0 }); viagem = 0; surge = 0; fase = 'casa'; const e0 = F.escuro; document.body.dataset.cena = q.cena; App.vai(q.cena); q.aoVoltar?.(); if (outro) { q.tipo === 'teste' ? teste(q.id) : funde(q.de); return; } await chega(e0); return; }
     Object.assign(K, { rasgo: 0, voa: 0, luz: 0, some: 0, brilho: 0 }); viagem = 0; surge = 0; fase = 'casa'; const e0 = F.escuro;
     if (origem) { const o = origem; origem = null; if (o.teste) App.teste = o.antes; pacote = PACOTES[atual]; K.variante = pacote.variante; RUBRO = BRASA[pacote.variante]; auraPacote = auras[pacote.variante]; document.body.dataset.cena = o.cena; App.vai(o.cena); if (o.cena === 'roleta') App.roleta.mostra(); await chega(e0); if (outro) compra(o.i, o.botao, o.teste); return; }
     if (document.body.dataset.cena === 'abertura') { document.body.dataset.cena = 'loja'; App.vai?.('loja'); }
     await chega(e0); if (outro) compra(atual); else daLoja[atual].parentElement.querySelector('.preco').focus({ preventScroll: true });
   }
   const chega = (e0 = 0) => { const alvo = App.escuroDe(document.body.dataset.cena); return animar(1.05, (e, k) => { surge = e; giroX = (1 - e) * 1.3; F.escuro = mistura(e0, alvo, Math.min(1, k * 1.5)); F.tinge = Math.min(F.tinge, 1 - k); }, E.passa); };
-  return { chega, compra, teste, premio, funde, get fase() { return fase; }, pt, foca: (c, on) => { principal = on ? c : null; ativas = on ? [c] : []; } };
+  return { chega, compra, teste, premio, ver, funde, get fase() { return fase; }, pt, foca: (c, on) => { principal = on ? c : null; ativas = on ? [c] : []; } };
 })();

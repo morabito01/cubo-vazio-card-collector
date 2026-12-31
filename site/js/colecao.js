@@ -21,7 +21,7 @@ App.colecao = (() => {
   async function abre(c, mini) {
     if (aberta) return; origem = mini.closest('button'); const t = App.armazem.tem(c.id), r = App.tomDe(c), q = mini.getBoundingClientRect(), L = lugar(), k = App.novaCarta(c, $('#cartas3d'), L.l, c.verso); aberta = k; k.solto = 0;
     Object.assign(k.s, { x: q.left + q.width / 2, y: q.top + q.height / 2, esc: q.width / L.l, giro: 180 }); k.pinta(); k.el.classList.add('revelada'); document.body.classList.add('com-detalhe');
-    App.corDe(det, r); $('#d-nome').textContent = c.nome; $('#d-titulo').textContent = c.titulo || ''; $('#d-titulo').hidden = !c.titulo; $('#virar').textContent = 'Ver o verso'; $('#d-raridade').textContent = r.nome; $('#d-colecao').textContent = COLECOES.find(x => x.id === c.colecao)?.nome || ''; $('#d-copias').textContent = App.armazem.copias(c.id); $('#d-data').textContent = data(t.primeira); $('#d-id').textContent = c.id; $('#d-desc').textContent = c.descricao || ''; $('#d-desc').hidden = !c.descricao; det.hidden = false;
+    App.corDe(det, r); $('#d-nome').textContent = c.nome; $('#d-titulo').textContent = c.titulo || ''; $('#d-titulo').hidden = !c.titulo; $('#virar').textContent = 'Ver o verso'; $('#ver-video').hidden = !(t && c.raridade === 'mitica' && k.ef.cinematica); $('#d-raridade').textContent = r.nome; $('#d-colecao').textContent = COLECOES.find(x => x.id === c.colecao)?.nome || ''; $('#d-copias').textContent = App.armazem.copias(c.id); $('#d-data').textContent = data(t.primeira); $('#d-id').textContent = c.id; $('#d-desc').textContent = c.descricao || ''; $('#d-desc').hidden = !c.descricao; det.hidden = false;
     F.ret = k.ret; F.aura = k.ef.indice; F.carga = 0; const e0 = F.escuro; F.tom = App.rgb(r.cor).map(v => v / 255); animar(.7, e => { F.tinge = .92 * e; F.escuro = mistura(e0, .66, e); F.forca = k.ef.forca * e; });
     await k.move({ x: L.x, y: L.y, esc: 1 }, .7, E.saiForte); if (aberta !== k) return; k.protecao.forca = 1; P.protege([k.protecao]); App.abertura.foca(k, true); animar(.5, e => { k.solto = e; }); $('#fechar').focus({ preventScroll: true });
   }
@@ -31,6 +31,8 @@ App.colecao = (() => {
   }
   /* frente e verso: pelo botão ou tocando na carta */
   let virando = false; const vira = async () => { const k = aberta; if (!k || virando) return; virando = true; const alvo = k.s.giro + 180; $('#virar').textContent = alvo % 360 ? 'Ver o verso' : 'Ver a frente'; k.el.classList.toggle('revelada', alvo % 360 !== 0); await k.move({ giro: alvo }, .75, E.vai); virando = false; };
+  /* cartas míticas que a pessoa tem: rever a animação da carta quando quiser, e voltar para o mesmo lugar do álbum */
+  $('#ver-video').onclick = async () => { const k = aberta; if (!k || virando) return; const id = k.carta.id, cx = $('#colecao'), topo = cx.scrollTop, b = origem; App.fx('clique', .5); await fecha(); await App.abertura.ver(id, () => { cx.scrollTop = topo; b?.focus({ preventScroll: true }); }); };
   $('#virar').onclick = vira; $('#fechar').onclick = fecha; det.addEventListener('click', e => { if (e.target !== det || !aberta) return; const r = aberta.ret; Math.abs(e.clientX - r.x) < r.l && Math.abs(e.clientY - r.y) < r.a ? vira() : fecha(); }); addEventListener('keydown', e => { if (e.key === 'Escape') fecha(); });
   /* o álbum só é montado quando alguém abre a coleção */
   let velha = true; const mostra = () => { if (velha) { velha = false; desenha(); } };
