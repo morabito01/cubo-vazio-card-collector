@@ -69,7 +69,7 @@ App.abertura = (() => {
   async function premio(id, reg, texto) { const c = App.carta(id); if (fase !== 'casa' || !c) return; await direto1({ tipo: 'premio', id, texto }, c); await revelar([c], [reg]); }
   async function teste(id) { const c = App.carta(id); if (fase !== 'casa' || !c) return; await direto1({ tipo: 'teste', id }, c); await revelar([c], [{ id, nova: false, copias: 0 }]); }
   /* rever a animação de uma carta que a pessoa já tem: não grava nada e volta para a coleção */
-  async function ver(id, aoVoltar) { const c = App.carta(id); if (fase !== 'casa' || modo || !c || !App.armazem.tem(id)) return; await direto1({ tipo: 'video', id, aoVoltar }, c); await revelar([c], [{ id, nova: false, copias: 0 }]); }
+  async function ver(id, aoVoltar, doPerfil) { const c = App.carta(id); if (fase !== 'casa' || modo || !c || !doPerfil && !App.armazem.tem(id)) return; await direto1({ tipo: 'video', id, aoVoltar, doPerfil }, c); await revelar([c], [{ id, nova: false, copias: 0 }]); }
   async function funde(de) {
     const p = App.fusao.passo(de); if (fase !== 'casa' || !p || !App.fusao.pode(de)) return; const ops = CARTAS.filter(c => c.raridade === p.para.id), c = ops[Math.random() * ops.length | 0], r = App.armazem.fundir(de, FUSAO, c.id); if (!r) return;
     App.fx.prepara(['epica-carga', 'pacote-explode', 'carta-vira']); const pronto = direto1({ tipo: 'fusao', de }, c), cx = innerWidth / 2, cy = innerHeight * .46, R0 = Math.hypot(innerWidth, innerHeight) * .62, L = Math.min(innerWidth * .17, innerHeight * .15, 120), n = App.prefs.leve ? 20 : 50, cor = p.de.cor, corP = p.para.cor, centroR = { x: cx, y: cy };
@@ -137,7 +137,7 @@ App.abertura = (() => {
       c.s.giro = 180; c.s.y = cy; st.setProperty('--zoom', 1); c.pinta(); F.carga = 0;
       const reg = registro[i], quem = [c.carta.nome, c.carta.titulo].filter(Boolean).join(', '); App.corDe(legenda, c.rar); $('b', legenda).textContent = c.rar.nome; $('span', legenda).textContent = modo?.tipo === 'video' ? quem : `${App.teste ? 'Teste' : reg.nova ? 'Carta nova' : 'Cópia ' + reg.copias}: ${quem}`; legenda.classList.add('visivel');
       principal = c; c.solto = 0; animar(.6, e => { c.solto = e; });
-      await esperar(.25); await espera(modo?.tipo === 'video' ? 'Toque para voltar à coleção' : i < saem.length - 1 && !pula ? 'Toque para a próxima carta' : 'Toque para ver o resultado', 'Continuar');
+      await esperar(.25); await espera(modo?.tipo === 'video' ? modo.doPerfil ? 'Toque para voltar ao perfil' : 'Toque para voltar à coleção' : i < saem.length - 1 && !pula ? 'Toque para a próxima carta' : 'Toque para ver o resultado', 'Continuar');
       principal = null; ativas = []; legenda.classList.remove('visivel'); P.protege([]); const fo = F.forca, to = F.tinge; animar(.45, e => { F.forca = fo * (1 - e); if (i < saem.length - 1) F.tinge = to * (1 - e); });
       await c.move({ x: -c.larg, alfa: 0, esc: .7, incl: -9, ix: 0, iy: 0 }, .45, E.entra); feitas.push(c);
     }

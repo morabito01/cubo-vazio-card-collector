@@ -19,20 +19,21 @@ App.armazem = (() => {
   };
   const salva = () => { local(); clearTimeout(relogio); relogio = setTimeout(conta, 600); };
   /* cartas exclusivas não ficam nos dados da pessoa: quem diz de quem são é o ADM (js/segredo.js) */
-  let posse = {}, posseOk = false; const secreta = id => !!App.carta(id)?.secreta;
-  const copias = id => { if (secreta(id)) return n0(posse[id]?.n); const c = dados.cartas[id]; return c ? Math.max(1, c.copias - n0(c.fundidas)) : 0; };
-  const guarda = ids => ids.map(id => { const c = dados.cartas[id], t = Date.now(); if (c) { c.copias++; c.ultima = t; } else dados.cartas[id] = { copias: 1, fundidas: 0, primeira: t, ultima: t }; return { id, nova: !c, copias: copias(id) }; });
+  let posse = {}, posseOk = false, tiradas = {};  // tiradas: cópias que o ADM trocou por uma carta exclusiva (presentes/<id>.tiradas)
+  const secreta = id => !!App.carta(id)?.secreta;
+  const copias = id => { if (secreta(id)) return n0(posse[id]?.n); const c = dados.cartas[id]; return c ? Math.max(tiradas[id] ? 0 : 1, c.copias - n0(c.fundidas) - n0(tiradas[id])) : 0; };
+  const guarda = ids => ids.map(id => { const c = dados.cartas[id], t = Date.now(), tinha = copias(id) > 0; if (c) { c.copias++; c.ultima = t; } else dados.cartas[id] = { copias: 1, fundidas: 0, primeira: t, ultima: t }; return { id, nova: !tinha, copias: copias(id) }; });
   const gratis = p => Math.max(0, n0(presente.pacotes?.[p]) + n0(sorte.pacotes[p]) - n0(dados.usados[p]));
   return {
     get dados() { return dados; }, copias, gratis, get cristais() { return Math.max(0, base + (+presente.cristais || 0) + sorte.cristais - n0(dados.gasto)); },
-    tem: id => secreta(id) ? posse[id]?.n ? { copias: posse[id].n, fundidas: 0, primeira: posse[id].quando > 1 ? posse[id].quando : 0, ultima: posse[id].quando } : undefined : dados.cartas[id],
+    tem: id => secreta(id) ? posse[id]?.n ? { copias: posse[id].n, fundidas: 0, primeira: posse[id].quando > 1 ? posse[id].quando : 0, ultima: posse[id].quando } : undefined : copias(id) > 0 ? dados.cartas[id] : undefined,
     posse(m) { posse = m; posseOk = true; avisa(); }, get posseOk() { return posseOk; }, ouvir: f => ouvintes.add(f), aoSalvar: f => aoSalvar.add(f),
     /* começa a usar a coleção de uma pessoa: chave local dela, cristais iniciais e, se houver, o documento da conta */
     async usa(o) {
       dados = vazio(); chave = o.chave; doc = null; base = o.base; const l = le(chave), velho = o.herda && le(o.herda); if (l) junta(l); if (velho) junta(velho); avisa();
       if (!o.doc) { local(); return; } const s = await o.doc.get(); if (s.metadata?.fromCache) throw { code: 'unavailable' }; const r = s.exists ? s.data() : null; if (valido(r)) junta(r); doc = o.doc; local(); avisa(); if (Object.keys(dados.cartas).length && JSON.stringify(r) !== JSON.stringify(dados)) salva();
     },
-    presente(p) { presente = { cristais: +p?.cristais || 0, pacotes: p?.pacotes || {} }; avisa(); },
+    presente(p) { presente = { cristais: +p?.cristais || 0, pacotes: p?.pacotes || {} }; tiradas = { ...p?.tiradas }; avisa(); },
     /* tudo que já foi ganho na roleta */
     roleta(p) { sorte = { cristais: n0(p?.cristais), pacotes: { ...p?.pacotes } }; avisa(); }, get sorte() { return sorte; },
     /* paga (ou usa um pacote ganho) e guarda as cartas, tudo de uma vez; devolve quais são novas */
