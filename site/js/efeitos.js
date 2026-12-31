@@ -203,7 +203,7 @@ App.efeitos = (() => {
 
   /* SHINIGAMI: fumaça preta toma a tela, um buraco negro abre atrás da carta, racha, engole e devolve a carta revelada. */
   registrar('shinigami-abismo', {
-    sons: ['abismo-fumaca', 'abismo-buraco', 'abismo-racha', 'abismo-colapso', 'abismo-volta'],
+    sons: ['abismo-fumaca', 'abismo-buraco', 'abismo-racha', 'abismo-colapso', 'abismo-volta', 'alaric-voz-1', 'alaric-voz-2'],
     aura: `float n=fbm(vec2(q.x*1.7-t*.25,q.y*1.5+t*1.1)*1.9+fbm(q*2.+t*.3)*2.);float an=N(dir*7.+vec2(t*.7,-t*.5));float pu=.8+.2*sin(t*1.6);
       return vec3(.85,.02,.07)*(exp(-d*(3.6-3.1*n))*1.1*pu+pow(an,3.)*exp(-d*.8)*.9)+vec3(.95,.82,.90)*exp(-d*12.)*.65*pu+vec3(.30,.05,.16)*smoothstep(.45,.8,n)*exp(-d*.6)*.7;`,
     forca: 1.2, escuro: .84, brilho: 3.4, giro: { dur: .1, voltas: 0 }, carga: async () => { }, impacto() { },
@@ -211,16 +211,25 @@ App.efeitos = (() => {
       const V = App.vidro, A = App.abismo, S = A.est, P = c.P, F = c.F, R = c.ret, u = c.u, el = c.el.style, M = App.mistura, E = App.E, D = Math.hypot(innerWidth, innerHeight), verm = '#ff2338', cinza = '#d9c8d2';
       V.fotografa(api.carta, true); V.brilhar(0); P.limpa(); c.el.style.visibility = 'hidden'; A.abre(R.x, R.y); api.mostraFrente(); App.som?.abaixa(.15, 1.2); F.aura = c.indice; F.forca = 0; F.tom = [.85, .10, .20]; F.tinge = .92; F.escuro = 1;
       const suga = (q, d0, d1) => P.solta(q, () => { const a = sorte(TAU), d = sorte(d0, d1) * u; return { x: R.x + Math.cos(a) * d, y: R.y + Math.sin(a) * d, vx: -Math.sin(a) * 260 * u, vy: Math.cos(a) * 260 * u, puxa: { x: R.x, y: R.y }, forca: 900 * u, vida: 1.3, tam: sorte(1.2, 4) * u, cor: Math.random() < .3 ? cinza : verm, alfa: .85 }; });
+      /* a voz do abismo: a legenda aparece e a fumaça acende devagar com a fala (sem piscar) */
+      const leg = App.$('#nero-fala'), fala = async (som, ja, pt, b) => {
+        App.fx(som, 1); App.$('b', leg).textContent = ja; App.$('span', leg).textContent = pt; leg.classList.add('sombria', 'sobe'); let v = 0;
+        await App.animar(b.length / 25, (e, k) => { v += ((+b[k * (b.length - 1) | 0]) / 9 - v) * .10; S.voz = v; }, E.linear); leg.classList.remove('sobe'); App.animar(.8, e => { S.voz = v * (1 - e); });
+      };
       /* 1. a fumaça chega pelas bordas até sobrar só a carta */
       App.fx('abismo-fumaca', .9); await App.animar(2.1, (e, k) => { S.fumaca = k; S.gira = k * .35; V.apagar(.35 * k); }, E.linear);
+      /* ele fala: primeiro só a voz na fumaça; no meio da frase, o buraco negro se abre. As vozes dele e do Alaric foram trocadas entre si a pedido (os nomes dos arquivos ficaram os antigos) */
+      const reza = fala('alaric-voz-1', '来るがいい、脆弱なる者よ。', 'Venha... ser frágil.', '47877877886689976645322320000000000477999967996477579986588778887653222111'); await App.animar(1.3, (e, k) => { S.gira = .35 + .10 * k; }, E.linear);
       /* 2. o buraco negro abre atrás da carta */
-      App.fx('abismo-buraco', .95); App.tremer(8, .6); await App.animar(1.25, (e, k) => { S.buraco = .13 * e; S.disco = e; S.gira = .35 + e * .9; suga(2, 420, 760); if (k > .5) App.tremer(3, .1); }, E.vai);
+      App.fx('abismo-buraco', .95); App.tremer(8, .6); await App.animar(2.1, (e, k) => { S.buraco = .13 * e; S.disco = e; S.gira = .45 + e * .8; suga(2, 420, 760); if (k > .5) App.tremer(3, .1); }, E.vai); await reza;
       /* 3. a gravidade racha a carta em três pulsos */
       for (const [q, f, b, z] of [[7, 9, .15, .34], [26, 13, .17, .30], [80, 18, .195, .42]]) { V.trinca(q); V.empurra(R.x, R.y, f * .55 * u); App.fx('abismo-racha', .9, sorte(.85, 1.1)); V.brilhar(1); App.tremer(f, .35); const b0 = S.buraco; await App.animar(z, e => { S.buraco = M(b0, b, e); V.brilhar(1 - .4 * e); suga(2, 380, 700); }, E.sai); }
       /* 4. engole os cacos em espiral */
       V.engole(R.x, R.y, 2); V.brilhar(.55); await App.animar(2, (e, k) => { S.buraco = .195 + .055 * e; S.disco = 1 + .5 * e; S.gira = 1.25 + 1.5 * e; suga(4, 380, 820); if (Math.random() < .3) App.tremer(4 + 7 * k, .12); }, E.linear);
       /* 5. colapso e silêncio */
-      App.fx('abismo-colapso', 1); App.som?.abaixa(0, .3); await App.animar(.5, e => { S.buraco = .25 * (1 - e); S.disco = 1.5 + e * 1.5; S.gira = 2.75 + 2 * e; }, E.entra); S.buraco = S.disco = 0; P.limpa(); await App.esperar(.32);
+      App.fx('abismo-colapso', 1); App.som?.abaixa(0, .3); await App.animar(.5, e => { S.buraco = .25 * (1 - e); S.disco = 1.5 + e * 1.5; S.gira = 2.75 + 2 * e; }, E.entra); S.buraco = S.disco = 0; P.limpa(); await App.esperar(.45);
+      /* no escuro total, a sentença */
+      await fala('alaric-voz-2', '我が力の前に、ひれ伏すがいい。', 'Curve-se diante do meu poder.', '02599987446874024464679999876459976535432455688763222338758999846653233200000'); await App.esperar(.5); leg.classList.remove('sombria');
       /* 6. o abismo devolve a carta */
       App.fx('abismo-volta', 1); c.el.style.visibility = ''; App.som?.abaixa(1, .8); App.tremer(34, 1.4); App.clarao([1.05, .22, .30], .8);
       P.anel({ x: R.x, y: R.y, ate: D * .7, vida: 1.2, cor: verm, larg: 66 * u }); P.anel({ x: R.x, y: R.y, ate: D * .46, vida: 1.5, cor: cinza, larg: 12 * u, t: -.12 });
@@ -238,7 +247,7 @@ App.efeitos = (() => {
   /* ALARIC DEMÔNIO: avisos piscando em vermelho e preto, risadas, sangue que derrete a carta e escoa mostrando quem estava embaixo.
      As trocas de fundo ficam abaixo de 3 por segundo, para não fazer mal a quem tem sensibilidade a luz piscante. */
   registrar('alaric-sangue', {
-    sons: ['aviso-1', 'aviso-2', 'risada', 'sangue', 'susto', 'sangue-escoa', 'alaric-voz-1', 'alaric-voz-2'],
+    sons: ['aviso-1', 'aviso-2', 'risada', 'sangue', 'susto', 'sangue-escoa', 'shinigami-voz-1', 'shinigami-voz-2'],
     aura: `float n=fbm(vec2(q.x*2.6,q.y*.9-t*.9)*1.9);float g=N(vec2(q.x*9.,q.y*.8-t*1.3));float pu=.78+.22*sin(t*2.1);
       return vec3(.92,.0,.03)*(exp(-d*(3.4-3.*n))*1.15*pu+pow(g,4.)*exp(-d*.7)*1.1)+vec3(1.,.35,.28)*exp(-d*13.)*.7*pu;`,
     forca: 1.2, escuro: .82, brilho: 3, giro: { dur: .1, voltas: 0 }, carga: async () => { }, impacto() { },
@@ -256,7 +265,7 @@ App.efeitos = (() => {
       api.mostraFrente(); F.aura = c.indice; F.forca = 0; F.tom = [1, .04, .08]; F.tinge = .95; F.escuro = 1; S.cobre = 1.3; G.soltaFoto(); som?.abaixa(0, .3); await dorme(.45);
       App.fx('susto', 1); G.rosto(); App.tremer(10, .5); await dorme(.95);
       /* o rosto fala com voz de demônio (duas vozes juntas): a boca abre com a fala e a tela treme */
-      const FALAS = [['alaric-voz-1', '来るがいい、脆弱なる者よ。', 'Venha... ser frágil.', '47877877886689976645322320000000000477999967996477579986588778887653222111'], ['alaric-voz-2', '我が力の前に、ひれ伏すがいい。', 'Curve-se diante do meu poder.', '02599987446874024464679999876459976535432455688763222338758999846653233200000']], leg = App.$('#nero-fala'); leg.classList.add('rubra');
+      const FALAS = [['shinigami-voz-1', '哀れなる亡者たちよ、せめて安らかに眠りなさい。', 'Pobres almas mortas... ao menos descansem em paz.', '399897897585366534345899996278226515522111000000000000000013338659604879997214889425847658974675687872248510010001'], ['shinigami-voz-2', '悪しき魂は…ただ滅するのみ。', 'Às almas perversas... resta apenas perecer.', '799823550332114696652346431111111111000000002899299844799433234396969975520001']], leg = App.$('#nero-fala'); leg.classList.add('rubra');
       for (const [s, ja, pt, b] of FALAS) { App.$('b', leg).textContent = ja; App.$('span', leg).textContent = pt; leg.classList.add('sobe'); App.fx(s, 1); let u0 = 0; await App.animar(b.length / 25, (e, k) => { const q = k * (b.length - 1), i = q | 0, v = App.mistura(+b[i] / 9, +(b[i + 1] || 0) / 9, q - i); G.fala(v); if (v > .55 && k - u0 > .07) { u0 = k; App.tremer(4 + 7 * v, .2); } }, E.linear); G.fala(0); leg.classList.remove('sobe'); await dorme(.45); }
       leg.classList.remove('rubra'); App.fx('risada', 1, .78); G.risada(9, 'solto', true); App.tremer(22, .7); await dorme(.6); G.cala();
       /* 4. o sangue escoa e a carta estava embaixo */

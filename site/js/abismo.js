@@ -1,9 +1,9 @@
 /* Fumaça preta densa e buraco negro com distorção da luz, desenhados por cima da tela */
 App.abismo = App.efeito3d('abismo', ['abismo'], () => {
   const tela = App.$('#abismo'), gl = tela.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
-  const est = { x: 0, y: 0, fumaca: 0, buraco: 0, disco: 0, gira: 0, abre: 0, clarao: 0 }; let ativo = false, t0 = 0, U = {}, tex, u = 1;
+  const est = { x: 0, y: 0, fumaca: 0, buraco: 0, disco: 0, gira: 0, abre: 0, clarao: 0, voz: 0 }; let ativo = false, t0 = 0, U = {}, tex, u = 1;
   if (!gl) return { est, abre() { }, fecha() { } };
-  const FS = `precision highp float;uniform vec2 uR,uC;uniform float uT,uF,uB,uD,uG,uA,uL,uU;uniform sampler2D uS;
+  const FS = `precision highp float;uniform vec2 uR,uC;uniform float uT,uF,uB,uD,uG,uA,uL,uU,uV;uniform sampler2D uS;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
@@ -19,6 +19,8 @@ void main(){
   float cob=smoothstep(.0,.34,d*.95+r*.62-1.32+uF*1.75);
   float vol=clamp((d-d2)*4.+.40,0.,1.),borda=cob*(1.-cob)*4.;
   vec3 fum=mix(vec3(.006,.004,.009),vec3(.30,.245,.29),vol*vol*(.35+.65*smoothstep(.25,.7,d)))+vec3(.42,.02,.06)*exp(-abs(r-uB*2.)*5.)*uD*(.25+vol)*.55;
+  /* quando ele fala, a fumaça acende por dentro */
+  fum+=(vec3(.80,.03,.07)*vol*vol*smoothstep(.22,.62,d)+vec3(.20,.0,.015)*vol)*uV*smoothstep(.0,.42,r)*exp(-r*.7)*1.5;
   c=mix(c,fum,cob*.985)+vec3(.30,.02,.05)*borda*.14;
   /* disco de luz sendo engolido */
   if(uB>.002){float R=uB;vec2 g=rot(-.30)*p;vec2 k=vec2(g.x,g.y*4.1);float rk=length(k),a=atan(k.y,k.x);
@@ -34,17 +36,17 @@ void main(){
   gl_FragColor=vec4(c*al,al);}`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
   const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); gl.useProgram(pg);
-  for (const k of ['uR', 'uC', 'uT', 'uF', 'uB', 'uD', 'uG', 'uA', 'uL', 'uU', 'uS']) U[k] = gl.getUniformLocation(pg, k);
+  for (const k of ['uR', 'uC', 'uT', 'uF', 'uB', 'uD', 'uG', 'uA', 'uL', 'uU', 'uV', 'uS']) U[k] = gl.getUniformLocation(pg, k);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const la = gl.getAttribLocation(pg, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
   tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
   const desenha = (dt, t) => {
     if (!ativo) return; gl.viewport(0, 0, tela.width, tela.height); gl.uniform2f(U.uR, innerWidth, innerHeight); gl.uniform2f(U.uC, est.x, est.y); gl.uniform1f(U.uT, t - t0); gl.uniform1f(U.uU, u);
-    for (const [k, v] of [['uF', est.fumaca], ['uB', est.buraco], ['uD', est.disco], ['uG', est.gira], ['uA', est.abre], ['uL', est.clarao]]) gl.uniform1f(U[k], v); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    for (const [k, v] of [['uF', est.fumaca], ['uB', est.buraco], ['uD', est.disco], ['uG', est.gira], ['uA', est.abre], ['uL', est.clarao], ['uV', est.voz]]) gl.uniform1f(U[k], v); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   return {
     est,
     abre(x, y) {
-      Object.assign(est, { x, y, fumaca: 0, buraco: 0, disco: 0, gira: 0, abre: 0, clarao: 0 }); u = innerWidth < 700 ? .8 : .7; tela.width = Math.round(innerWidth * u); tela.height = Math.round(innerHeight * u); u = tela.height / innerHeight;
+      Object.assign(est, { x, y, fumaca: 0, buraco: 0, disco: 0, gira: 0, abre: 0, clarao: 0, voz: 0 }); u = innerWidth < 700 ? .8 : .7; tela.width = Math.round(innerWidth * u); tela.height = Math.round(innerHeight * u); u = tela.height / innerHeight;
       App.fundo.agora?.(); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, App.$('#fundo')); } catch { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20, 5, 9, 255])); }
       t0 = App.agora; ativo = true; App.quadros.add(desenha); desenha(0, App.agora);
     },
