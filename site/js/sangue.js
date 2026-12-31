@@ -5,9 +5,11 @@ App.sangue = App.efeito3d('sangue', ['sangue'], () => {
   /* modo: 'preto' (fundo preto, letra vermelha), 'vermelho' (o inverso) ou 'solto' (sem fundo) */
   const frase = (txt, modo, classe = '') => { pal.className = 'liga ' + modo; pal.replaceChildren(); const p = App.cria('p', classe, pal); p.textContent = txt; p.style.transform = `translate(${sorte(-8, 8)}px,${sorte(-8, 8)}px) rotate(${sorte(-2.5, 2.5)}deg)`; };
   const risada = (n, modo, junta) => { if (!junta) { pal.className = 'liga ' + modo; pal.replaceChildren(); } for (let i = 0; i < n; i++) { const s = App.cria('span', 'ha', pal); s.textContent = 'HA'; Object.assign(s.style, { left: sorte(4, 88) + '%', top: sorte(6, 88) + '%', fontSize: sorte(5, 15) + 'vmin', transform: `translate(-50%,-50%) rotate(${sorte(-28, 28)}deg)`, opacity: sorte(.55, 1) }); } };
-  const rosto = () => { pal.className = 'liga solto'; pal.innerHTML = '<svg viewBox="-100 -70 200 140" class="rosto"><path class="olho" d="M-74 -46L-14 -18L-34 -16Q-58 -22 -74 -46Z"/><path class="olho" d="M74 -46L14 -18L34 -16Q58 -22 74 -46Z"/><path d="M-62 12Q0 54 62 12Q34 66 0 66Q-34 66 -62 12Z"/><path class="dente" d="M-48 22L-41 40L-35 28L-27 51L-20 34L-12 58L-5 36L2 60L8 36L15 57L22 33L29 50L36 27L42 39L48 22"/></svg>'; };
+  const rosto = () => { pal.className = 'liga solto'; pal.innerHTML = '<svg viewBox="-100 -70 200 140" class="rosto"><path class="olho" d="M-74 -46L-14 -18L-34 -16Q-58 -22 -74 -46Z"/><path class="olho" d="M74 -46L14 -18L34 -16Q58 -22 74 -46Z"/><path d="M-62 12Q0 54 62 12Q34 66 0 66Q-34 66 -62 12Z" class="boca"/><path class="dente boca" d="M-48 22L-41 40L-35 28L-27 51L-20 34L-12 58L-5 36L2 60L8 36L15 57L22 33L29 50L36 27L42 39L48 22"/></svg>'; };
+  /* v de 0 a 1: o quanto a boca do rosto abre */
+  const fala = v => pal.style.setProperty('--boca', v.toFixed(3));
   const cala = () => { pal.className = ''; pal.replaceChildren(); };
-  if (!gl) return { est, frase, risada, rosto, cala, comeca() { }, soltaFoto() { }, fecha() { } };
+  if (!gl) return { est, frase, risada, rosto, fala, cala, comeca() { }, soltaFoto() { }, fecha() { } };
   const FS = `precision highp float;uniform vec2 uR;uniform float uT,uS,uM,uE,uU,uFoto;uniform sampler2D uI;
 float h(float n){return fract(sin(n*127.1+3.7)*43758.5453);}
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -42,7 +44,7 @@ void main(){
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
   let foto = 1; const desenha = (dt, t) => { if (!ativo) return; gl.viewport(0, 0, tela.width, tela.height); gl.uniform2f(U.uR, innerWidth, innerHeight); for (const [k, v] of [['uT', t - t0], ['uS', est.cobre], ['uM', est.derrete], ['uE', est.escoa], ['uU', u], ['uFoto', foto]]) gl.uniform1f(U[k], v); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   return {
-    est, frase, risada, rosto, cala,
+    est, frase, risada, rosto, fala, cala,
     comeca(carta) {
       Object.assign(est, { cobre: 0, derrete: 0, escoa: 0 }); foto = 1; u = Math.min(devicePixelRatio || 1, 1.25) * .9; tela.width = Math.round(innerWidth * u); tela.height = Math.round(innerHeight * u); u = tela.height / innerHeight;
       const f = document.createElement('canvas'), g = f.getContext('2d'), d = Math.min(devicePixelRatio || 1, 1.5); f.width = innerWidth * d; f.height = innerHeight * d; g.scale(d, d); App.fundo.agora?.(); g.drawImage(App.$('#fundo'), 0, 0, innerWidth, innerHeight); const r = carta.s, w = carta.larg * r.esc, h = carta.alt * r.esc; g.drawImage(carta.imgVerso, r.x - w / 2, r.y - h / 2, w, h);

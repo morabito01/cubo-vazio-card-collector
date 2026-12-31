@@ -238,7 +238,7 @@ App.efeitos = (() => {
   /* ALARIC DEMÔNIO: avisos piscando em vermelho e preto, risadas, sangue que derrete a carta e escoa mostrando quem estava embaixo.
      As trocas de fundo ficam abaixo de 3 por segundo, para não fazer mal a quem tem sensibilidade a luz piscante. */
   registrar('alaric-sangue', {
-    sons: ['aviso-1', 'aviso-2', 'risada', 'sangue', 'susto', 'sangue-escoa'],
+    sons: ['aviso-1', 'aviso-2', 'risada', 'sangue', 'susto', 'sangue-escoa', 'alaric-voz-1', 'alaric-voz-2'],
     aura: `float n=fbm(vec2(q.x*2.6,q.y*.9-t*.9)*1.9);float g=N(vec2(q.x*9.,q.y*.8-t*1.3));float pu=.78+.22*sin(t*2.1);
       return vec3(.92,.0,.03)*(exp(-d*(3.4-3.*n))*1.15*pu+pow(g,4.)*exp(-d*.7)*1.1)+vec3(1.,.35,.28)*exp(-d*13.)*.7*pu;`,
     forca: 1.2, escuro: .82, brilho: 3, giro: { dur: .1, voltas: 0 }, carga: async () => { }, impacto() { },
@@ -254,7 +254,11 @@ App.efeitos = (() => {
       App.fx('sangue', 1); let ha = 0; await App.animar(3.1, (e, k) => { S.cobre = e * 1.06; S.derrete = Math.max(0, k - .18) / .82; if (k > .25 + ha * .17 && ha < 4) { ha++; G.risada(3, 'solto'); App.tremer(6 + ha * 2, .3); } if (k > .92) G.cala(); }, k => k * k * (3 - 2 * k) * .55 + k * .45);
       /* 3. alguém abre os olhos no escuro */
       api.mostraFrente(); F.aura = c.indice; F.forca = 0; F.tom = [1, .04, .08]; F.tinge = .95; F.escuro = 1; S.cobre = 1.3; G.soltaFoto(); som?.abaixa(0, .3); await dorme(.45);
-      App.fx('susto', 1); G.rosto(); App.tremer(10, .5); await dorme(1.05); App.fx('risada', 1, .78); G.risada(9, 'solto', true); App.tremer(22, .7); await dorme(.6); G.cala();
+      App.fx('susto', 1); G.rosto(); App.tremer(10, .5); await dorme(.95);
+      /* o rosto fala com voz de demônio (duas vozes juntas): a boca abre com a fala e a tela treme */
+      const FALAS = [['alaric-voz-1', '来るがいい、脆弱なる者よ。', 'Venha... ser frágil.', '47877877886689976645322320000000000477999967996477579986588778887653222111'], ['alaric-voz-2', '我が力の前に、ひれ伏すがいい。', 'Curve-se diante do meu poder.', '02599987446874024464679999876459976535432455688763222338758999846653233200000']], leg = App.$('#nero-fala'); leg.classList.add('rubra');
+      for (const [s, ja, pt, b] of FALAS) { App.$('b', leg).textContent = ja; App.$('span', leg).textContent = pt; leg.classList.add('sobe'); App.fx(s, 1); let u0 = 0; await App.animar(b.length / 25, (e, k) => { const q = k * (b.length - 1), i = q | 0, v = App.mistura(+b[i] / 9, +(b[i + 1] || 0) / 9, q - i); G.fala(v); if (v > .55 && k - u0 > .07) { u0 = k; App.tremer(4 + 7 * v, .2); } }, E.linear); G.fala(0); leg.classList.remove('sobe'); await dorme(.45); }
+      leg.classList.remove('rubra'); App.fx('risada', 1, .78); G.risada(9, 'solto', true); App.tremer(22, .7); await dorme(.6); G.cala();
       /* 4. o sangue escoa e a carta estava embaixo */
       App.fx('sangue-escoa', .9); App.fx('abismo-volta', .7, 1.1); som?.abaixa(1, .8); App.tremer(30, 1.2); App.clarao([.95, .10, .12], .8); P.anel({ x: R.x, y: R.y, ate: Math.hypot(innerWidth, innerHeight) * .6, vida: 1.2, cor: verm, larg: 50 * u });
       P.solta(150, i => { const a = sorte(TAU), v = sorte(120, 900) * u; return { x: R.x + Math.cos(a) * R.l, y: R.y + Math.sin(a) * R.a * .8, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 240 * u, ar: .8, g: 1100 * u, vida: sorte(.8, 2), tam: sorte(3, 9) * u, tipo: i % 3 ? 'ponto' : 'faisca', ...(i % 3 ? {} : { tam: 2.4 * u }), cor: i % 5 ? verm : '#ff7a6a' }; });
