@@ -65,6 +65,8 @@ window.CARTAS = [
   { id: 'natty-epica', nome: 'Natty', raridade: 'epica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/natty-epica.webp' },
   { id: 'oli-epica', nome: 'Oli', raridade: 'epica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/oli-epica.webp' },
   { id: 'alaric-oni-lendaria', nome: 'Alaric', raridade: 'lendaria', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/alaric-oni-lendaria.webp' },
+  { id: 'elias-incomum', nome: 'Elias', raridade: 'incomum', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/elias-incomum.webp' },
+  { id: 'silas-lendaria', nome: 'Silas', raridade: 'lendaria', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/silas-lendaria.webp' },
   { id: 'nero-epica',  nome: 'Nero', titulo: 'O Elfo que Dança com as Lâminas', raridade: 'lendaria', colecao: 'crepusculo', moldura: 'propria', imagem: 'cartas/nero-lendaria.webp', verso: 'cartas/nero-lendaria-verso.webp' },  // era épica: o id antigo fica para ninguém perder as cópias
   { id: 'nero-mitica', nome: 'Nero', titulo: 'O Deus das Lâminas', raridade: 'mitica', colecao: 'crepusculo', moldura: 'propria', imagem: 'cartas/nero-mitica.webp', efeito: 'nero-laminas' },
   { id: 'alaric-lendaria', nome: 'Alaric', raridade: 'epica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/alaric-lendaria.webp' },  // era lendária: o id antigo fica para ninguém perder as cópias
