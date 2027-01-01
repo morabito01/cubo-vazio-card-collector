@@ -109,6 +109,7 @@ window.CARTAS = [
 /* Card exclusivo da roleta: não sai em pacote nem em fusão e não conta no total do álbum; só aparece para quem ganhou */
 /* secreta: true = carta exclusiva feita pelo ADM: nasce na coleção dele, que manda para quem quiser. unidades = quantas existem (sem isso, só 1) */
 window.CARTAS_FORA = [
+  { id: 'materazzi', nome: 'Materazzi', titulo: 'Relâmpago', raridade: 'exclusiva', colecao: 'secretas', secreta: true, imagem: 'cartas/materazzi.webp', foco: '50% 0%', efeito: 'materazzi-relampago', tom: { cor: '#2f8dff', clara: '#e4f3ff', escura: '#06204f' } },
   { id: 'vaelthar', nome: 'Vaelthar', raridade: 'exclusiva', colecao: 'secretas', secreta: true, imagem: 'cartas/vaelthar.webp', foco: '60% 0%', efeito: 'vaelthar-tempestade', tom: { cor: '#8f5bff', clara: '#efe9ff', escura: '#1c0b48' } },
   { id: 'card-exclusivo', nome: 'Card Exclusivo', raridade: 'exclusiva', colecao: 'exclusivo', moldura: 'propria', imagem: 'cartas/card-exclusivo.webp', efeito: 'mitica' }
 ];

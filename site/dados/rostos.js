@@ -19,5 +19,5 @@ window.ROSTOS = {
   'amaru-verao': [60, 17.5, 32], 'bel-verao': [52, 16.5, 30], 'pan-verao': [52, 19, 36], 'iggy-verao': [51, 17, 32], 'kaito-verao': [41, 17, 32],
   'lili-verao': [45, 17, 32], 'natty-verao': [48, 17, 31], 'nero-verao': [52, 17, 32], 'atreus-verao': [52, 17, 32], 'samurai-verao': [43, 17, 32],
   'paulo-vector-verao': [45, 17, 32], 'white-verao': [56, 16.8, 30], 'elias-anjo-verao': [56, 17, 32], 'silas-verao': [45, 17, 31], 'elias-verao': [52, 16.5, 29],
-  'card-exclusivo': [50, 51, 92], 'vaelthar': [58, 27, 74]
+  'card-exclusivo': [50, 51, 92], 'vaelthar': [58, 27, 74], 'materazzi': [50, 36, 56]
 };

@@ -21,7 +21,9 @@ App.armazem = (() => {
   /* cartas exclusivas não ficam nos dados da pessoa: quem diz de quem são é o ADM (js/segredo.js) */
   let posse = {}, posseOk = false, tiradas = {};  // tiradas: cópias que o ADM trocou por uma carta exclusiva (presentes/<id>.tiradas)
   const secreta = id => !!App.carta(id)?.secreta;
-  const copias = id => { if (secreta(id)) return n0(posse[id]?.n); const c = dados.cartas[id]; return c ? Math.max(tiradas[id] ? 0 : 1, c.copias - n0(c.fundidas) - n0(tiradas[id])) : 0; };
+  /* o card exclusivo da roleta é um vale: cada carta exclusiva que o ADM manda depois dele consome um. Se o ADM pegar a carta de volta, o vale volta */
+  const vales = c => Object.values(posse).reduce((s, p) => s + (p.quando > 1 && p.quando > n0(c.primeira) ? n0(p.n) : 0), 0);
+  const copias = id => { if (secreta(id)) return n0(posse[id]?.n); const c = dados.cartas[id]; if (c && id === EXCLUSIVO.carta) return Math.max(0, c.copias - vales(c)); return c ? Math.max(tiradas[id] ? 0 : 1, c.copias - n0(c.fundidas) - n0(tiradas[id])) : 0; };
   const guarda = ids => ids.map(id => { const c = dados.cartas[id], t = Date.now(), tinha = copias(id) > 0; if (c) { c.copias++; c.ultima = t; } else dados.cartas[id] = { copias: 1, fundidas: 0, primeira: t, ultima: t }; return { id, nova: !tinha, copias: copias(id) }; });
   const gratis = p => Math.max(0, n0(presente.pacotes?.[p]) + n0(sorte.pacotes[p]) - n0(dados.usados[p]));
   return {
