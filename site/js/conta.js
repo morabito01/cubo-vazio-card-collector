@@ -24,8 +24,9 @@ App.conta = (() => {
     /* presentes do ADM chegam na hora, com o app aberto */
     const K = 'cubo-vazio-presentes:' + est.id; let visto = null; try { visto = JSON.parse(localStorage.getItem(K)); } catch { }
     db.doc('presentes/' + est.id).onSnapshot(s => {
-      const p = s.exists ? s.data() : { cristais: 0, pacotes: {} }; App.armazem.presente(p); if (s.metadata.fromCache) return; const v = visto || { cristais: 0, pacotes: {} }, ganhos = [], dc = (p.cristais || 0) - (v.cristais || 0); if (dc > 0) ganhos.push(`${dc.toLocaleString('pt-BR')} cristais`);
-      for (const q of PACOTES) { const n = (p.pacotes?.[q.id] || 0) - (v.pacotes?.[q.id] || 0); if (n > 0) ganhos.push(`${n}× ${q.nome}`); } if (ganhos.length) { aviso(`Você ganhou ${ganhos.join(' e ')}!`); App.fx('rara', .7); } visto = { cristais: p.cristais || 0, pacotes: { ...p.pacotes } }; try { localStorage.setItem(K, JSON.stringify(visto)); } catch { }
+      const p = s.exists ? s.data() : { cristais: 0, pacotes: {} }; App.armazem.presente(p, !s.metadata.fromCache); if (s.metadata.fromCache) return; const v = visto || { cristais: 0, pacotes: {} }, ganhos = [], dc = (p.cristais || 0) - (v.cristais || 0); if (dc > 0) ganhos.push(`${dc.toLocaleString('pt-BR')} cristais`);
+      for (const q of PACOTES) { const n = (p.pacotes?.[q.id] || 0) - (v.pacotes?.[q.id] || 0); if (n > 0) ganhos.push(`${n}× ${q.nome}`); } if (ganhos.length) { aviso(`Você ganhou ${ganhos.join(' e ')}!`); App.fx('rara', .7); } const nb = BANNERS.filter(b => !b.carta && (+p.banners?.[b.id]?.n || 0) > (+v.banners?.[b.id] || 0)).map(b => b.id); if (visto || nb.length < 3) App.perfil.presenteia(nb);
+      visto = { cristais: p.cristais || 0, pacotes: { ...p.pacotes }, banners: Object.fromEntries(Object.entries(p.banners || {}).map(([k, x]) => [k, +x?.n || 0])) }; try { localStorage.setItem(K, JSON.stringify(visto)); } catch { }
     }, () => { });
     App.roleta.liga(db.doc(`data/users/${est.id}/roleta`), publica); App.exclusivo.liga(est.id, est.nome); App.novidades.liga(db, est.nome);
     App.perfil.liga({ id: est.id, nome: est.nome, db, criado: f.criado });

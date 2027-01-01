@@ -19,7 +19,7 @@ App.armazem = (() => {
   };
   const salva = () => { local(); clearTimeout(relogio); relogio = setTimeout(conta, 600); };
   /* cartas exclusivas não ficam nos dados da pessoa: quem diz de quem são é o ADM (js/segredo.js) */
-  let posse = {}, posseOk = false, tiradas = {};  // tiradas: cópias que o ADM trocou por uma carta exclusiva (presentes/<id>.tiradas)
+  let posse = {}, posseOk = false, presenteOk = false, tiradas = {};  // tiradas: cópias que o ADM trocou por uma carta exclusiva (presentes/<id>.tiradas)
   const secreta = id => !!App.carta(id)?.secreta;
   /* o card exclusivo da roleta é um vale: cada carta exclusiva que o ADM manda depois dele consome um. Se o ADM pegar a carta de volta, o vale volta */
   const vales = c => Object.values(posse).reduce((s, p) => s + (p.quando > 1 && p.quando > n0(c.primeira) ? n0(p.n) : 0), 0);
@@ -29,13 +29,13 @@ App.armazem = (() => {
   return {
     get dados() { return dados; }, copias, gratis, get cristais() { return Math.max(0, base + (+presente.cristais || 0) + sorte.cristais - n0(dados.gasto)); },
     tem: id => secreta(id) ? posse[id]?.n ? { copias: posse[id].n, fundidas: 0, primeira: posse[id].quando > 1 ? posse[id].quando : 0, ultima: posse[id].quando } : undefined : copias(id) > 0 ? dados.cartas[id] : undefined,
-    posse(m) { posse = m; posseOk = true; avisa(); }, get posseOk() { return posseOk; }, ouvir: f => ouvintes.add(f), aoSalvar: f => aoSalvar.add(f),
+    posse(m) { posse = m; posseOk = true; avisa(); }, get posseOk() { return posseOk; }, get presenteOk() { return presenteOk; }, ouvir: f => ouvintes.add(f), aoSalvar: f => aoSalvar.add(f),
     /* começa a usar a coleção de uma pessoa: chave local dela, cristais iniciais e, se houver, o documento da conta */
     async usa(o) {
       dados = vazio(); chave = o.chave; doc = null; base = o.base; const l = le(chave), velho = o.herda && le(o.herda); if (l) junta(l); if (velho) junta(velho); avisa();
       if (!o.doc) { local(); return; } const s = await o.doc.get(); if (s.metadata?.fromCache) throw { code: 'unavailable' }; const r = s.exists ? s.data() : null; if (valido(r)) junta(r); doc = o.doc; local(); avisa(); if (Object.keys(dados.cartas).length && JSON.stringify(r) !== JSON.stringify(dados)) salva();
     },
-    presente(p) { presente = { cristais: +p?.cristais || 0, pacotes: p?.pacotes || {} }; tiradas = { ...p?.tiradas }; avisa(); },
+    presente(p, certo) { presente = { cristais: +p?.cristais || 0, pacotes: p?.pacotes || {}, banners: p?.banners || {} }; presenteOk ||= !!certo; tiradas = { ...p?.tiradas }; avisa(); },
     /* tudo que já foi ganho na roleta */
     roleta(p) { sorte = { cristais: n0(p?.cristais), pacotes: { ...p?.pacotes } }; avisa(); }, get sorte() { return sorte; },
     /* paga (ou usa um pacote ganho) e guarda as cartas, tudo de uma vez; devolve quais são novas */
@@ -45,8 +45,10 @@ App.armazem = (() => {
     /* prêmio que o servidor diz que é da pessoa: fica com exatamente essa quantidade (ou mais, nunca menos) */
     premio(id, n) { const c = dados.cartas[id], falta = n - (c?.copias || 0); if (falta < 1) return null; const [r] = guarda(Array(falta).fill(id)).slice(-1); salva(); avisa(); return { ...r, nova: !c }; },
     /* banners do perfil: o primeiro todo mundo tem */
-    temBanner: id => { const b = BANNERS.find(x => x.id === id); if (b?.carta) return n0(posse[b.carta]?.n) > 0; return id === BANNER_INICIAL || n0(dados.banners?.[id]) > 0; },
-    ganhaBanner(id) { const nova = !this.temBanner(id); (dados.banners ||= {})[id] = n0(dados.banners[id]) + 1; salva(); avisa(); return { id, nova, copias: dados.banners[id] + (id === BANNER_INICIAL ? 1 : 0) }; },
+    temBanner(id) { const b = BANNERS.find(x => x.id === id); if (b?.carta) return n0(posse[b.carta]?.n) > 0; return this.copiasBanner(id) > 0; },
+    /* os que saíram em pacote, mais os que o ADM deu (presentes/<id>.banners) */
+    copiasBanner: id => n0(dados.banners?.[id]) + n0(presente.banners?.[id]?.n) + (id === BANNER_INICIAL ? 1 : 0),
+    ganhaBanner(id) { const nova = !this.temBanner(id); (dados.banners ||= {})[id] = n0(dados.banners[id]) + 1; salva(); avisa(); return { id, nova, copias: this.copiasBanner(id) }; },
     /* repetidas de uma raridade: a última cópia de cada carta nunca entra */
     repetidas: rar => CARTAS.filter(c => c.raridade === rar).map(c => ({ carta: c, sobra: Math.max(0, copias(c.id) - 1) })).filter(x => x.sobra),
     /* funde "quantas" repetidas (começa pelas que mais sobram) e entrega uma carta */

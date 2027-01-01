@@ -1,11 +1,26 @@
 /* Minha coleção: álbum por coleção e raridade, com a carta em tamanho grande */
 App.colecao = (() => {
-  const { $, cria, animar, E, mistura } = App, F = App.fundo.est, P = App.particulas, grupos = $('#grupos'), filtros = $('#filtros'), det = $('#detalhe'); let filtro = 'todas', aberta = null, origem = null;
+  const { $, cria, animar, E, mistura } = App, F = App.fundo.est, P = App.particulas, grupos = $('#grupos'), filtros = $('#filtros'), det = $('#detalhe'); let tipo = 'cartas', filtro = 'todas', aberta = null, origem = null;
   const usadas = RARIDADES.filter(r => CARTAS.some(c => c.raridade === r.id)), data = t => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+  /* duas partes: cartas e banners */
+  const abas = document.createElement('div'); abas.id = 'tipos'; abas.setAttribute('role', 'group'); abas.setAttribute('aria-label', 'O que ver'); filtros.before(abas);
+  for (const [t, n] of [['cartas', 'Cartas'], ['banners', 'Banners']]) { const b = cria('button', '', abas); b.type = 'button'; b.dataset.t = t; b.textContent = n; b.onclick = () => { if (tipo === t) return; tipo = t; filtro = 'todas'; App.fx('clique', .5); desenha(); }; }
+  const botoes = (l, todos, conta) => filtros.replaceChildren(...l.map(r => { const q = todos.filter(x => r.id === 'todas' || x.raridade === r.id || (x.colecao || x.edicao) === r.id), b = document.createElement('button'); b.type = 'button'; b.id = 'filtro-' + r.id; b.setAttribute('aria-pressed', filtro === r.id); if (r.cor) App.corDe(b, r); b.append(r.nome, ' '); cria('small', '', b).textContent = `${conta(q)}/${q.length}`; b.onclick = () => { filtro = r.id; desenha(); $('#filtro-' + r.id).focus(); }; return b; }));
+  /* banners: os que a pessoa tem aparecem acesos; tocar abre o banner grande, animado e com som */
+  const banners = () => {
+    const A = App.armazem, L = BANNERS.filter(b => !b.carta), tem = l => l.filter(b => A.temBanner(b.id)).length, n = tem(L); $('#resumo').textContent = `${n} de ${L.length} banners. Toque em um para ver animado.`;
+    botoes([{ id: 'todas', nome: 'Todos' }, ...RARIDADES.filter(r => L.some(b => b.raridade === r.id)), ...App.edicoes.filter(e => L.some(b => b.edicao === e.id))], L, tem);
+    grupos.replaceChildren(...[...RARIDADES].sort((a, b) => App.ordem(b.id) - App.ordem(a.id)).map(r => {
+      const l = BANNERS.filter(b => b.raridade === r.id && (!b.carta || A.temBanner(b.id)) && (filtro === 'todas' || b.raridade === filtro || b.edicao === filtro)).sort((a, b) => A.temBanner(b.id) - A.temBanner(a.id)); if (!l.length) return '';
+      const s = document.createElement('section'); s.className = 'grupo'; const h = cria('h2', '', s), g = cria('div', 'faixas', s); App.corDe(s, r); h.textContent = `${r.nome} (${tem(l)}/${l.length})`;
+      for (const b of l) { const t = A.temBanner(b.id), c = A.copiasBanner(b.id), k = cria('button', 'faixa' + (t ? '' : ' falta'), g); k.type = 'button'; App.corDe(k, r); App.banners.poe(cria('span', '', k), b.id); const x = cria('b', '', k); x.textContent = b.nome; if (c > 1) cria('em', 'vezes', k).textContent = '×' + c; if (!t) cria('i', 'cadeado', k); k.setAttribute('aria-label', `${b.nome}, ${r.nome}${t ? '' : ', você ainda não tem'}`); k.onclick = () => { App.perfil.escolheBanner(b.id); App.banners.som(b.id); }; } return s;
+    }));
+  };
   const desenha = () => {
+    for (const b of abas.children) b.setAttribute('aria-pressed', b.dataset.t === tipo); $('#grupos').classList.toggle('so-banners', tipo === 'banners'); if (tipo === 'banners') return banners();
     const A = App.armazem, tem = l => l.filter(c => A.tem(c.id)).length, copias = CARTAS.reduce((s, c) => s + A.copias(c.id), 0), n = tem(CARTAS);
     $('#resumo').textContent = n ? `${n} de ${CARTAS.length} cartas, ${copias} ${copias === 1 ? 'cópia' : 'cópias'} em ${A.dados.pacotes} ${A.dados.pacotes === 1 ? 'pacote' : 'pacotes'}` : 'Nenhuma carta ainda. Abra um pacote para começar o álbum.';
-    filtros.replaceChildren(...[{ id: 'todas', nome: 'Todas' }, ...usadas, ...App.edicoes].map(r => { const l = r.id === 'todas' ? CARTAS : CARTAS.filter(c => c.raridade === r.id || c.colecao === r.id), b = document.createElement('button'); b.type = 'button'; b.id = 'filtro-' + r.id; b.setAttribute('aria-pressed', filtro === r.id); if (r.cor) App.corDe(b, r); b.append(r.nome, ' '); cria('small', '', b).textContent = `${tem(l)}/${l.length}`; b.onclick = () => { filtro = r.id; desenha(); $('#filtro-' + r.id).focus(); }; return b; }));
+    botoes([{ id: 'todas', nome: 'Todas' }, ...usadas, ...App.edicoes], CARTAS, tem);
     grupos.replaceChildren(...COLECOES.map(col => {
       const l = App.todas.filter(c => (!CARTAS_FORA.includes(c) || A.tem(c.id)) && c.colecao === col.id && (filtro === 'todas' || c.raridade === filtro || c.colecao === filtro)).sort((a, b) => App.ordem(a.raridade) - App.ordem(b.raridade)); if (!l.length) return '';
       const s = document.createElement('section'); s.className = 'grupo'; cria('h2', '', s).textContent = col.nome; const g = cria('div', 'grade', s); g.style.setProperty('--n', Math.min(4, l.length));
