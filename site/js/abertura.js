@@ -25,6 +25,8 @@ App.abertura = (() => {
       surge2 += ((cena === 'loja' && fase === 'casa' ? 1 : 0) - surge2) * Math.min(1, dt * (fase === 'casa' ? 5 : 9));
       daLoja.map((_, j) => j).filter(j => j !== atual).forEach((j, n) => { const o = caixa(daLoja[j]), K2 = OUTROS[n]; K2.x = o.x; K2.y = o.y + Math.sin(t * 1.25 + j * 1.7) * o.h * .017 - (1 - surge2) * innerHeight * 1.1; K2.alt = o.h; K2.ry = pt.x * .34 + Math.sin(t * .7 + j * 2) * .09 + (1 - surge2) * 1.2; K2.rx = -pt.y * .20 + Math.sin(t * .9 + 1 + j) * .035; K2.rz = Math.sin(t * .55 + j * 3) * .012; K2.luzX = K.luzX; K2.luzY = K.luzY; K2.variante = PACOTES[j].variante; K2.visivel = surge2 > .02 && surge > .3; });
     } else { F.foco = [innerWidth * .5, innerHeight * .30]; F.eclipse = menu ? .30 : .20; for (const q of OUTROS) q.visivel = false; surge2 = 0; casa.pronto = false; }
+    /* vários de uma vez: dois pacotes atrás do principal, que abrem junto */
+    if (lote && fase !== 'casa' && viagem > .01) for (const [n, l] of [[0, -1], [1, 1]]) { const K2 = OUTROS[n], v = viagem; Object.assign(K2, { ...K, x: K.x + l * K.alt * .235 * v, y: K.y + K.alt * .035 * v, alt: K.alt * (1 - .11 * v), rz: K.rz + l * .13 * v, ry: K.ry + l * .22 * v, brilho: K.brilho * .6, visivel: K.some < 1 && ['vindo', 'pronto', 'abrindo', 'carta'].includes(fase) }); }
     K.visivel = surge > 0 && r.h > 2 && (fase !== 'casa' || menu || cena === 'loja') && K.some < 1;
     if (Math.random() < dt * (innerWidth > 700 ? 13 : 7) && fase !== 'carta') P.solta(1, () => ({ x: sorte(innerWidth), y: innerHeight + 10, vx: sorte(-12, 26), vy: -sorte(30, 95), onda: 22, vida: sorte(4, 8), tam: sorte(1.6, 4.4), cor: RUBRO[Math.random() < .7 ? 0 : 1], alfa: .8 }));
     if (principal) { principal.s.iy = pt.x * 9 * principal.solto; principal.s.ix = -pt.y * 7 * principal.solto; principal.pinta(); }
@@ -51,16 +53,30 @@ App.abertura = (() => {
 
   /* a compra e o sorteio são salvos na hora: fechar o app no meio da animação não perde nada */
   /* teste = só o ADM: abre o pacote exclusivo sem ter, sem gastar e sem gravar */
-  function compra(i, botao, teste) {
-    if (teste && !App.conta.est.adm) return;
+  /* n = quantos pacotes iguais abrir de uma vez (até LOTE) */
+  let lote = null; const LOTE = 100;
+  function compra(i, botao, teste, n = 1) {
+    if (teste && !App.conta.est.adm) return; n = Math.max(1, Math.min(LOTE, n, teste ? LOTE : App.armazem.cabem(PACOTES[i])));
     if (fase !== 'casa' || surge < .9 || !teste && App.loja.falta(i)) return;
     /* pacote exclusivo: não tem lugar na loja, sai do botão que foi tocado */
     if (PACOTES[i].exclusivo || teste) { if (!teste && !App.armazem.gratis(PACOTES[i].id)) return; const c = botao.getBoundingClientRect(), tem = c.width > 0; origem = { x: tem ? c.left + c.width / 2 : innerWidth / 2, y: tem ? c.top + c.height / 2 : innerHeight + 60, h: 90, meio: tem ? c.top : innerHeight, cena: document.body.dataset.cena, i, botao, teste, antes: App.teste }; if (teste) App.teste = true; casa.pronto = false; surge2 = 0; pacote = PACOTES[i]; }
     else if (i !== atual) { const c = daLoja[i].getBoundingClientRect(); atual = i; pacote = PACOTES[i]; Object.assign(casa, { x: c.left + c.width / 2, y: c.top + c.height / 2, h: c.height }); surge2 = document.body.dataset.cena === 'loja' ? 1 : 0; }
-    K.variante = pacote.variante; RUBRO = BRASA[pacote.variante] || BRASA[0]; auraPacote = auras[pacote.variante] ?? auras[0]; pula = false; const saem = sorteia(); const deGraca = App.armazem.gratis(pacote.id) > 0; if (!App.teste && !deGraca) App.loja.paga(retPacote);
+    K.variante = pacote.variante; RUBRO = BRASA[pacote.variante] || BRASA[0]; auraPacote = auras[pacote.variante] ?? auras[0]; pula = false; /* já conta como abrindo: emblema e avisos esperam o fim */ fase = 'vindo'; if (n > 1) { muitos(n); return; } const saem = sorteia(); const deGraca = App.armazem.gratis(pacote.id) > 0; if (!App.teste && !deGraca) App.loja.paga(retPacote);
     brindeB = pacote.banners ? { n: pacote.banners, teste: !!App.teste, l: [] } : null;
     vir(saem, App.teste ? saem.map(c => ({ id: c.id, nova: false, copias: App.armazem.tem(c.id)?.copias || 0 })) : App.armazem.receber(saem.map(c => c.id), pacote.preco, pacote.id));
     /* um de cada vez: o sorteio do próximo já sabe do anterior e não repete enquanto faltar */ for (let i = 0; brindeB && i < brindeB.n; i++) { const ed = pacote.edicao && i === brindeB.n - 1 && !brindeB.l.some(x => x.b.edicao === pacote.edicao) ? pacote.edicao : undefined; let b = App.banners.sorteia(ed); if (brindeB.teste) for (let k = 0; k < 30 && brindeB.l.some(x => x.b.id === b.id); k++) b = App.banners.sorteia(ed); brindeB.l.push({ b, reg: brindeB.teste ? null : App.armazem.ganhaBanner(b.id) }); }
+  }
+  /* vários de uma vez: tudo é sorteado e salvo na hora. A animação é de um pacote só; depois vêm os destaques e o resumo com tudo */
+  function muitos(n) {
+    const teste = !!App.teste, A = App.armazem, cartas = new Map(), banners = new Map(), doTeste = new Set(), paga = !teste && A.gratis(pacote.id) < n; brindeB = null; if (paga) App.loja.paga(retPacote);
+    A.lote(() => { for (let k = 0; k < n; k++) {
+      const saem = sorteia(), reg = teste ? saem.map(c => ({ id: c.id, nova: false, copias: 1 })) : A.receber(saem.map(c => c.id), pacote.preco, pacote.id); saem.forEach((c, j) => { const x = cartas.get(c.id) || cartas.set(c.id, { c, n: 0, nova: false, reg: reg[j] }).get(c.id); x.n++; x.nova ||= reg[j].nova; });
+      let daEdicao = false; for (let q = 0; q < (pacote.banners || 0); q++) { const ed = pacote.edicao && q === pacote.banners - 1 && !daEdicao ? pacote.edicao : undefined; let b = App.banners.sorteia(ed); if (teste) for (let t = 0; t < 30 && doTeste.has(b.id); t++) b = App.banners.sorteia(ed); doTeste.add(b.id); daEdicao ||= b.edicao === pacote.edicao; const r = teste ? null : A.ganhaBanner(b.id), x = banners.get(b.id) || banners.set(b.id, { b, n: 0, nova: false }).get(b.id); x.n++; x.nova ||= !!r?.nova; }
+    } });
+    const ordena = l => l.sort((a, b) => App.ordem((b.c || b.b).raridade) - App.ordem((a.c || a.b).raridade) || b.nova - a.nova), l = ordena([...cartas.values()]);
+    lote = { n, teste, cartas: l, banners: ordena([...banners.values()]) };
+    /* destaques: as míticas e, das lendárias, só as novas; no máximo 5, da menos rara para a mais rara */
+    const d = l.filter(x => x.c.raridade === 'mitica' || x.nova && x.c.raridade === 'lendaria').slice(0, 5).reverse(); vir(d.map(x => x.c), d.map(x => x.reg));
   }
   /* sem pacote, direto na carta: teste do ADM (não cobra, não grava) ou resultado de uma fusão */
   let modo = null, brindeB = null, praiaAtras = false;
@@ -87,7 +103,7 @@ App.abertura = (() => {
     fase = 'vindo'; if (praiaAtras = pacote.edicao === 'verao') App.praia.fundo(true); App.fx('pacote-chega', .7); App.fx.prepara(['pacote-tensao', 'pacote-rasga', 'pacote-explode', 'carta-sobe', 'carta-tensao', 'carta-vira', 'clique']); document.body.dataset.cena = 'abertura'; P.solta(26, () => ({ x: K.x + sorte(-1, 1) * K.alt * .3, y: K.y + K.alt * .5, vx: sorte(-90, 90), vy: -sorte(20, 160), ar: 1.5, vida: sorte(.8, 1.7), tam: sorte(3, 7), cor: RUBRO[Math.random() * 3 | 0] }));
     await animar(1.15, e => { viagem = e; F.escuro = .42 * e; giroX = -Math.sin(e * Math.PI) * 1.05; K.brilho = e * .25; }, E.vai);
     P.anel({ x: K.x, y: K.y + K.alt * .5, ate: K.alt * .75, achata: .22, vida: .9, cor: RUBRO[0], larg: 14 });
-    fase = 'pronto'; await espera('Toque no pacote para abrir'); await abrir(saem, registro);
+    fase = 'pronto'; if (lote) mostra($('#conta'), `${lote.n} × ${pacote.nome}`); await espera(lote ? `Toque para abrir os ${lote.n} pacotes` : 'Toque no pacote para abrir'); if (lote) mostra($('#conta'), ''); await abrir(saem, registro);
   }
   async function abrir(saem, registro) {
     fase = 'abrindo'; for (const c of saem) { new Image().src = c.imagem; if (c.moldura !== 'propria') new Image().src = App.raridade(c.raridade).moldura; }
@@ -107,12 +123,12 @@ App.abertura = (() => {
   }
   /* Até a carta virar, tudo é igual para qualquer raridade: mesmo verso, mesma luz, mesmo tempo. */
   async function revelar(saem, registro) {
-    fase = 'carta'; const naPraia = praiaAtras, feitas = [], botaoPula = $('#pular'), direto = c => { principal = null; Object.assign(c.s, { giro: 180, ix: 0, iy: 0, alfa: 0 }); c.pinta(); c.el.classList.add('revelada'); feitas.push(c); };
+    fase = 'carta'; const naPraia = praiaAtras, feitas = [], botaoPula = $('#pular'); botaoPula.textContent = lote ? 'Ver o resumo' : 'Revelar todas'; const direto = c => { principal = null; Object.assign(c.s, { giro: 180, ix: 0, iy: 0, alfa: 0 }); c.pinta(); c.el.classList.add('revelada'); feitas.push(c); };
     botaoPula.onclick = () => { pula = true; botaoPula.hidden = true; if (aoTocar) aoTocar(); };
     for (let i = 0; i < saem.length; i++) {
-      const c = App.novaCarta(saem[i], camada, tamanho()), ef = c.ef, cx = innerWidth / 2, cy = 44 + (innerHeight - 44 - pe()) / 2, st = c.el.style; c.solto = 0; c.ctx.indice = ef.indice; if (pula) { direto(c); continue; } botaoPula.hidden = i >= saem.length - 1;
+      const c = App.novaCarta(saem[i], camada, tamanho()), ef = c.ef, cx = innerWidth / 2, cy = 44 + (innerHeight - 44 - pe()) / 2, st = c.el.style; c.solto = 0; c.ctx.indice = ef.indice; if (pula) { direto(c); continue; } botaoPula.hidden = !lote && i >= saem.length - 1;
       /* no celular e no tablet, só o efeito desta carta fica ligado */ if (App.movel && i) { App.solta3d(['praia']); ef.prepara?.(); } if (naPraia) App.praia.fundo(true);
-      Object.assign(c.s, i ? { x: cx, y: innerHeight * 1.2 + c.alt * .5, esc: .7 } : { x: K.x, y: K.y + K.alt * .02, esc: K.alt * .62 / c.alt }); c.pinta(); mostra($('#conta'), modo?.tipo === 'video' ? '' : `Carta ${i + 1} de ${saem.length}`);
+      Object.assign(c.s, i ? { x: cx, y: innerHeight * 1.2 + c.alt * .5, esc: .7 } : { x: K.x, y: K.y + K.alt * .02, esc: K.alt * .62 / c.alt }); c.pinta(); mostra($('#conta'), modo?.tipo === 'video' ? '' : lote ? `Destaque ${i + 1} de ${saem.length}` : `Carta ${i + 1} de ${saem.length}`);
       if (!i) { await c.move({ y: K.y - K.alt * .16 }, .75, E.sai); F.forca = 0; }
       App.fx('carta-sobe', .55); F.ret = c.ret; F.aura = auraPacote; F.carga = 0; const e0 = F.escuro, g0 = F.tinge, sai = { ...c.s };
       await animar(1.05, e => { F.forca = .26 * e; F.escuro = mistura(e0, .52, e); F.tinge = g0 * (1 - e); c.s.x = mistura(sai.x, cx, e); c.s.y = mistura(sai.y, cy, e); c.s.esc = mistura(sai.esc, 1, e); c.s.incl = Math.sin(e * Math.PI) * 5; c.pinta(); }, E.saiForte);
@@ -142,6 +158,7 @@ App.abertura = (() => {
       await c.move({ x: -c.larg, alfa: 0, esc: .7, incl: -9, ix: 0, iy: 0 }, .45, E.entra); feitas.push(c);
     }
     if (modo?.tipo === 'video') { feitas.forEach(c => c.tira()); F.ret = null; F.forca = 0; App.solta3d(); await volta(false); return; }
+    if (lote) { botaoPula.hidden = true; feitas.forEach(c => c.tira()); F.forca = 0; await resumo(); return; }
     botaoPula.hidden = true; if (brindeB && !modo) { const q = brindeB; brindeB = null; mostra($('#conta'), ''); for (const [i, x] of q.l.entries()) await App.perfil.revela(x.b, x.reg, q.teste, i + 1, q.l.length); } await resultado(feitas, registro);
   }
   /* todas do mesmo tamanho, na maior grade que couber */
@@ -162,13 +179,24 @@ App.abertura = (() => {
     animar(.45, e => { F.forca *= 1 - e; }); await Promise.all(cs.map((c, i) => esperar(i * .05).then(() => c.move({ y: c.s.y - 70, alfa: 0 }, .4, E.entra)))); cs.forEach(c => c.tira()); F.ret = null; F.forca = 0; if (praiaAtras) { await App.praia.sai(); praiaAtras = false; } App.solta3d();
     volta(outro);
   }
+  /* tudo que saiu dos pacotes abertos de uma vez, juntando as repetidas */
+  async function resumo() {
+    const q = lote, { cria } = App, el = $('#resumo-lote'), cx = $('.tudo', el), nc = q.cartas.reduce((s, x) => s + x.n, 0), nb = q.banners.reduce((s, x) => s + x.n, 0), novas = q.cartas.filter(x => x.nova).length, bn = q.banners.filter(x => x.nova).length, melhor = q.cartas[0].c, t1 = App.rgb(App.tomDe(melhor).cor).map(v => v / 255), e0 = F.escuro; fase = 'fim'; mostra($('#conta'), ''); F.ret = null; App.solta3d(['praia']); if (!q.teste) App.novidades.conta(q.cartas.map(x => x.c.id));
+    animar(.6, e => { F.escuro = mistura(e0, .8, e); F.tom = t1; F.tinge = .8 * e; }); $('h2', el).textContent = `Você abriu ${q.n} pacotes`; $('.conta', el).textContent = q.teste ? 'Teste: nada entra na coleção' : [`${nc} cartas`, novas ? `${novas} ${novas > 1 ? 'novas' : 'nova'}` : 'todas repetidas', nb ? `${nb} banners${bn ? `, ${bn} ${bn > 1 ? 'novos' : 'novo'}` : ''}` : ''].filter(Boolean).join(' · ');
+    cx.replaceChildren(); let i = 0; const sobe = k => k.style.setProperty('--i', Math.min(i++, 26)), g = cria('div', 'album', cx);
+    for (const x of q.cartas) { const r = App.tomDe(x.c), k = cria('div', 'espaco', g), m = cria('span', 'mini', k); App.corDe(k, r); App.frente(x.c, m, 0, true); if (x.n > 1) cria('em', 'vezes', k).textContent = '×' + x.n; if (x.nova) cria('em', 'e-nova', k).textContent = 'Nova'; cria('small', '', k).textContent = x.c.nome; k.setAttribute('role', 'img'); k.setAttribute('aria-label', `${x.c.nome}, ${r.nome}${x.n > 1 ? `, ${x.n} cópias` : ''}${x.nova ? ', nova' : ''}`); sobe(k); }
+    if (q.banners.length) { cria('h3', '', cx).textContent = 'Banners'; const f = cria('div', 'faixas', cx); for (const x of q.banners) { const k = cria('div', 'faixa', f); App.corDe(k, App.raridade(x.b.raridade)); App.banners.poe(cria('span', '', k), x.b.id); cria('b', '', k).textContent = x.b.nome; if (x.n > 1) cria('em', 'vezes', k).textContent = '×' + x.n; if (x.nova) cria('em', 'e-nova', k).textContent = 'Novo'; sobe(k); } }
+    const idx = PACOTES.indexOf(pacote), resta = q.teste ? q.n : Math.min(LOTE, q.n, App.armazem.cabem(pacote)), gr = q.teste ? resta : Math.min(resta, App.armazem.gratis(pacote.id)), c = $('.segue', el), d = $('.mais', el); d.hidden = resta < 1; $('span', d).innerHTML = q.teste ? `Abrir mais ${resta} de teste` : `Abrir mais ${resta}` + (gr < resta ? ` ${App.loja.cristal}${App.loja.num((resta - gr) * pacote.preco)}` : ' grátis');
+    el.hidden = false; cx.scrollTop = 0; void el.offsetWidth; el.classList.add('entra'); App.fx({ mitica: 'lendaria', incomum: 'comum' }[melhor.raridade] || melhor.raridade, .8); c.focus({ preventScroll: true });
+    const outro = await new Promise(ok => { c.onclick = () => ok(0); d.onclick = () => ok(resta); }); c.onclick = d.onclick = null; App.fx('clique', .5); el.classList.remove('entra'); await esperar(.3); el.hidden = true; cx.replaceChildren(); lote = null; F.forca = 0; if (praiaAtras) { await App.praia.sai(); praiaAtras = false; } App.solta3d(); volta(outro);
+  }
   async function volta(outro) {
     const q = modo; if (q) { modo = null; App.teste = q.antes; Object.assign(K, { rasgo: 0, voa: 0, luz: 0, some: 0, brilho: 0 }); viagem = 0; surge = 0; fase = 'casa'; const e0 = F.escuro; document.body.dataset.cena = q.cena; App.vai(q.cena); q.aoVoltar?.(); if (outro) { q.tipo === 'teste' ? teste(q.id) : funde(q.de); return; } await chega(e0); return; }
     Object.assign(K, { rasgo: 0, voa: 0, luz: 0, some: 0, brilho: 0 }); viagem = 0; surge = 0; fase = 'casa'; const e0 = F.escuro;
-    if (origem) { const o = origem; origem = null; if (o.teste) App.teste = o.antes; pacote = PACOTES[atual]; K.variante = pacote.variante; RUBRO = BRASA[pacote.variante]; auraPacote = auras[pacote.variante]; document.body.dataset.cena = o.cena; App.vai(o.cena); if (o.cena === 'roleta') App.roleta.mostra(); await chega(e0); if (outro) compra(o.i, o.botao, o.teste); return; }
+    if (origem) { const o = origem; origem = null; if (o.teste) App.teste = o.antes; pacote = PACOTES[atual]; K.variante = pacote.variante; RUBRO = BRASA[pacote.variante]; auraPacote = auras[pacote.variante]; document.body.dataset.cena = o.cena; App.vai(o.cena); if (o.cena === 'roleta') App.roleta.mostra(); await chega(e0); if (outro) compra(o.i, o.botao, o.teste, +outro); return; }
     if (document.body.dataset.cena === 'abertura') { document.body.dataset.cena = 'loja'; App.vai?.('loja'); }
-    await chega(e0); if (outro) compra(atual); else daLoja[atual].parentElement.querySelector('.preco').focus({ preventScroll: true });
+    await chega(e0); if (outro) compra(atual, null, false, +outro); else daLoja[atual].parentElement.querySelector('.preco').focus({ preventScroll: true });
   }
   const chega = (e0 = 0) => { const alvo = App.escuroDe(document.body.dataset.cena); return animar(1.05, (e, k) => { surge = e; giroX = (1 - e) * 1.3; F.escuro = mistura(e0, alvo, Math.min(1, k * 1.5)); F.tinge = Math.min(F.tinge, 1 - k); }, E.passa); };
-  return { chega, compra, teste, premio, ver, funde, get fase() { return fase; }, pt, foca: (c, on) => { principal = on ? c : null; ativas = on ? [c] : []; } };
+  return { chega, compra, LOTE, teste, premio, ver, funde, get fase() { return fase; }, pt, foca: (c, on) => { principal = on ? c : null; ativas = on ? [c] : []; } };
 })();

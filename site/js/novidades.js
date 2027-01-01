@@ -5,7 +5,7 @@ App.novidades = (() => {
   const { $, cria, sorte } = App, vale = id => { const c = App.carta(id); return !!c && (c.raridade === 'mitica' || c.colecao === 'verao'); }, fila = []; let meu = '', ate = null, mostrando = false;
   const el = cria('div', '', $('#aviso').parentNode); el.id = 'novidade'; el.setAttribute('role', 'status'); const borda = cria('div', '', $('#aviso').parentNode); borda.id = 'novidade-borda'; borda.setAttribute('aria-hidden', 'true');
   /* não aparece por cima de pacote abrindo, luta ou janela aberta: espera na fila */
-  const ocupado = () => document.hidden || ['abertura', 'batalha'].includes(document.body.dataset.cena) || document.body.classList.contains('em-login') || document.body.classList.contains('com-detalhe') || !!document.querySelector('dialog[open]') || !$('#banner-novo').hidden;
+  const ocupado = () => document.hidden || ['vindo', 'pronto', 'abrindo', 'carta', 'fim'].includes(App.abertura?.fase) || ['abertura', 'batalha'].includes(document.body.dataset.cena) || document.body.classList.contains('em-login') || document.body.classList.contains('com-detalhe') || !!document.querySelector('dialog[open]') || !$('#banner-novo').hidden || !$('#resumo-lote').hidden;
   const nomeDe = c => [c.nome, c.colecao === 'verao' ? '' : c.titulo].filter(Boolean).join(', ');
   const pinta = async q => {
     const l = q.c.map(App.carta).sort((a, b) => App.ordem(b.raridade) - App.ordem(a.raridade)), c = l[0], tipo = c.raridade === 'mitica' ? 'mitica' : 'verao', im = new Image(); im.src = App.versao(c.imagem.replace('cartas/', 'cartas/mini/')); im.alt = ''; await im.decode().catch(() => { });

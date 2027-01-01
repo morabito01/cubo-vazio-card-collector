@@ -3,7 +3,8 @@
 App.armazem = (() => {
   const vazio = () => ({ versao: 2, pacotes: 0, gasto: 0, fusoes: 0, usados: {}, cartas: {}, banners: {} }), n0 = x => Math.max(0, +x || 0);
   let dados = vazio(), chave = null, doc = null, base = 0, presente = { cristais: 0, pacotes: {} }, sorte = { cristais: 0, pacotes: {} }, relogio = 0, gravando = false, sujo = false;
-  const ouvintes = new Set(), avisa = () => ouvintes.forEach(f => f(dados)), aoSalvar = new Set();
+  let mudo = false;
+  const ouvintes = new Set(), avisa = () => mudo || ouvintes.forEach(f => f(dados)), aoSalvar = new Set();
   const valido = d => d && typeof d === 'object' && d.cartas && typeof d.cartas === 'object';
   const local = () => { if (chave) try { localStorage.setItem(chave, JSON.stringify(dados)); } catch { } };
   const le = k => { try { const d = JSON.parse(localStorage.getItem(k)); return valido(d) ? d : null; } catch { return null; } };
@@ -17,7 +18,7 @@ App.armazem = (() => {
     try { await doc.set(JSON.parse(JSON.stringify(dados))); } catch { }
     gravando = false; for (const f of aoSalvar) f(); if (sujo) { sujo = false; conta(); }
   };
-  const salva = () => { local(); clearTimeout(relogio); relogio = setTimeout(conta, 600); };
+  const salva = () => { if (mudo) return; local(); clearTimeout(relogio); relogio = setTimeout(conta, 600); };
   /* cartas exclusivas não ficam nos dados da pessoa: quem diz de quem são é o ADM (js/segredo.js) */
   let posse = {}, posseOk = false, presenteOk = false, tiradas = {};  // tiradas: cópias que o ADM trocou por uma carta exclusiva (presentes/<id>.tiradas)
   const secreta = id => !!App.carta(id)?.secreta;
@@ -40,6 +41,10 @@ App.armazem = (() => {
     roleta(p) { sorte = { cristais: n0(p?.cristais), pacotes: { ...p?.pacotes } }; avisa(); }, get sorte() { return sorte; },
     /* paga (ou usa um pacote ganho) e guarda as cartas, tudo de uma vez; devolve quais são novas */
     receber(ids, preco = 0, pacote) { if (pacote && gratis(pacote)) dados.usados[pacote] = n0(dados.usados[pacote]) + 1; else dados.gasto = n0(dados.gasto) + preco; dados.pacotes++; const r = guarda(ids); salva(); avisa(); return r; },
+    /* quantos pacotes iguais dá para abrir agora: primeiro os ganhos, depois os que os cristais pagam */
+    cabem(p) { return gratis(p.id) + (p.exclusivo || !p.preco ? 0 : Math.floor(this.cristais / p.preco)); },
+    /* várias mudanças de uma vez: salva e avisa a tela só no fim */
+    lote(f) { mudo = true; try { return f(); } finally { mudo = false; salva(); avisa(); } },
     /* giro comprado da roleta */
     cobra(n) { if (this.cristais < n) return false; dados.gasto = n0(dados.gasto) + n; salva(); avisa(); return true; },
     /* prêmio que o servidor diz que é da pessoa: fica com exatamente essa quantidade (ou mais, nunca menos) */

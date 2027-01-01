@@ -2,17 +2,26 @@
 App.loja = (() => {
   const { $, cria, sorte } = App, num = n => n.toLocaleString('pt-BR'), cristal = '<svg class="cristal" aria-hidden="true"><use href="#i-cristal"/></svg>', saldo = $('#saldo'), valor = $('#saldo b'); let mostrado = App.armazem.cristais, botoes = [];
   const lista = $('#ofertas');
+  /* quantos abrir: só pergunta quando dá para abrir mais de um */
+  const qts = $('#quantos'); qts.addEventListener('click', e => { if (e.target === qts) qts.close(); });
+  const escolhe = (i, botao) => {
+    const p = PACOTES[i], A = App.armazem, tudo = A.cabem(p), max = Math.min(App.abertura.LOTE, tudo), g = Math.min(max, A.gratis(p.id)); if (App.abertura.fase !== 'casa') return; if (max < 2) { App.abertura.compra(i, botao); return; }
+    App.fx('clique', .5); $('h2', qts).textContent = p.nome; $('p', qts).textContent = g ? `Você tem ${g} grátis. ${g > 1 ? "Eles são usados" : "Ele é usado"} primeiro.` : 'Quantos você quer abrir de uma vez?'; const cx = $('div', qts); cx.replaceChildren();
+    const ops = new Map([1, 5, 10].map(n => [n, `${n} ${n > 1 ? 'pacotes' : 'pacote'}`])); if (g > 1) ops.set(g, `Todos os ${g} grátis`); if (max > g || g < 2) ops.set(max, `O máximo: ${max}`);
+    for (const [n, t] of [...ops].sort((a, b) => a[0] - b[0])) { const b = cria('button', '', cx), pagos = Math.max(0, n - g); b.type = 'button'; b.disabled = n > max; cria('b', '', b).textContent = t; cria('span', '', b).innerHTML = n > max ? 'Faltam cristais' : pagos ? cristal + num(pagos * p.preco) : 'Grátis'; if (p.exclusivo && n > max) { b.remove(); continue; } b.onclick = () => { qts.close(); App.abertura.compra(i, botao, false, n); }; }
+    if (tudo > max) cria('small', '', cx).textContent = `Dá para abrir até ${max} por vez.`; qts.showModal();
+  };
   const extra = p => { const r = App.raridade(p.garantia[0]).nome.toLowerCase(); return p.garantia.length > 1 ? `1 ${r} ou melhor garantida` : `1 ${r} garantida`; }, VENDA = PACOTES.filter(p => !p.exclusivo);
   VENDA.forEach((p, i) => {
-    const o = cria('article', 'oferta v' + p.variante + (p.edicao ? ' da-edicao' : ''), lista), v = cria('button', 'vitrine', o); v.type = 'button'; v.tabIndex = -1; v.setAttribute('aria-hidden', true); v.innerHTML = '<svg class="circulo" viewBox="-100 -100 200 200"></svg>'; v.onclick = () => App.abertura.compra(i);
+    const o = cria('article', 'oferta v' + p.variante + (p.edicao ? ' da-edicao' : ''), lista), v = cria('button', 'vitrine', o); v.type = 'button'; v.tabIndex = -1; v.setAttribute('aria-hidden', true); v.innerHTML = '<svg class="circulo" viewBox="-100 -100 200 200"></svg>'; v.onclick = () => escolhe(i);
     cria('h2', '', o).innerHTML = p.nome.replace(/^Pacote (d[aeo]s? )?/, m => `<span class="longo">${m}</span>`); cria('p', 'conteudo', o).innerHTML = p.edicao ? `${p.cartasPorPacote} cartas, 1 de verão<span class="gar"> garantida</span>` : p.brinde ? `${p.cartasPorPacote - p.brinde} cartas + ${p.brinde} de brinde` : `${p.cartasPorPacote} cartas`; cria('p', 'extra', o).innerHTML = p.edicao ? `e ${p.banners} banners, 1 de verão<span class="gar"> garantido</span>` : p.garantia ? extra(p).replace(/ garantida$/, p.banners ? ` e ${p.banners} ${p.banners > 1 ? 'banners' : 'banner'}` : ' garantida') : p.banners ? `e ${p.banners} ${p.banners > 1 ? 'banners' : 'banner'} de perfil` : 'qualquer carta pode sair';
-    const b = cria('button', 'placa preco' + (['', ' azul', ' holo', ' roxa', ' sol'][p.variante]), o); b.type = 'button'; if (!i) b.id = 'abrir'; b.innerHTML = `<span>${cristal}${num(p.preco)}</span>`; b.setAttribute('aria-label', `Comprar e abrir ${p.nome} por ${num(p.preco)} cristais`); b.onclick = () => App.abertura.compra(i); botoes.push(b);
+    const b = cria('button', 'placa preco' + (['', ' azul', ' holo', ' roxa', ' sol'][p.variante]), o); b.type = 'button'; if (!i) b.id = 'abrir'; b.innerHTML = `<span>${cristal}${num(p.preco)}</span>`; b.setAttribute('aria-label', `Comprar e abrir ${p.nome} por ${num(p.preco)} cristais`); b.onclick = () => escolhe(i); botoes.push(b);
   });
   const R = ['M0 0V10M0 0L5 3L0 5L5 10', 'M3 0V10M0 4L3 0L6 4', 'M0 0V10M5 1L0 5L5 9', 'M0 0V10M0 3L5 7M5 0V10', 'M0 10V0L5 4V10', 'M0 0V10M0 1L5 4M0 5L5 8', 'M0 0L5 10M5 0L0 10', 'M2 0V10M0 7L4 3'];
   let s = ''; for (let i = 0; i < 28; i++) s += `<path d="${R[(i * 5) % 8]}" transform="rotate(${i * 360 / 28}) translate(-3 -92) scale(1.05)"/>`;
   for (const c of document.querySelectorAll('.circulo')) c.innerHTML = `<g fill="none" stroke="currentColor" stroke-width="1.1"><circle r="97" stroke-width="1.6"/><circle r="78"/><circle r="74" stroke-dasharray="1 5"/>${s}<path d="M0 -74L64 37L-64 37ZM0 74L64 -37L-64 -37Z" stroke-width=".6" opacity=".6"/></g>`;
   /* pacotes que só se ganham: o botão aparece na loja e na roleta quando há algum para abrir */
-  const ganhos = [...document.querySelectorAll('[data-pacote]')]; for (const b of ganhos) b.onclick = () => App.abertura.compra(PACOTES.findIndex(p => p.id === b.dataset.pacote), b);
+  const ganhos = [...document.querySelectorAll('[data-pacote]')]; for (const b of ganhos) b.onclick = () => escolhe(PACOTES.findIndex(p => p.id === b.dataset.pacote), b);
   /* o saldo conta até o valor novo */
   let conta = 0; const pinta = () => {
     const c = App.armazem.cristais, de = mostrado, eu = ++conta; if (de !== c) App.animar(.9, e => { if (eu !== conta) return; mostrado = Math.round(App.mistura(de, c, e)); valor.textContent = num(mostrado); }, App.E.sai); else valor.textContent = num(c);

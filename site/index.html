@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;600;700&family=Grenze:wght@400;500;600&family=Pacifico&family=Creepster&family=Nosifer&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=dae663b4">
+<link rel="stylesheet" href="css/estilo.css?v=61f1fa1e">
 </head>
 <body data-cena="inicio">
 <div id="mundo">
@@ -108,7 +108,7 @@
       <div class="topo"><h1 id="t-adm">Painel ADM</h1><p id="adm-total"></p></div>
       <!-- toda novidade do jogo ganha um botão de teste aqui -->
       <section id="adm-testes" aria-labelledby="t-adm-testes"><h2 id="t-adm-testes">Testes</h2><p>Só você vê. Não gasta cristais nem o giro do dia, e nada entra na coleção.</p>
-        <div><button data-abre="testes" class="placa menor" type="button"><span>Animações das míticas</span></button><button id="abrir-teste" class="placa menor holo" type="button"><span>Abrir Pacote Mítico</span></button><button id="roleta-teste" class="placa menor azul" type="button"><span>Girar a roleta</span></button><button id="exclusivo-teste" class="placa menor" type="button"><span>Card Exclusivo na roleta</span></button><button id="banners-teste" class="placa menor azul" type="button"><span>Banners de verão</span></button><button id="pacote-verao-teste" class="placa menor sol" type="button"><span>Abrir Pacote de Verão</span></button><button id="aviso-mitica" class="placa menor" type="button"><span>Aviso de mítica</span></button><button id="aviso-verao" class="placa menor sol" type="button"><span>Aviso de verão</span></button><button id="emblemas-teste" class="placa menor holo" type="button"><span>Ganhar os emblemas</span></button><button id="batalha-teste" class="placa menor" type="button"><span>Modo Batalha</span></button><button id="nero-teste" class="placa menor azul" type="button"><span>Lutar com o Nero</span></button><button id="banner-teste" class="placa menor roxa" type="button"><span>Ganhar um banner</span></button></div>
+        <div><button data-abre="testes" class="placa menor" type="button"><span>Animações das míticas</span></button><button id="abrir-teste" class="placa menor holo" type="button"><span>Abrir Pacote Mítico</span></button><button id="roleta-teste" class="placa menor azul" type="button"><span>Girar a roleta</span></button><button id="exclusivo-teste" class="placa menor" type="button"><span>Card Exclusivo na roleta</span></button><button id="banners-teste" class="placa menor azul" type="button"><span>Banners de verão</span></button><button id="lote-teste" class="placa menor roxa" type="button"><span>Abrir 10 de uma vez</span></button><button id="pacote-verao-teste" class="placa menor sol" type="button"><span>Abrir Pacote de Verão</span></button><button id="aviso-mitica" class="placa menor" type="button"><span>Aviso de mítica</span></button><button id="aviso-verao" class="placa menor sol" type="button"><span>Aviso de verão</span></button><button id="emblemas-teste" class="placa menor holo" type="button"><span>Ganhar os emblemas</span></button><button id="batalha-teste" class="placa menor" type="button"><span>Modo Batalha</span></button><button id="nero-teste" class="placa menor azul" type="button"><span>Lutar com o Nero</span></button><button id="banner-teste" class="placa menor roxa" type="button"><span>Ganhar um banner</span></button></div>
       </section>
       <h2 id="t-adm-jogadores">Jogadores</h2>
       <input id="adm-busca" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar jogador por nome ou e-mail">
@@ -212,7 +212,9 @@
 <dialog id="p-recorte" class="janela" aria-labelledby="t-recorte"><h2 id="t-recorte">Ajustar a foto</h2><p>Arraste para enquadrar.</p><canvas width="280" height="280"></canvas><label class="linha"><span>Zoom</span><input type="range" min="1" max="4" step="0.02" value="1"></label><button id="foto-salva" class="placa menor" type="button"><span>Salvar foto</span></button><form method="dialog"><button class="elo">Cancelar</button></form></dialog>
 <dialog id="p-cartas" class="janela larga" aria-labelledby="t-p-cartas"><h2 id="t-p-cartas">Carta favorita</h2><div class="album"></div><form method="dialog"><button class="elo">Fechar</button></form></dialog>
 <dialog id="p-banners" class="janela larga" aria-labelledby="t-p-banners"><h2 id="t-p-banners">Banners</h2><div class="previa"></div><div class="qual"><p><b></b><span></span></p><button class="placa menor usar" type="button"><span>Usar este</span></button></div><div class="lista"></div><form method="dialog"><button class="elo">Fechar</button></form></dialog>
+<dialog id="quantos" class="janela" aria-labelledby="t-quantos"><h2 id="t-quantos"></h2><p></p><div></div><form method="dialog"><button class="elo">Cancelar</button></form></dialog>
 <dialog id="p-grande" class="janela" aria-label="Carta"><div></div><form method="dialog"><button class="elo">Fechar</button></form></dialog>
+<section id="resumo-lote" role="dialog" aria-labelledby="t-resumo-lote" hidden><h2 id="t-resumo-lote"></h2><p class="conta"></p><div class="tudo" tabindex="0"></div><div class="acoes"><button class="placa menor segue" type="button"><span>Continuar</span></button><button class="placa menor azul mais" type="button"><span></span></button></div></section>
 <section id="banner-novo" role="dialog" aria-label="Banner novo" hidden><p class="de"></p><div class="pano"><div class="tela"></div><i></i><i></i></div><p class="nome-b"></p><p class="rar-b"></p><div class="acoes"></div></section>
 <section id="login" aria-labelledby="t-login" hidden><div class="caixa">
   <img src="img/logo.webp" alt="" width="1254" height="1254">
@@ -240,7 +242,7 @@
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => setTimeout(() => navigator.serviceWorker.register("guarda.js", { updateViaCache: "none" }).catch(() => { }), 3000))</script>
 <script src="js/base.js?v=166276d1"></script>
 <script src="js/prefs.js?v=48e183cb"></script>
-<script src="js/armazem.js?v=b4650b92"></script>
+<script src="js/armazem.js?v=a5da185b"></script>
 <script src="js/fundo.js?v=d23c9927"></script>
 <script src="js/pacote3d.js?v=c730e80b"></script>
 <script src="js/particulas.js?v=905d790b"></script>
@@ -264,21 +266,21 @@
 <script src="js/emblemas.js?v=4efbdd05"></script>
 <script src="js/amigos.js?v=a86c195b"></script>
 <script src="js/perfil.js?v=d2531b7b"></script>
-<script src="js/loja.js?v=4b6a60c4"></script>
+<script src="js/loja.js?v=aca52094"></script>
 <script src="js/precos.js?v=48fe066b"></script>
 <script src="js/fusao.js?v=2a9c028b"></script>
 <script src="js/exclusivo.js?v=df945a47"></script>
 <script src="js/roleta.js?v=4ff6b1a0"></script>
 <script src="js/batalha.js?v=b007db45"></script>
-<script src="js/abertura.js?v=4acfc0ff"></script>
+<script src="js/abertura.js?v=9cf9db15"></script>
 <script src="js/evento.js?v=f1e9045a"></script>
-<script src="js/novidades.js?v=4ceac066"></script>
+<script src="js/novidades.js?v=5cc5068a"></script>
 <script src="js/colecao.js?v=17be9d95"></script>
 <script src="js/intro.js?v=9bf6f62e"></script>
 <script src="js/app.js?v=05d43b5f"></script>
 <script src="js/janela.js?v=087e1445"></script>
 <script src="js/creditos.js?v=189070fd"></script>
 <script src="js/segredo.js?v=7be5dfda"></script>
-<script src="js/adm.js?v=48729eb7"></script>
+<script src="js/adm.js?v=d080070f"></script>
 </body>
 </html>
