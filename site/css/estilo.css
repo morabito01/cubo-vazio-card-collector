@@ -490,6 +490,7 @@ body[data-cena=abertura] #eu{opacity:0;visibility:hidden}
 /* Vaelthar */
 #nero-fala.chuvosa{bottom:5vh}#nero-fala.chuvosa b{color:#f4f0ff;text-shadow:0 0 14px #6a35ff,0 0 36px #4b1fd0,0 2px 5px #000;text-wrap:balance}#nero-fala.chuvosa span{color:#d9d0ff;text-wrap:balance}
 #nero-fala.eletrica{bottom:5vh}#nero-fala.eletrica b{color:#f2f9ff;text-shadow:0 0 14px #1f7dff,0 0 36px #0a4fd0,0 2px 5px #000;text-wrap:balance}#nero-fala.eletrica span{color:#cfe6ff;text-wrap:balance}
+#nero-fala.sabia{bottom:5vh}#nero-fala.sabia b{color:#fff8e6;text-shadow:0 0 14px #e08a1a,0 0 36px #a84a08,0 2px 5px #000;text-wrap:balance}#nero-fala.sabia span{color:#ffe3b0;text-wrap:balance}
 .carta[data-raridade=exclusiva] .exclusiva .fendas{filter:var(--luz,none)}
 .fav-nome .d-acoes{margin:10px 0 0}#p-carta .ver-video{position:relative;z-index:3}
 /* mandar carta exclusiva: só dar ou trocar por uma carta da pessoa */

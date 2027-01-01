@@ -15,7 +15,7 @@ void main(){vec3 c=texture2D(uS,v.xy/uR).rgb;float g=dot(c,vec3(.3,.5,.2));c=mix
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
   const area = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a.x * b.y - b.x * a.y; } return Math.abs(s) / 2; };
-  const novo = (p, m = {}) => { const c = { p, ox: 0, oy: 0, dx: 0, dy: 0, rz: 0, rzA: 0, x: 0, y: 0, z: 0, ax: 0, ay: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, espera: 0, ...m }; c.cx = p.reduce((s, q) => s + q.x, 0) / p.length; c.cy = p.reduce((s, q) => s + q.y, 0) / p.length; c.area = area(p); let d = 1e9; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; d = Math.min(d, Math.abs((c.cx - a.x) * (b.y - a.y) - (c.cy - a.y) * (b.x - a.x)) / l); } c.raio = d; return c; };
+  const novo = (p, m = {}) => { const c = { p, ox: 0, oy: 0, dx: 0, dy: 0, rz: 0, rzA: 0, x: 0, y: 0, z: 0, ax: 0, ay: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, espera: 0, ...m }; c.area = area(p); /* centro de massa: com vários cortes passando pelo mesmo ponto, a média dos cantos cairia na beirada */ let X = 0, Y = 0, T = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], k = (a.x - p[0].x) * (b.y - p[0].y) - (b.x - p[0].x) * (a.y - p[0].y); T += k; X += k * (a.x + b.x + p[0].x) / 3; Y += k * (a.y + b.y + p[0].y) / 3; } c.cx = T ? X / T : p[0].x; c.cy = T ? Y / T : p[0].y; let d = 1e9; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], l = Math.hypot(b.x - a.x, b.y - a.y); if (l < 1.5) continue; d = Math.min(d, Math.abs((c.cx - a.x) * (b.y - a.y) - (c.cy - a.y) * (b.x - a.x)) / l); } c.raio = d; return c; };
   const divide = (c, x, y, nx, ny) => { const L = [[], []], p = c.p, d = p.map(q => (q.x - x) * nx + (q.y - y) * ny); for (let i = 0; i < p.length; i++) { const j = (i + 1) % p.length; L[d[i] >= 0 ? 0 : 1].push(p[i]); if (d[i] >= 0 !== d[j] >= 0) { const k = d[i] / (d[i] - d[j]), q = { x: p[i].x + (p[j].x - p[i].x) * k, y: p[i].y + (p[j].y - p[i].y) * k }; L[0].push(q); L[1].push(q); } } return L.map(q => q.length > 2 && area(q) > 12 ? q : null); };
   const desenha = dt => {
     if (!ativo || !gl) return;
@@ -36,9 +36,9 @@ void main(){vec3 c=texture2D(uS,v.xy/uR).rgb;float g=dot(c,vec3(.3,.5,.2));c=mix
   const fim = () => { ativo = false; suga = null; cacos = []; if (gl) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } App.quadros.delete(desenha); };
   return {
     get ativo() { return ativo; }, fim,
-    fotografa(carta, soCarta = false) {
+    fotografa(carta, soCarta = false, cena = null) {
       if (!gl) return; suga = null; tinta = [1, .82, .86]; halo = [.9, .10, .16]; W = innerWidth; H = innerHeight; const d = App.dpr(1.5), f = document.createElement('canvas'), g = f.getContext('2d'); tela.width = f.width = Math.round(W * d); tela.height = f.height = Math.round(H * d); g.scale(d, d);
-      App.fundo.agora?.(); g.drawImage(App.$('#fundo'), 0, 0, W, H); const r = carta.s, w = carta.larg * r.esc, h = carta.alt * r.esc; g.drawImage(carta.imgVerso, r.x - w / 2, r.y - h / 2, w, h);
+      App.fundo.agora?.(); g.drawImage(App.$('#fundo'), 0, 0, W, H); if (cena) g.drawImage(cena, 0, 0, W, H); const r = carta.s, w = carta.larg * r.esc, h = carta.alt * r.esc; if (!cena) g.drawImage(carta.imgVerso, r.x - w / 2, r.y - h / 2, w, h);
       gl.bindTexture(gl.TEXTURE_2D, tex); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f); } catch { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([30, 6, 10, 255])); }
       const m = 40; cacos = [novo([{ x: -m, y: -m }, { x: W + m, y: -m }, { x: W + m, y: H + m }, { x: -m, y: H + m }])]; if (soCarta) cacos = [novo([{ x: r.x - w / 2, y: r.y - h / 2 }, { x: r.x + w / 2, y: r.y - h / 2 }, { x: r.x + w / 2, y: r.y + h / 2 }, { x: r.x - w / 2, y: r.y + h / 2 }])]; solto = false; apaga = 0; brilho = 0; ativo = true; App.quadros.add(desenha); desenha(0);
     },

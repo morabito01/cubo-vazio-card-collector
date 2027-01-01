@@ -47,6 +47,7 @@ window.CARTAS = [
   { id: 'draven-epica', nome: 'Draven, o Demônio Foda', raridade: 'epica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/draven-epica.webp' },
   { id: 'skye-epica', nome: 'Skye', titulo: 'Divindade do Fogo', raridade: 'epica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/skye-epica.webp' },
   { id: 'pan-incomum', nome: 'Pan', titulo: 'Maga da Natureza', raridade: 'incomum', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/pan-incomum.webp' },
+  { id: 'barak-mitica', nome: 'Barak', titulo: 'O Orc Sábio', raridade: 'mitica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/barak-mitica.webp', efeito: 'barak-sabio' },
   { id: 'shinigami-mitica', nome: 'Shinigami', raridade: 'mitica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/shinigami-mitica.webp', efeito: 'shinigami-abismo' },
   { id: 'alaric-mitica', nome: 'Alaric', titulo: 'Demônio', raridade: 'mitica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/alaric-mitica.webp', efeito: 'alaric-sangue' },
   { id: 'helios-mitica', nome: 'Helios', titulo: 'O Deus da Magia de Iron', raridade: 'mitica', colecao: 'crepusculo', moldura: 'app', imagem: 'cartas/helios-mitica.webp', efeito: 'helios-dragao' },

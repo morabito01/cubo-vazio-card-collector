@@ -1,7 +1,7 @@
 /* Fontes dos efeitos sonoros (gravações prontas baixadas; aqui só cortadas, misturadas e ajustadas). */
 window.CREDITOS = [
-  { som: 'Choro de bebê, chuva e trovões do Vaelthar e relâmpagos do Materazzi (cortados e misturados)', titulo: 'Google Sound Library', autor: 'Google', licenca: 'CC-BY 4.0', url: 'https://developers.google.com/assistant/tools/sound-library' },
-  { som: 'Impactos cinematográficos, fogo, vento, rasgo de plástico, rochas e ambientes (cortados e misturados)', titulo: 'Free Cinematic Sound Effects', autor: 'Gregor Quendel', licenca: 'CC-BY 4.0', url: 'https://opengameart.org/content/free-cinematic-sound-effects' },
+  { som: 'Choro de bebê, chuva e trovões do Vaelthar e relâmpagos do Materazzi e pancadas do Barak (cortados e misturados)', titulo: 'Google Sound Library', autor: 'Google', licenca: 'CC-BY 4.0', url: 'https://developers.google.com/assistant/tools/sound-library' },
+  { som: 'Impactos cinematográficos, fogo, vento (também o do Barak), rasgo de plástico, rochas e ambientes (cortados e misturados)', titulo: 'Free Cinematic Sound Effects', autor: 'Gregor Quendel', licenca: 'CC-BY 4.0', url: 'https://opengameart.org/content/free-cinematic-sound-effects' },
   { som: 'Rugido do dragão', titulo: 'CC0 Deep Monster Roar', autor: 'trazzz123', licenca: 'CC0', url: 'https://opengameart.org/content/cc0-deep-monster-roar' },
   { som: 'Asas do dragão', titulo: 'Dragon Flap', autor: 'VishwaJai', licenca: 'CC0', url: 'https://opengameart.org/content/dragon-flap-0' },
   { som: 'Asas do dragão', titulo: 'Large Wings Flap', autor: 'AntumDeluge', licenca: 'CC0', url: 'https://opengameart.org/content/large-wings-flap' },
@@ -12,7 +12,7 @@ window.CREDITOS = [
   { som: 'Sopros de ar, batida e clique do menu', titulo: '100 CC0 SFX #2', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/100-cc0-sfx-2' },
   { som: 'Vidro e pedra quebrando', titulo: '75 CC0 breaking / falling / hit sfx', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx' },
   { som: 'Canhões e explosões', titulo: '25 CC0 bang / firework SFX', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/25-cc0-bang-firework-sfx' },
-  { som: 'Vozes do Nero, do Helios, do Alaric, do Loki, do Elias, do Shinigami, do Vaelthar e do Materazzi em japonês', titulo: 'BattleVoice (クール・孤高 / 厨二病・邪気眼 / 魔王 / 僧侶・神父 / 熱血・主人公)', autor: 'YouFulca (ユーフルカ)', licenca: 'uso livre em jogos', url: 'https://youfulca.com/voice_assets/' },
+  { som: 'Vozes do Nero, do Helios, do Alaric, do Loki, do Elias, do Shinigami, do Vaelthar, do Materazzi e do Barak em japonês', titulo: 'BattleVoice (クール・孤高 / 厨二病・邪気眼 / 魔王 / 僧侶・神父 / 熱血・主人公)', autor: 'YouFulca (ユーフルカ)', licenca: 'uso livre em jogos', url: 'https://youfulca.com/voice_assets/' },
   { som: 'Sangue e líquidos', titulo: '40 CC0 water / splash / slime SFX', autor: 'rubberduck', licenca: 'CC0', url: 'https://opengameart.org/content/40-cc0-water-splash-slime-sfx' },
   { som: 'Lâminas', titulo: '20 Sword Sound Effects (Attacks and Clashes)', autor: 'StarNinjas', licenca: 'CC0', url: 'https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes' },
   { som: 'Golpes no ar', titulo: 'Swishes Sound Pack', autor: 'artisticdude', licenca: 'CC0', url: 'https://opengameart.org/content/swishes-sound-pack' },
